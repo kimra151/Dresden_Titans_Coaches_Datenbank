@@ -101,7 +101,7 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
       formData.append('description', description);
 
       // Aufruf der Cloudflare R2 Server Action
-      const result = await getPresignedUrl(formData);
+      const result = await getPresignedUrl(file.name, file.type, file.size);
 
       if (result.success) {
         setUploadSuccess(true);

@@ -3,83 +3,170 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  // Deine Datenbank-URL (z.B. von Supabase, Neon oder Vercel Postgres)
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
-// --- TRAINER ---
+// ═══════════════════════════════════════════════════════════
+// ENUMS
+// ═══════════════════════════════════════════════════════════
+
+enum Category {
+  SHOOTING
+  FINISHING
+  BALLHANDLING
+  DEFENSE
+  ATHLETICS
+  TEAM_OFFENSE
+  TEAM_DEFENSE
+}
+
+enum Level {
+  U10_U12
+  U13_U14
+  JBBL
+  NBBL
+  PRO
+  ALL
+}
+
+enum Visibility {
+  PRIVATE
+  TEAM
+  PUBLIC
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODELS
+// ═══════════════════════════════════════════════════════════
+
 model User {
-  id          String     @id @default(cuid())
-  name        String
-  role        String     // z.B. "Headcoach U14"
-  avatar      String?    // Kürzel oder Bild-URL
-  
-  drills      Drill[]    // Drills, die dieser Trainer erstellt hat
-  playlists   Playlist[] // Playlists, die dieser Trainer besitzt
-  
-  createdAt   DateTime   @default(now())
+  id        String     @id @default(cuid())
+  clerkId   String     @unique
+  name      String
+  role      String
+  avatar    String?
+
+  drills         Drill[]
+  playlists      Playlist[]
+  practicePlans  PracticePlan[]
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }
 
-// --- ÜBUNGEN / DRILLS ---
 model Drill {
   id          String   @id @default(cuid())
   title       String
-  category    String
-  level       String
-  duration    String
-  players     String
-  objective   String
-  
-  // Medien aus Cloudflare R2
+  category    Category
+  level       Level
+  duration    Int   // z.B. "10 Min" oder "20-30"
+  players     String   // z.B. "ca 10-16" oder "2+"
+  objective   String   // "Wofür" / Zweck
+
   videoUrl    String
   posterImage String?
 
-  // Postgres Arrays für flache Listen (perfekt für Ablauf & Keypoints)
-  execution   String[] 
-  keyPoints   String[]
-  
-  // JSONB für strukturierte Einzeldaten
-  mistake     Json?    // Erwartet z.B. { "error": "...", "fix": "..." }
-  constraints String?
+  execution   String[] // "Aufbau/Wie"
+  keyPoints   String[] // "Cues, TPs"
+  constraints String?  // z.B. "No Dribble Tag"
 
-  // Relationen
+  mistakeError String?
+  mistakeFix   String?
+
   authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  playlists   PlaylistDrill[]
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  playlists         PlaylistDrill[]
+  practicePlanItems PracticePlanItem[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([level])
+  @@index([authorId]) // Performance für "Meine Drills"
+  @@index([createdAt])
 }
 
-// --- PLAYLISTS ---
 model Playlist {
   id          String   @id @default(cuid())
   title       String
   description String?
-  visibility  String   @default("Private") // "Private" oder "Shared"
-  
+  visibility  Visibility @default(PRIVATE)
+
   authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
   drills      PlaylistDrill[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([authorId])
 }
 
-// --- MANY-TO-MANY RELATION (Playlists <-> Drills) ---
-// Wir nutzen eine explizite Verbindungstabelle, um die Reihenfolge
-// der Drills innerhalb einer Playlist (Drag & Drop!) speichern zu können.
 model PlaylistDrill {
   playlistId  String
   playlist    Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
-  
+
   drillId     String
   drill       Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
-  
-  order       Int      // WICHTIG: Bestimmt die Position in der Playlist
-  
+
+  order       Int
+
+  createdAt   DateTime @default(now())
+
   @@id([playlistId, drillId])
   @@index([playlistId, order])
+}
+
+model PracticePlan {
+  id          String   @id @default(cuid())
+  title       String
+  team        String?
+  date        DateTime?
+  playerCount String?  // "ca 10-16"
+  courtCount  String?  // "1"
+  duration    String?  // "90+30"
+  theme       String?  // "Pässe aus Dribble..."
+  preWorkout  String?  // "Pre (mit Andi)" - Neues Feld basierend auf PDF
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  items       PracticePlanItem[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([authorId])
+}
+
+model PracticePlanItem {
+  id          String   @id @default(cuid())
+  planId      String
+  plan        PracticePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  
+  // Drill Referenz (optional, kann auch freier Text sein)
+  drillId     String?
+  // WICHTIG: SetNull verhindert, dass ein Trainingsplan kaputtgeht, 
+  // wenn ein Drill aus der Bibliothek gelöscht wird. 
+  // Die manuellen Felder unten bleiben erhalten!
+  drill       Drill?   @relation(fields: [drillId], references: [id], onDelete: SetNull)
+  
+  // Manuelle Felder / Overrides (Genau abgestimmt auf die PDF-Spalten)
+  customTitle       String? // "Spiel/Drill/Was"
+  customSetup       String? // "Aufbau/FHI/Wie"
+  customCues        String? // "Cues, TPs"
+  customPurpose     String? // "Wofür"
+  customConstraints String? // z.B. "No Dribble Tag für Andi"
+  
+  // Zeit & Reihenfolge
+  // String ist hier besser, da Trainer oft Spannen wie "20-30" eintragen
+  duration    String   
+  order       Int
+  
+  @@index([planId, order])
 }

@@ -1,7 +1,115 @@
+# ============================================
+# DOCKER IGNORE - Dresden Titans
+# ============================================
+
+# -------------------------------------------------
+# GIT & VERSION CONTROL
+# -------------------------------------------------
+.git
+.gitignore
+.gitattributes
+.github
+
+# -------------------------------------------------
+# DOCKER (nicht im Image nötig)
+# -------------------------------------------------
 Dockerfile
 .dockerignore
+docker-compose*.yml
+.docker/
+
+# -------------------------------------------------
+# NODE MODULES & LOGS
+# -------------------------------------------------
 node_modules
 npm-debug.log
-README.md
+yarn-error.log
+.pnpm-debug.log
+*.log
+logs/
+
+# -------------------------------------------------
+# BUILD OUTPUT
+# -------------------------------------------------
 .next
-.git
+out
+dist
+build
+
+# -------------------------------------------------
+# ENVIRONMENT & SECRETS (SICHERHEIT!)
+# -------------------------------------------------
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+# WICHTIG: .env.production NUR mitkopieren, wenn es NUR NEXT_PUBLIC_ Vars enthält!
+# Ansonsten über docker build --build-arg lösen.
+.env.production
+
+# -------------------------------------------------
+# PRISMA
+# -------------------------------------------------
+# WICHTIG: Migrations MÜSSEN ins Image, falls der Container sie ausführen soll!
+# prisma/migrations <- DAHER ENTFERNT
+prisma/seed.ts
+prisma/seed.js
+
+# Generierter Client wird im Container neu erzeugt:
+/app/generated/prisma
+
+# -------------------------------------------------
+# TESTS & COVERAGE
+# -------------------------------------------------
+coverage
+.nyc_output
+*.test.js
+*.test.ts
+*.test.jsx
+*.test.tsx
+*.spec.js
+*.spec.ts
+*.spec.jsx
+*.spec.tsx
+__tests__
+__mocks__
+jest.config.js
+vitest.config.ts
+playwright.config.ts
+cypress/
+
+# -------------------------------------------------
+# DOCS & META
+# -------------------------------------------------
+*.md
+README*
+LICENSE
+CHANGELOG
+CONTRIBUTING
+CODE_OF_CONDUCT
+
+# -------------------------------------------------
+# IDE & OS
+# -------------------------------------------------
+.idea
+.vscode
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# -------------------------------------------------
+# CI/CD
+# -------------------------------------------------
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+
+# -------------------------------------------------
+# MISC
+# -------------------------------------------------
+tmp/
+temp/
+.cache/

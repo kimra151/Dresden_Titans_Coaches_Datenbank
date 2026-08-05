@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import SubmitContentModal from "../../../components/DrillDetailModal";
+import SubmitContentModal from "../../../components/SubmitContentModal";
 
 export default function SandboxPage() {
   const [isModalOpen, setIsModalOpen] = useState(true);
