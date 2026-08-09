@@ -1,57 +1,95 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Play, Clock } from "lucide-react";
+import { Play, Clock, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
 import type { DrillListItem } from "@/lib/types/drill";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
 
 interface DrillCardProps {
   drill: DrillListItem;
+  index?: number;
 }
 
-export function DrillCard({ drill }: DrillCardProps) {
+export function DrillCard({ drill, index = 0 }: DrillCardProps) {
   return (
-    <Link
-      href={`/player-dev/drills/${drill.id}`}
-      className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-sm hover:shadow-[0_12px_24px_rgba(11,31,58,0.06)] hover:border-[#1E5AA8]/30 transition-all duration-300"
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
     >
-      {/* Thumbnail */}
-      <div className="relative aspect-video w-full overflow-hidden bg-slate-900 border-b border-slate-100">
-        <img
-          src={drill.posterImage || "/placeholder-drill.jpg"}
-          alt={drill.title}
-          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
-          loading="lazy"
-        />
+      <Link
+        href={`/player-dev/drills/${drill.id}`}
+        className="group flex flex-col bg-[#13131A] rounded-2xl overflow-hidden border border-white/[0.06] hover:border-[#6366F1]/30 transition-all duration-500 hover:shadow-2xl hover:shadow-[#6366F1]/5 hover:-translate-y-1"
+      >
+        {/* Thumbnail */}
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0F]">
+          <Image
+            src={drill.posterImage || "/placeholder-drill.jpg"}
+            alt={drill.title}
+            fill
+            className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            priority={index < 3}
+          />
 
-        {/* Play Overlay */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#0B1F3A]/10">
-          <div className="w-14 h-14 bg-white/95 backdrop-blur-md rounded-full flex items-center justify-center text-[#1E5AA8] shadow-xl transform scale-90 group-hover:scale-100 transition-all duration-300">
-            <Play size={24} className="fill-[#1E5AA8] ml-1" />
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] via-transparent to-transparent opacity-60" />
+
+          {/* Play Button */}
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+            <div className="w-14 h-14 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center border border-white/20 shadow-2xl transform scale-75 group-hover:scale-100 transition-transform duration-300 ease-out">
+              <Play size={22} className="fill-white text-white ml-1" />
+            </div>
+          </div>
+
+          {/* Top Badges */}
+          <div className="absolute top-3 left-3 flex gap-2">
+            <span className="px-2.5 py-1 bg-black/50 backdrop-blur-md rounded-lg text-[10px] font-bold text-white/80 border border-white/10">
+              {CATEGORY_LABELS[drill.category]}
+            </span>
+          </div>
+
+          {/* Duration */}
+          <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md text-white/90 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1.5">
+            <Clock size={11} />
+            {drill.duration}
           </div>
         </div>
 
-        {/* Duration Badge */}
-        <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1.5 shadow-sm">
-          <Clock size={12} /> {drill.duration}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-6 flex flex-col flex-1">
-        <p className="text-[10px] font-bold text-[#1E5AA8] uppercase tracking-widest mb-2 flex items-center gap-1.5">
-          {CATEGORY_LABELS[drill.category]}
-          <span className="w-1 h-1 rounded-full bg-slate-300" />
-          {LEVEL_LABELS[drill.level]}
-        </p>
-        <h3 className="font-bold text-[17px] text-[#0B1F3A] leading-snug mb-2 group-hover:text-[#1E5AA8] transition-colors line-clamp-2">
-          {drill.title}
-        </h3>
-        <div className="flex items-center gap-2 mt-auto pt-3 border-t border-slate-100">
-          <div className="w-6 h-6 rounded-full bg-[#1E5AA8] flex items-center justify-center text-white text-[10px] font-bold">
-            {drill.author.name.charAt(0)}
+        {/* Content */}
+        <div className="p-5 flex flex-col flex-1">
+          <div className="flex items-center gap-2 mb-3">
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                drill.level === "BEGINNER"
+                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  : drill.level === "INTERMEDIATE"
+                  ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                  : "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+              }`}
+            >
+              {LEVEL_LABELS[drill.level]}
+            </span>
           </div>
-          <span className="text-[12px] text-slate-500 font-medium">{drill.author.name}</span>
+
+          <h3 className="font-bold text-[16px] text-white/90 leading-snug mb-3 group-hover:text-[#818CF8] transition-colors duration-300 line-clamp-2">
+            {drill.title}
+          </h3>
+
+          <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/[0.06]">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#6366F1] to-[#22D3EE] flex items-center justify-center text-white text-[11px] font-bold shadow-lg shadow-[#6366F1]/20">
+                {drill.author.name.charAt(0)}
+              </div>
+              <span className="text-[12px] text-white/40 font-medium">{drill.author.name}</span>
+            </div>
+            <ArrowUpRight
+              size={16}
+              className="text-white/20 group-hover:text-[#6366F1] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
+            />
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </motion.div>
   );
 }
