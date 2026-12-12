@@ -105,3 +105,15 @@ next-env.d.ts
 *.pem
 *.cert
 *.key
+
+# Claude-Code-Vorlage
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+.env.*
+secrets/
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
