@@ -45,7 +45,7 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
     setIsDeleting(true);
     const result = await deletePlaylist(playlist.id);
     if (result.success) {
-      router.push("/player-dev/playlists");
+      router.push("/playlists");
     } else {
       setIsDeleting(false);
     }
@@ -61,7 +61,7 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
 
       {/* Back Link */}
       <Link
-        href="/player-dev/playlists"
+        href="/playlists"
         className="inline-flex items-center gap-2 text-[13px] font-semibold text-slate-500 hover:text-[#1E5AA8] transition-colors mb-6 mt-2"
       >
         <ArrowLeft size={16} /> Zurück zu Playlists
@@ -112,7 +112,7 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
             Füge Drills aus der Library hinzu, um deine Playlist zu füllen.
           </p>
           <Link
-            href="/player-dev/drills"
+            href="/drills"
             className="px-6 py-2.5 bg-[#1E5AA8] text-white font-bold rounded-xl hover:bg-[#0B1F3A] transition-all"
           >
             Zur Drill Library
@@ -131,7 +131,7 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
               </div>
 
               {/* Thumbnail */}
-              <Link href={`/player-dev/drills/${drill.id}`} className="shrink-0">
+              <Link href={`/drills/${drill.id}`} className="shrink-0">
                 <div className="relative w-24 h-16 rounded-xl overflow-hidden bg-slate-900">
                   <img
                     src={drill.posterImage || PLACEHOLDER}
@@ -152,7 +152,7 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
                   </span>
                   <span className="w-1 h-1 rounded-full bg-slate-300" />
                 </div>
-                <Link href={`/player-dev/drills/${drill.id}`}>
+                <Link href={`/drills/${drill.id}`}>
                   <h3 className="font-bold text-[15px] text-[#0B1F3A] truncate group-hover:text-[#1E5AA8] transition-colors">
                     {drill.title}
                   </h3>

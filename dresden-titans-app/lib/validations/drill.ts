@@ -22,6 +22,18 @@ export const LEVELS = [
   "ALL",
 ] as const;
 
+// NEU: Erlaubte Spielformen (Subcategories)
+export const SUBCATEGORIES = [
+  "1V1",
+  "1V2",
+  "2V2",
+  "2V3",
+  "3V3",
+  "4V4",
+  "5V5",
+  "INDIVIDUAL",
+] as const;
+
 // ═══════════════════════════════════════════════════════════
 // ZOD SCHEMAS
 // ═══════════════════════════════════════════════════════════
@@ -32,7 +44,6 @@ export const createDrillSchema = z.object({
     .min(3, "Titel muss mindestens 3 Zeichen haben")
     .max(120, "Titel darf maximal 120 Zeichen haben"),
   
-  // ✅ KORRIGIERT: invalid_type_error und required_error verwenden
   category: z.enum(CATEGORIES, {
     error: "Bitte wähle eine Kategorie aus",
   }),
@@ -40,6 +51,9 @@ export const createDrillSchema = z.object({
   level: z.enum(LEVELS, {
     error: "Bitte wähle ein Level aus",
   }),
+
+  // NEU: Subcategory beim Erstellen (optional, da nicht jeder Drill eine Spielform ist)
+  subcategories: z.array(z.enum(SUBCATEGORIES)).optional(),
 
   objective: z
     .string()
@@ -69,6 +83,8 @@ export const getDrillsSchema = z.object({
   category: z.enum(CATEGORIES).optional(),
   level: z.enum(LEVELS).optional(),
   search: z.string().max(100, "Suchbegriff zu lang").optional(),
+  // NEU: Array von Strings für Multi-Select Filter
+  subcategories: z.array(z.string()).optional(),
 });
 
 export type GetDrillsInput = z.infer<typeof getDrillsSchema>;

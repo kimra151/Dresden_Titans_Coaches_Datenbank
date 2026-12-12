@@ -5,7 +5,9 @@ import { Pagination } from "./Pagination";
 import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
 import { DrillGridSkeleton } from "./skeletons";
-import { motion } from "framer-motion";
+
+// HINWEIS: "use client" und framer-motion wurden entfernt, 
+// da dies eine Server Component ist.
 
 interface DrillGridProps {
   data: ReturnType<typeof getDrills>;
@@ -27,12 +29,8 @@ export async function DrillGrid({ data }: DrillGridProps) {
   return (
     <>
       {/* Results Header */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="flex items-center justify-between mb-6 px-1"
-      >
+      {/* motion.div wurde durch ein normales div ersetzt */}
+      <div className="flex items-center justify-between mb-6 px-1 animate-in fade-in duration-300">
         <p className="text-[13px] text-white/30 font-medium">
           <span className="text-white/60 font-bold">{total}</span>{" "}
           {total === 1 ? "Drill" : "Drills"} gefunden
@@ -42,7 +40,7 @@ export async function DrillGrid({ data }: DrillGridProps) {
             Seite {page} von {totalPages}
           </p>
         )}
-      </motion.div>
+      </div>
 
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

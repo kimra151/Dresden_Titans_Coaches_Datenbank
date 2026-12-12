@@ -1,25 +1,66 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* 
+  Hier definieren wir die Design-Tokens für Tailwind v4.
+  Das ersetzt die alte tailwind.config.ts komplett!
+*/
+@theme {
+  /* --- Bestehende Hauptfarben --- */
+  --color-navy: #122657;
+  --color-primary: #3075a5;
+  --color-cyan: #4ec6f4;
+  --color-ice: #e6f4fa;
+  --color-slate: #3d5179;
+  --color-muted: #838ba1;
+  --color-neutral: #d2d1d2;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* --- NEUE Akzent-Farben für Ressourcen-Kategorien --- */
+  --color-cat-orange: #f97316;
+  --color-cat-orange-light: #ffedd5;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground: #ededed;
+  --color-cat-emerald: #10b981;
+  --color-cat-emerald-light: #d1fae5;
+
+  --color-cat-purple: #8b5cf6;
+  --color-cat-purple-light: #f3e8ff;
+
+  --color-cat-amber: #f59e0b;
+
+  /* Schriften mit Next.js Variablen verknüpfen */
+  --font-montserrat: var(--font-montserrat), sans-serif;
+  --font-inter: var(--font-inter), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
+
+  /* Animationen */
+  --animate-modal-in: modal-in 0.25s ease-out forwards;
+  --animate-fade: fade 0.3s ease-in-out forwards;
+
+  @keyframes modal-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.97) translateY(8px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes fade {
+    0% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 1;
+    }
   }
 }
 
+/* Basis Styles */
 body {
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-ice);
+  color: var(--color-navy);
 }

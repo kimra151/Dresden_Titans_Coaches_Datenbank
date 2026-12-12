@@ -1,148 +1,125 @@
 "use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react'; // <-- WICHTIG: useState importiert
-import { 
-  LayoutDashboard, FolderOpen, Users, BookOpen, PlayCircle, BarChart2, 
-  Activity, Dumbbell, Tv, PieChart, PenTool, GraduationCap, Calendar, 
-  BookMarked, Cpu, Video, Target, Flame, PlusCircle, Settings
-} from 'lucide-react';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, useEffect, useRef } from "react";
+import {
+  LayoutDashboard, BookOpen, PlayCircle, Activity, Dumbbell, GraduationCap,
+  Calendar, PlusCircle, Settings, X, ChevronDown, Upload, FileText,
+  CheckCircle2, Sparkles, LogOut, Trophy, PanelLeftClose, PanelLeftOpen, Video, ListVideo
+} from "lucide-react";
 
-// <-- WICHTIG: Wir importieren unser neues Modal
-import SubmitContentModal from './SubmitContentModal'; 
+import SubmitContentModal from "./SubmitContentModal"; 
 
-export default function Sidebar() {
+/* ===================================================================
+   SIDEBAR COMPONENT (Light Theme & Props)
+   =================================================================== */
+export default function Sidebar({ 
+  isMobileOpen, 
+  setIsMobileOpen,
+  isCollapsed,
+  setIsCollapsed
+}: { 
+  isMobileOpen: boolean; 
+  setIsMobileOpen: (open: boolean) => void;
+  isCollapsed: boolean;
+  setIsCollapsed: (collapsed: boolean) => void;
+}) {
   const pathname = usePathname();
+  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   
-  // <-- WICHTIG: Dieser State steuert, ob das Modal sichtbar ist
-  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false); 
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    playerDev: true, fortbildung: true, toolbox: false,
+  });
 
-  const NavItem = ({ icon, label, href, disabled = false, soon = false }: { 
-    icon: React.ReactNode, label: string, href: string, disabled?: boolean, soon?: boolean 
-  }) => {
+  const toggleSection = (key: string) => setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  useEffect(() => { setIsMobileOpen(false); }, [pathname, setIsMobileOpen]);
+
+  const NavItem = ({ icon, label, href, badge }: { icon: React.ReactNode; label: string; href: string; badge?: string }) => {
     const active = pathname === href;
-    
-    if (disabled || soon) {
-      return (
-        <div className="flex items-center justify-between px-3 py-2 text-slate-500 font-medium text-[13px] opacity-60 cursor-not-allowed select-none">
-          <div className="flex items-center gap-3">
-            <div className="text-slate-600">{icon}</div>
-            <span>{label}</span>
-          </div>
-          {soon && (
-            <span className="text-[9px] font-bold bg-[#1C2430] text-slate-400 px-1.5 py-0.5 rounded tracking-widest uppercase">
-              Soon
-            </span>
-          )}
-        </div>
-      );
-    }
-
     return (
-      <Link 
-        href={href}
-        className={`group relative flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 font-medium text-[13px] active:scale-[0.98]
-          ${active 
-            ? 'bg-[#1E5AA8]/10 text-[#6DB7FF]' 
-            : 'text-slate-400 hover:text-slate-200 hover:bg-[#1C2430]/60'
-          }
-        `}
-      >
-        {active && (
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[#6DB7FF] rounded-r-md shadow-[0_0_8px_rgba(109,183,255,0.4)]" />
-        )}
-        
-        <div className={`${active ? 'text-[#6DB7FF]' : 'text-slate-500 group-hover:text-slate-300'} transition-colors`}>
-          {icon}
-        </div>
-        <span className="truncate tracking-wide">{label}</span>
+      <Link href={href} title={isCollapsed ? label : undefined}
+        className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 font-semibold text-sm active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${isCollapsed ? "justify-center" : ""} ${active ? "bg-ice text-navy shadow-sm border border-neutral/60" : "text-slate hover:text-navy hover:bg-ice/50 border border-transparent"}`}>
+        {active && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-cyan rounded-r-full shadow-[0_0_8px_#4ec6f4]" />}
+        <span className={`transition-colors duration-200 ${active ? "text-primary" : "text-muted group-hover:text-primary"}`}>{icon}</span>
+        {!isCollapsed && <span className="truncate tracking-wide">{label}</span>}
+        {!isCollapsed && badge && <span className="ml-auto text-[10px] font-bold bg-cyan/15 text-primary px-1.5 py-0.5 rounded-md border border-cyan/20">{badge}</span>}
       </Link>
+    );
+  };
+
+  const Section = ({ title, children, sectionKey }: { title: string; children: React.ReactNode; sectionKey: string }) => {
+    const isOpen = openSections[sectionKey] !== false;
+    if (isCollapsed) return <div className="space-y-1 mb-4 pt-2 border-t border-neutral/40">{children}</div>;
+    return (
+      <div className="mb-2 pt-2 border-t border-neutral/40">
+        <button onClick={() => toggleSection(sectionKey)} className="w-full flex items-center justify-between px-3 py-2 mb-1 text-[10px] font-bold text-muted uppercase tracking-[0.15em] hover:text-slate transition-colors group">
+          <span className="flex items-center gap-2"><span className={`w-1.5 h-1.5 rounded-full transition-colors ${isOpen ? "bg-primary" : "bg-neutral group-hover:bg-muted"}`} />{title}</span>
+          <ChevronDown size={14} className={`transition-transform duration-200 text-muted ${isOpen ? "rotate-180" : ""}`} />
+        </button>
+        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"}`}><nav className="space-y-1 pl-2">{children}</nav></div>
+      </div>
     );
   };
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 w-64 bg-[#0B1F3A] text-slate-300 flex flex-col z-20 border-r border-[#1C2430] shadow-[4px_0_24px_rgba(11,31,58,0.2)]">
+      {isMobileOpen && <div className="lg:hidden fixed inset-0 bg-navy/40 backdrop-blur-sm z-40 animate-fade" onClick={() => setIsMobileOpen(false)} />}
+
+      <aside className={`fixed inset-y-0 left-0 bg-white flex flex-col z-50 border-r border-neutral/60 shadow-lg transition-all duration-300 ease-in-out ${isCollapsed ? "w-[80px]" : "w-[260px]"} lg:translate-x-0 ${isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
         
-        <div className="h-16 flex items-center px-6 justify-between bg-[#0B1F3A]">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-[#1E5AA8] to-[#0B1F3A] rounded-md flex items-center justify-center font-bold font-montserrat text-sm text-white shadow-inner border border-white/10">
-              T
-            </div>
-            <span className="font-montserrat font-bold tracking-[0.15em] text-[14px] text-white mt-0.5">
-              COACHES HUB
-            </span>
-          </div>
+        <div className={`h-[72px] flex items-center border-b border-neutral/40 ${isCollapsed ? "justify-center" : "px-5"}`}>
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-navy to-primary flex items-center justify-center font-black text-sm text-white shadow-md border border-white/20 shrink-0"><Trophy size={18} /></div>
+            {!isCollapsed && (<div className="flex flex-col"><span className="font-bold tracking-[0.1em] text-[13px] text-navy leading-none">COACHES VAULT</span><span className="text-[9px] font-bold text-primary tracking-[0.2em] uppercase mt-1">Dresden Titans</span></div>)}
+          </Link>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-5 px-4 space-y-7 scrollbar-hide">
-          <nav className="space-y-1">
+        <button onClick={() => setIsCollapsed(!isCollapsed)} className="hidden lg:flex absolute top-[88px] -right-3 w-6 h-6 bg-white border border-neutral rounded-full items-center justify-center text-muted hover:text-primary hover:border-primary shadow-sm transition-colors z-50">
+          {isCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+        </button>
+
+        <div className="flex-1 overflow-y-auto py-4 px-3 custom-scrollbar">
+          <nav className="space-y-1 mb-2">
             <NavItem href="/" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-            <NavItem href="/resources" icon={<BookOpen size={18} />} label="Resources" />
+            <NavItem href="/resources" icon={<BookOpen size={18} />} label="Resources" badge="Neu" />
           </nav>
-
-          <div>
-            <h3 className="px-3 text-[10px] font-bold text-slate-500/70 uppercase tracking-widest mb-3 flex items-center gap-2">
-              Player Development/Team Training
-            </h3>
-            <nav className="space-y-1">
-              <NavItem href="/player-dev/drills" icon={<PlayCircle size={18} />} label="Drills & Games" />
-              <NavItem href="/player-dev/movement" icon={<Activity size={18} />} label="Movement Drills" />
-              <NavItem href="/player-dev/workouts" icon={<Dumbbell size={18} />} label="Workout Examples" />
-            </nav>
-          </div>
-
-          
-
-          <nav className="space-y-1">
-            <h3 className="px-3 text-[10px] font-bold text-slate-500/70 uppercase tracking-widest mb-3 flex items-center gap-2">
-              Fortbildungen
-            </h3>
-            <NavItem href="/masterclasses" icon={<GraduationCap size={18} />} label="Masterclasses" />
-          </nav>
-
-          <div>
-            <h3 className="px-3 text-[10px] font-bold text-slate-500/70 uppercase tracking-widest mb-3 flex items-center gap-2">
-              Toolbox
-            </h3>
-            <nav className="space-y-1">
-              <NavItem href="/toolbox/plans" icon={<Calendar size={18} />} label="Training Plans" />
-            </nav>
-          </div>
+          <Section title="Player Development" sectionKey="playerDev">
+            <NavItem href="/drills" icon={<PlayCircle size={18} />} label="Drills & Games" />
+            <NavItem href="/movement" icon={<Activity size={18} />} label="Movement & Athletic" />
+            <NavItem href="/workouts" icon={<Dumbbell size={18} />} label="Athletik-Workouts" />
+          </Section>
+          <Section title="Toolbox" sectionKey="toolbox">
+            <NavItem href="/playlists" icon={<ListVideo size={18} />} label="Meine Playlists" />
+            <NavItem href="/practice-plans" icon={<Calendar size={18} />} label="Trainingspläne" />
+          </Section>
+          <Section title="Fortbildung" sectionKey="fortbildung">
+            <NavItem href="/masterclasses" icon={<GraduationCap size={18} />} label="Fortbildungen" />
+          </Section>
         </div>
 
-        <div className="p-5 border-t border-[#1C2430] bg-[#0B1F3A]/95 backdrop-blur-md space-y-3">
-          
-          {/* <-- WICHTIG: Hier triggern wir das Modal beim Klicken */}
-          <button 
-            onClick={() => setIsSubmitModalOpen(true)}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-[#1C2430]/50 hover:bg-[#1C2430] border border-dashed border-slate-600 hover:border-slate-400 text-slate-300 hover:text-white rounded-lg text-[13px] font-semibold transition-all active:scale-[0.98]"
-          >
-            <PlusCircle size={16} />
-            <span>Submit Content</span>
+        <div className={`p-3 border-t border-neutral/40 bg-ice/30 space-y-2 ${isCollapsed ? "hidden" : "block"}`}>
+          <button onClick={() => setIsSubmitModalOpen(true)} className="w-full relative overflow-hidden rounded-xl transition-all duration-200 active:scale-[0.98] group">
+            <div className="absolute inset-0 bg-primary group-hover:bg-navy transition-colors" />
+            <div className="relative flex items-center justify-center gap-2 py-2.5 px-3 text-white font-bold text-sm"><PlusCircle size={16} className="group-hover:rotate-90 transition-transform duration-300" /><span>Content einreichen</span></div>
           </button>
-
-          <button className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-[#1C2430] transition-colors text-left group">
-            <div className="flex items-center gap-3 overflow-hidden">
-              <div className="w-9 h-9 rounded-md bg-[#1E5AA8] flex items-center justify-center text-[13px] font-bold text-white shrink-0 shadow-sm">
-                SL
-              </div>
-              <div className="truncate">
-                <p className="text-[13.5px] font-semibold text-white leading-none mb-1.5 truncate group-hover:text-[#6DB7FF] transition-colors">Steve Lang</p>
-                <p className="text-[11px] text-slate-400 leading-none truncate">U14 Headcoach</p>
-              </div>
+          <div className="group flex items-center gap-3 p-2 rounded-xl bg-white border border-neutral/60 hover:border-primary/30 hover:shadow-sm transition-all cursor-pointer">
+            <div className="relative shrink-0">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-navy to-primary flex items-center justify-center text-xs font-bold text-white shadow-sm">SL</div>
+              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white" />
             </div>
-            <Settings size={18} className="text-slate-500 shrink-0 group-hover:text-white transition-colors animate-spin-slow-hover" />
-          </button>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-navy leading-none truncate group-hover:text-primary transition-colors">Steve Lang</p>
+              <p className="text-[11px] text-muted leading-none mt-1 truncate">U14 Headcoach</p>
+            </div>
+            <button className="p-2 rounded-lg text-muted hover:text-navy hover:bg-ice transition-all opacity-0 group-hover:opacity-100"><Settings size={16} /></button>
+          </div>
+          <button className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-[11px] font-semibold text-muted hover:text-slate hover:bg-ice transition-all"><LogOut size={13} /> Abmelden</button>
         </div>
       </aside>
 
-      {/* <-- WICHTIG: Das Modal wird ganz am Ende eingefügt */}
-      <SubmitContentModal 
-        isOpen={isSubmitModalOpen} 
-        onClose={() => setIsSubmitModalOpen(false)} 
-      />
+      <SubmitContentModal isOpen={isSubmitModalOpen} onClose={() => setIsSubmitModalOpen(false)} />
     </>
   );
 }

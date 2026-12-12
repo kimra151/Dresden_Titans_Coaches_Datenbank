@@ -5,15 +5,21 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X, SlidersHorizontal, ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Category, Level } from "@prisma/client";
-import { ALL_CATEGORIES, ALL_LEVELS, LEVEL_LABELS, CATEGORY_LABELS } from "@/lib/utils/labels";
+import { ALL_CATEGORIES, ALL_LEVELS, LEVEL_LABELS, CATEGORY_LABELS, ALL_SUBCATEGORIES } from "@/lib/utils/labels";
 
 interface FilterBarProps {
   activeCategory?: Category;
   activeLevel?: Level;
+  activeSubcategories?: string[]; // NEU: Jetzt ein Array für Multi-Select
   searchQuery?: string;
 }
 
-export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBarProps) {
+export function FilterBar({ 
+  activeCategory, 
+  activeLevel, 
+  activeSubcategories = [], 
+  searchQuery 
+}: FilterBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -29,13 +35,54 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
     setLocalSearch(searchQuery || "");
   }, [searchQuery]);
 
-  const activeFiltersCount = [activeCategory, activeLevel, searchQuery].filter(Boolean).length;
+  // Zählt alle aktiven Filter (inkl. Multi-Subfilter)
+  const activeFiltersCount = [
+    activeCategory, 
+    activeLevel, 
+    searchQuery, 
+    ...(activeSubcategories.length > 0 ? [true] : [])
+  ].filter(Boolean).length;
 
   const updateFilter = useCallback(
     (key: string, value: string | null) => {
       const params = new URLSearchParams(searchParams.toString());
       if (value) params.set(key, value);
       else params.delete(key);
+      
+      if (key === "category" && !value) {
+        params.delete("subcategory");
+      }
+      
+      params.delete("page");
+
+      startTransition(() => {
+        router.push(`?${params.toString()}`, { scroll: false });
+      });
+    },
+    [router, searchParams, startTransition]
+  );
+
+  // NEU: Multi-Select Logik für Subcategories
+  const toggleSubcategory = useCallback(
+    (value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      const current = params.get("subcategory")?.split(",").filter(Boolean) || [];
+      
+      let newValues: string[];
+      if (current.includes(value)) {
+        // Wegklicken (entfernen)
+        newValues = current.filter(v => v !== value);
+      } else {
+        // Anklicken (hinzufügen)
+        newValues = [...current, value];
+      }
+
+      if (newValues.length > 0) {
+        params.set("subcategory", newValues.join(","));
+      } else {
+        params.delete("subcategory");
+      }
+      
       params.delete("page");
 
       startTransition(() => {
@@ -57,6 +104,7 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
     setLocalSearch("");
     const params = new URLSearchParams(searchParams.toString());
     params.delete("category");
+    params.delete("subcategory");
     params.delete("level");
     params.delete("search");
     params.delete("page");
@@ -82,23 +130,21 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const showSubcategories = activeCategory;
+
   return (
     <div className="relative z-40 mb-10">
       {/* Main Filter Bar */}
-      <div className="bg-[#13131A]/80 backdrop-blur-xl border border-white/[0.06] rounded-2xl shadow-2xl shadow-black/20 overflow-visible">
+      <div className="bg-white border border-neutral/60 rounded-2xl shadow-lg shadow-navy/5 overflow-visible">
         <div className="p-4 flex flex-col gap-4">
           {/* Search + Level Dropdown Row */}
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
             {/* Search Input */}
-            <div
-              className={`relative flex-1 group transition-all duration-300 ${
-                isSearchFocused ? "scale-[1.01]" : ""
-              }`}
-            >
+            <div className={`relative flex-1 group transition-all duration-300 ${isSearchFocused ? "scale-[1.01]" : ""}`}>
               <Search
                 size={16}
                 className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                  isSearchFocused ? "text-[#6366F1]" : "text-white/30"
+                  isSearchFocused ? "text-primary" : "text-muted"
                 }`}
               />
               <input
@@ -108,13 +154,13 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
                 onChange={(e) => handleSearchChange(e.target.value)}
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setIsSearchFocused(false)}
-                className="w-full pl-11 pr-10 py-3 bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] rounded-xl text-[14px] text-white/90 placeholder:text-white/25 focus:bg-white/[0.05] focus:border-[#6366F1]/40 focus:ring-2 focus:ring-[#6366F1]/10 transition-all font-medium outline-none"
+                className="w-full pl-11 pr-10 py-3 bg-ice/50 hover:bg-ice border border-neutral/80 rounded-xl text-sm text-navy placeholder:text-muted/50 focus:bg-white focus:border-primary/50 focus:ring-[3px] focus:ring-primary/10 transition-all font-medium outline-none"
                 aria-label="Drills durchsuchen"
               />
               {localSearch && (
                 <button
                   onClick={() => handleSearchChange("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy transition-colors p-1"
                   aria-label="Suche löschen"
                 >
                   <X size={14} />
@@ -122,7 +168,7 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
               )}
               {isPending && !localSearch && (
                 <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                  <div className="w-4 h-4 border-2 border-white/20 border-t-[#6366F1] rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-neutral border-t-primary rounded-full animate-spin" />
                 </div>
               )}
             </div>
@@ -134,8 +180,8 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-200 border text-[13px] font-semibold min-w-[140px] justify-between ${
                   isDropdownOpen || activeLevel
-                    ? "bg-[#6366F1]/10 border-[#6366F1]/30 text-[#818CF8]"
-                    : "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.06]"
+                    ? "bg-ice border-primary/30 text-primary"
+                    : "bg-ice/50 border-neutral/80 text-muted hover:text-slate hover:bg-ice"
                 }`}
                 aria-expanded={isDropdownOpen}
                 aria-haspopup="listbox"
@@ -157,10 +203,10 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
                     transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="absolute right-0 top-full mt-2 w-56 bg-[#1A1A23] border border-white/[0.08] rounded-xl shadow-2xl shadow-black/40 z-50 p-2"
+                    className="absolute right-0 top-full mt-2 w-56 bg-white border border-neutral/60 rounded-xl shadow-xl shadow-navy/10 z-50 p-2"
                     role="listbox"
                   >
-                    <div className="px-3 py-2 text-[10px] font-bold text-white/20 uppercase tracking-widest">
+                    <div className="px-3 py-2 text-[10px] font-bold text-muted uppercase tracking-widest">
                       Schwierigkeitsgrad
                     </div>
                     {ALL_LEVELS.map(({ value, label }) => (
@@ -173,15 +219,15 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors ${
                           (activeLevel === value) || (!activeLevel && value === "ALL")
-                            ? "bg-[#6366F1]/15 text-[#818CF8]"
-                            : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
+                            ? "bg-ice text-primary"
+                            : "text-slate hover:bg-ice/50 hover:text-navy"
                         }`}
                         role="option"
                         aria-selected={(activeLevel === value) || (!activeLevel && value === "ALL")}
                       >
                         {label}
                         {((activeLevel === value) || (!activeLevel && value === "ALL")) && (
-                          <Check size={14} className="text-[#6366F1]" />
+                          <Check size={14} className="text-primary" />
                         )}
                       </button>
                     ))}
@@ -191,20 +237,19 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
             </div>
           </div>
 
-          {/* Category Pills */}
+          {/* Hauptkategorie Pills */}
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
             {ALL_CATEGORIES.map(({ value, label }) => {
-              const isActive =
-                (activeCategory === value) || (!activeCategory && value === "ALL");
+              const isActive = (activeCategory === value) || (!activeCategory && value === "ALL");
               return (
                 <button
                   key={value}
                   type="button"
                   onClick={() => updateFilter("category", value === "ALL" ? null : value)}
-                  className={`shrink-0 px-4 py-2 rounded-xl text-[12px] font-bold transition-all duration-200 border ${
+                  className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 border ${
                     isActive
-                      ? "bg-[#6366F1] text-white border-transparent shadow-lg shadow-[#6366F1]/25"
-                      : "bg-white/[0.03] border-white/[0.08] text-white/40 hover:text-white/70 hover:bg-white/[0.06] hover:border-white/[0.12]"
+                      ? "bg-navy text-white border-transparent shadow-md shadow-navy/15"
+                      : "bg-ice/50 border-neutral/80 text-muted hover:text-slate hover:bg-ice hover:border-primary/30"
                   }`}
                   aria-pressed={isActive}
                 >
@@ -213,6 +258,45 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
               );
             })}
           </div>
+
+          {/* Taktische Spielformen (Multi-Select) */}
+          <AnimatePresence>
+            {showSubcategories && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1 pt-2 border-t border-neutral/40">
+                  <span className="text-[10px] font-bold text-muted uppercase tracking-widest mr-1 pl-1 shrink-0">
+                    Spielform:
+                  </span>
+                  {ALL_SUBCATEGORIES.map(({ value, label }) => {
+                    // Prüft, ob der Wert im Array der aktiven Subkategorien ist
+                    const isActive = activeSubcategories.includes(value);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => toggleSubcategory(value)}
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-200 border ${
+                          isActive
+                            ? "bg-cyan text-navy border-transparent shadow-sm shadow-cyan/20"
+                            : "bg-white border-neutral/80 text-slate hover:text-navy hover:border-primary/40 hover:bg-ice/50"
+                        }`}
+                        aria-pressed={isActive}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
         </div>
       </div>
 
@@ -226,27 +310,46 @@ export function FilterBar({ activeCategory, activeLevel, searchQuery }: FilterBa
             transition={{ duration: 0.2 }}
             className="flex items-center gap-2 mt-3 px-1 flex-wrap"
           >
-            <span className="text-[11px] font-bold text-white/20 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
               Aktiv:
             </span>
-            {activeCategory && activeCategory !== "ALL" && (
+            {activeCategory && (
               <FilterBadge
-                label={CATEGORY_LABELS[activeCategory]}
+                label={CATEGORY_LABELS[activeCategory as Category]}
                 onRemove={() => updateFilter("category", null)}
               />
             )}
+            
+            {/* Rendert JEDEN aktiven Subfilter als eigenes Badge */}
+            {activeSubcategories.map((sub) => (
+              <FilterBadge
+                key={sub}
+                label={ALL_SUBCATEGORIES.find(s => s.value === sub)?.label || sub}
+                onRemove={() => toggleSubcategory(sub)}
+              />
+            ))}
+
             {activeLevel && activeLevel !== "ALL" && (
               <FilterBadge
                 label={LEVEL_LABELS[activeLevel]}
                 onRemove={() => updateFilter("level", null)}
               />
             )}
+            
+            {/* Suchbadage robust eingebaut */}
             {searchQuery && (
-              <FilterBadge label={`„${searchQuery}“`} onRemove={() => handleSearchChange("")} />
+              <FilterBadge 
+                label={`„${searchQuery}“`} 
+                onRemove={() => {
+                  setLocalSearch("");
+                  updateFilter("search", null);
+                }} 
+              />
             )}
+            
             <button
               onClick={clearAllFilters}
-              className="text-[11px] font-bold text-[#6366F1] hover:text-[#818CF8] transition-colors ml-1 flex items-center gap-1"
+              className="text-[11px] font-bold text-primary hover:text-navy transition-colors ml-1 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-ice"
             >
               <X size={12} />
               Alle löschen
@@ -264,12 +367,12 @@ function FilterBadge({ label, onRemove }: { label: string; onRemove: () => void 
       initial={{ scale: 0.8, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.8, opacity: 0 }}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#6366F1]/10 border border-[#6366F1]/20 rounded-lg text-[11px] font-bold text-[#818CF8]"
+      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ice border border-cyan/40 rounded-lg text-[11px] font-bold text-primary"
     >
       {label}
       <button
         onClick={onRemove}
-        className="hover:text-white transition-colors p-0.5"
+        className="hover:text-navy transition-colors p-0.5"
         aria-label={`Filter ${label} entfernen`}
       >
         <X size={11} />

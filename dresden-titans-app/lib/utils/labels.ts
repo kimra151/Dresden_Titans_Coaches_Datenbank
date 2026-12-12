@@ -40,3 +40,15 @@ export const ALL_LEVELS: Array<{ value: Level | "ALL"; label: string }> = [
     label,
   })),
 ];
+
+// NEU: Taktische Spielformen (Subcategories)
+export const ALL_SUBCATEGORIES: Array<{ value: string; label: string }> = [
+  { value: "1V1", label: "1 v 1" },
+  { value: "1V2", label: "1 v 2" },
+  { value: "2V2", label: "2 v 2" },
+  { value: "2V3", label: "2 v 3" },
+  { value: "3V3", label: "3 v 3" },
+  { value: "4V4", label: "4 v 4" },
+  { value: "5V5", label: "5 v 5" },
+  { value: "INDIVIDUAL", label: "Individual" }, // Für isolierte Technik-Drills ohne Verteidiger
+];

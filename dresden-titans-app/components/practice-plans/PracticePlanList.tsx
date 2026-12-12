@@ -34,7 +34,7 @@ export function PracticePlanList({ data }: PracticePlanListProps) {
           Erstelle deinen ersten Trainingsplan aus einer Playlist.
         </p>
         <Link
-          href="/player-dev/practice-plans/new"
+          href="/practice-plans/new"
           className="px-6 py-2.5 bg-[#1E5AA8] text-white font-bold rounded-xl hover:bg-[#0B1F3A] transition-all"
         >
           Ersten Plan erstellen
@@ -56,7 +56,7 @@ export function PracticePlanList({ data }: PracticePlanListProps) {
           key={plan.id}
           className="group bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-[#1E5AA8]/30 transition-all duration-300 overflow-hidden"
         >
-          <Link href={`/player-dev/practice-plans/${plan.id}`} className="block p-6">
+          <Link href={`/practice-plans/${plan.id}`} className="block p-6">
             <div className="flex items-start justify-between mb-3">
               <div className="w-10 h-10 rounded-xl bg-[#EEF3F8] flex items-center justify-center text-[#1E5AA8]">
                 <FileText size={20} />

@@ -36,7 +36,7 @@ export function DrillDetailModal({ drill }: DrillDetailModalProps) {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
     } else {
-      router.push("/player-dev/drills"); // ← Pfad angepasst
+      router.push("/drills"); // ← Pfad angepasst
     }
   }, [router]);
 

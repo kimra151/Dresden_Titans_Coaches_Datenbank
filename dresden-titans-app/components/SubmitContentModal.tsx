@@ -9,7 +9,7 @@ import {
 
 import { getPresignedUrl } from "@/lib/actions/uploadFileToR2";
 import { createDrill } from "@/lib/actions/drills";
-import { CATEGORIES, LEVELS, createDrillSchema } from "@/lib/validations/drill";
+import { CATEGORIES, LEVELS, SUBCATEGORIES, createDrillSchema } from "@/lib/validations/drill";
 import type { CreateDrillInput } from "@/lib/validations/drill";
 import type { CreateDrillResult } from "@/lib/actions/drills";
 
@@ -40,12 +40,11 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
   // Form States
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
+  const [selectedSubCats, setSelectedSubCats] = useState<string[]>([]); // NEU: Array für Multi-Select
   const [level, setLevel] = useState("");
   const [description, setDescription] = useState("");
   const [keyPoints, setKeyPoints] = useState<string[]>([""]);
   const [constraints, setConstraints] = useState("");
-
-  if (!isOpen) return null;
 
   // ═══════════════════════════════════════════════════════════
   // DRAG & DROP
@@ -110,9 +109,31 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
     });
   }, []);
 
+  // NEU: Multi-Select Toggle für Sub-Kategorien
+  const toggleSubCategory = (sub: string) => {
+    setSelectedSubCats(prev => 
+      prev.includes(sub) ? prev.filter(s => s !== sub) : [...prev, sub]
+    );
+  };
+
   // ═══════════════════════════════════════════════════════════
   // UPLOAD & DB-SPEICHERUNG
   // ═══════════════════════════════════════════════════════════
+
+  const resetForm = () => {
+    setFile(null);
+    setStep(1);
+    setUploadSuccess(false);
+    setUploadError(null);
+    setFieldErrors(null);
+    setTitle("");
+    setCategory("");
+    setSelectedSubCats([]); // NEU: Reset
+    setLevel("");
+    setDescription("");
+    setKeyPoints([""]);
+    setConstraints("");
+  };
 
   const handleUpload = async () => {
     if (!file) {
@@ -126,7 +147,6 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
     setFieldErrors(null);
 
     try {
-      // 1. Presigned URL holen (mit fileSize für Server-Validierung)
       const { success, uploadUrl, fileUrl, error } = await getPresignedUrl(
         file.name,
         file.type,
@@ -137,7 +157,6 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
         throw new Error(error || "Fehler beim Generieren der Upload-URL.");
       }
 
-      // 2. Video zu Cloudflare R2 hochladen
       const uploadResponse = await fetch(uploadUrl, {
         method: "PUT",
         body: file,
@@ -148,21 +167,19 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
         throw new Error("Upload zu Cloudflare fehlgeschlagen.");
       }
 
-      // 3. DATENBANK-SPEICHERUNG
       const dbData: CreateDrillInput = {
         title: title.trim(),
         category: category as CreateDrillInput["category"],
+        subcategories: selectedSubCats.length > 0 ? selectedSubCats as CreateDrillInput["subcategories"] : undefined, // NEU
         level: level as CreateDrillInput["level"],
         objective: description.trim(),
         videoUrl: fileUrl!,
         keyPoints: keyPoints.map((p) => p.trim()).filter((p) => p.length > 0),
         constraints: constraints.trim() || null,
-
         duration: "10 Min",
         players: "Ab 2 Spielern",
       };
 
-      // Client-seitige Zod-Validierung (schnelles Feedback)
       const clientValidation = createDrillSchema.safeParse(dbData);
       if (!clientValidation.success) {
         const errors = clientValidation.error.flatten().fieldErrors;
@@ -198,31 +215,18 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
     }
   };
 
-  const resetForm = () => {
-    setFile(null);
-    setStep(1);
-    setUploadSuccess(false);
-    setUploadError(null);
-    setFieldErrors(null);
-    setTitle("");
-    setCategory("");
-    setLevel("");
-    setDescription("");
-    setKeyPoints([""]);
-    setConstraints("");
-  };
-
-  // Zeigt Feld-Fehler für ein bestimmtes Feld an
   const getFieldError = (field: string): string | undefined => {
     return fieldErrors?.[field]?.[0];
   };
 
   const canProceedToStep2 = file && title.trim().length >= 3 && category && level;
 
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
       <div
-        className="absolute inset-0 bg-[#0B1F3A]/60 backdrop-blur-sm animate-in fade-in duration-300"
+        className="absolute inset-0 bg-navy/60 backdrop-blur-sm animate-in fade-in duration-300"
         onClick={!isUploading ? onClose : undefined}
       />
 
@@ -237,19 +241,17 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
         )}
 
         <div className="px-8 pt-8 pb-0 border-b border-slate-100 shrink-0">
-          <h2 className="text-2xl font-montserrat font-bold text-[#0B1F3A] mb-6">
-            Inhalt teilen
-          </h2>
+          <h2 className="text-2xl font-bold text-navy mb-6">Inhalt teilen</h2>
           <div className="flex gap-6 text-[14px] font-semibold">
             <button
               onClick={() => !isUploading && setActiveTab("upload")}
-              className={`pb-3 border-b-2 transition-all ${activeTab === "upload" ? "border-[#1E5AA8] text-[#0B1F3A]" : "border-transparent text-slate-400 hover:text-slate-600"}`}
+              className={`pb-3 border-b-2 transition-all ${activeTab === "upload" ? "border-primary text-navy" : "border-transparent text-slate-400 hover:text-slate-600"}`}
             >
               Neuer Upload
             </button>
             <button
               onClick={() => !isUploading && setActiveTab("submissions")}
-              className={`pb-3 border-b-2 transition-all ${activeTab === "submissions" ? "border-[#1E5AA8] text-[#0B1F3A]" : "border-transparent text-slate-400 hover:text-slate-600"}`}
+              className={`pb-3 border-b-2 transition-all ${activeTab === "submissions" ? "border-primary text-navy" : "border-transparent text-slate-400 hover:text-slate-600"}`}
             >
               Meine Uploads
             </button>
@@ -259,7 +261,7 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
         {activeTab === "upload" ? (
           <div className="flex flex-col overflow-hidden">
             <div className="w-full h-1 bg-slate-100 shrink-0">
-              <div className="h-full bg-[#1E5AA8] transition-all duration-500 ease-out" style={{ width: step === 1 ? "50%" : "100%" }} />
+              <div className="h-full bg-primary transition-all duration-500 ease-out" style={{ width: step === 1 ? "50%" : "100%" }} />
             </div>
 
             <div className="overflow-y-auto p-8 scrollbar-hide">
@@ -282,8 +284,8 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
               {/* ── SCHRITT 1 ── */}
               {step === 1 && (
                 <div className="space-y-6 animate-in slide-in-from-left-4 duration-300">
-                  <div className="bg-[#EEF3F8]/50 border border-[#1E5AA8]/20 p-4 rounded-xl flex gap-3 text-slate-600 text-[13px] leading-relaxed">
-                    <AlertCircle size={18} className="text-[#1E5AA8] shrink-0 mt-0.5" />
+                  <div className="bg-ice/50 border border-primary/20 p-4 rounded-xl flex gap-3 text-slate-600 text-[13px] leading-relaxed">
+                    <AlertCircle size={18} className="text-primary shrink-0 mt-0.5" />
                     <p>
                       <strong>Qualitäts-Check:</strong> Teile Drills, die innovativ sind oder einen klaren Fokus haben. Lade keine Standard-Korbleger-Lines hoch.
                     </p>
@@ -291,9 +293,7 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
 
                   {/* Drag & Drop Zone */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Video Datei *
-                    </label>
+                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Video Datei *</label>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -308,8 +308,8 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
                       className={`w-full border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
-                        dragActive ? "border-[#1E5AA8] bg-[#EEF3F8]" :
-                        file ? "border-emerald-500 bg-emerald-50" : "border-slate-200 hover:border-[#1E5AA8]/50 hover:bg-slate-50"
+                        dragActive ? "border-primary bg-ice" :
+                        file ? "border-emerald-500 bg-emerald-50" : "border-slate-200 hover:border-primary/50 hover:bg-slate-50"
                       }`}
                     >
                       {file ? (
@@ -322,10 +322,10 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
                         </>
                       ) : (
                         <>
-                          <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center text-[#1E5AA8] mb-3">
+                          <div className="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center text-primary mb-3">
                             <UploadCloud size={24} />
                           </div>
-                          <p className="text-[14px] font-semibold text-[#0B1F3A] mb-1">Klicken oder Video hierher ziehen</p>
+                          <p className="text-[14px] font-semibold text-navy mb-1">Klicken oder Video hierher ziehen</p>
                           <p className="text-[12px] text-slate-400">MP4, MOV oder WebM (Max 500MB)</p>
                         </>
                       )}
@@ -334,69 +334,78 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
 
                   {/* Titel */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Titel des Drills *
-                    </label>
+                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Titel des Drills *</label>
                     <input
                       type="text"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="z.B. Euro Step Finishing unter Kontakt"
                       className={`w-full px-4 py-3 bg-slate-50 border rounded-xl text-[14px] focus:bg-white focus:ring-4 outline-none transition-all ${
-                        getFieldError("title") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-[#6DB7FF] focus:ring-[#6DB7FF]/10"
+                        getFieldError("title") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-cyan focus:ring-cyan/10"
                       }`}
                     />
-                    {getFieldError("title") && (
-                      <p className="mt-1 text-[11px] text-red-500">{getFieldError("title")}</p>
-                    )}
+                    {getFieldError("title") && <p className="mt-1 text-[11px] text-red-500">{getFieldError("title")}</p>}
                   </div>
 
                   {/* Kategorie & Level */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                        Kategorie *
-                      </label>
+                      <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Kategorie *</label>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         className={`w-full px-4 py-3 bg-slate-50 border rounded-xl text-[14px] text-slate-700 focus:bg-white focus:ring-4 outline-none transition-all appearance-none cursor-pointer ${
-                          getFieldError("category") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-[#6DB7FF] focus:ring-[#6DB7FF]/10"
+                          getFieldError("category") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-cyan focus:ring-cyan/10"
                         }`}
                       >
                         <option value="">Auswählen...</option>
-                        {CATEGORIES.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat.replace(/_/g, " ")}
-                          </option>
-                        ))}
+                        {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat.replace(/_/g, " ")}</option>)}
                       </select>
-                      {getFieldError("category") && (
-                        <p className="mt-1 text-[11px] text-red-500">{getFieldError("category")}</p>
-                      )}
+                      {getFieldError("category") && <p className="mt-1 text-[11px] text-red-500">{getFieldError("category")}</p>}
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                        Team / Level *
-                      </label>
+                      <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Team / Level *</label>
                       <select
                         value={level}
                         onChange={(e) => setLevel(e.target.value)}
                         className={`w-full px-4 py-3 bg-slate-50 border rounded-xl text-[14px] text-slate-700 focus:bg-white focus:ring-4 outline-none transition-all appearance-none cursor-pointer ${
-                          getFieldError("level") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-[#6DB7FF] focus:ring-[#6DB7FF]/10"
+                          getFieldError("level") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-cyan focus:ring-cyan/10"
                         }`}
                       >
                         <option value="">Auswählen...</option>
-                        {LEVELS.map((lvl) => (
-                          <option key={lvl} value={lvl}>
-                            {lvl.replace(/_/g, " - ")}
-                          </option>
-                        ))}
+                        {LEVELS.map((lvl) => <option key={lvl} value={lvl}>{lvl.replace(/_/g, " - ")}</option>)}
                       </select>
-                      {getFieldError("level") && (
-                        <p className="mt-1 text-[11px] text-red-500">{getFieldError("level")}</p>
-                      )}
+                      {getFieldError("level") && <p className="mt-1 text-[11px] text-red-500">{getFieldError("level")}</p>}
                     </div>
+                  </div>
+
+                  {/* NEU: Multi-Select Sub-Kategorien (Pills) */}
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                      Spielformen (Sub-Kategorien)
+                    </label>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {SUBCATEGORIES.map((sub) => {
+                        const isSelected = selectedSubCats.includes(sub);
+                        return (
+                          <button
+                            key={sub}
+                            type="button"
+                            onClick={() => toggleSubCategory(sub)}
+                            className={`px-3.5 py-2 rounded-lg text-[13px] font-bold border transition-all duration-200 ${
+                              isSelected
+                                ? "bg-ice text-primary border-primary/40 shadow-sm"
+                                : "bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-300 hover:bg-slate-100"
+                            }`}
+                          >
+                            {sub.replace(/_/g, " ")}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-2 text-[11px] text-slate-400">
+                      Optional: Wähle alle Spielformen, die in diesem Drill vorkommen können.
+                    </p>
                   </div>
                 </div>
               )}
@@ -405,26 +414,20 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
               {step === 2 && (
                 <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Beschreibung & Zielsetzung *
-                    </label>
+                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Beschreibung & Zielsetzung *</label>
                     <textarea
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Erkläre kurz den Ablauf und was mit diesem Drill primär trainiert wird..."
                       className={`w-full h-24 px-4 py-3 bg-slate-50 border rounded-xl text-[14px] focus:bg-white focus:ring-4 outline-none transition-all resize-none ${
-                        getFieldError("objective") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-[#6DB7FF] focus:ring-[#6DB7FF]/10"
+                        getFieldError("objective") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-cyan focus:ring-cyan/10"
                       }`}
                     />
-                    {getFieldError("objective") && (
-                      <p className="mt-1 text-[11px] text-red-500">{getFieldError("objective")}</p>
-                    )}
+                    {getFieldError("objective") && <p className="mt-1 text-[11px] text-red-500">{getFieldError("objective")}</p>}
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Key Coaching Points *
-                    </label>
+                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Key Coaching Points *</label>
                     <div className="space-y-3">
                       {keyPoints.map((point, index) => (
                         <div key={index} className="flex gap-2">
@@ -436,7 +439,7 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
                               onChange={(e) => updateKeyPoint(index, e.target.value)}
                               placeholder={`Coaching Point ${index + 1}`}
                               className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border rounded-xl text-[14px] focus:bg-white focus:ring-4 outline-none transition-all ${
-                                getFieldError("keyPoints") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-[#6DB7FF] focus:ring-[#6DB7FF]/10"
+                                getFieldError("keyPoints") ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-slate-200 focus:border-cyan focus:ring-cyan/10"
                               }`}
                             />
                           </div>
@@ -451,26 +454,22 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
                         </div>
                       ))}
                     </div>
-                    {getFieldError("keyPoints") && (
-                      <p className="mt-1 text-[11px] text-red-500">{getFieldError("keyPoints")}</p>
-                    )}
+                    {getFieldError("keyPoints") && <p className="mt-1 text-[11px] text-red-500">{getFieldError("keyPoints")}</p>}
                     <button
                       onClick={handleAddPoint}
-                      className="mt-3 flex items-center gap-1.5 text-[12px] font-bold text-[#1E5AA8] hover:text-[#0B1F3A] transition-colors"
+                      className="mt-3 flex items-center gap-1.5 text-[12px] font-bold text-primary hover:text-navy transition-colors"
                     >
                       <Plus size={14} /> Weiteren Punkt hinzufügen
                     </button>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Constraint Ideas
-                    </label>
+                    <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">Constraint Ideas</label>
                     <textarea
                       value={constraints}
                       onChange={(e) => setConstraints(e.target.value)}
                       placeholder="Welche Constraints können Trainer anwenden, um die Übung zu skalieren?"
-                      className="w-full h-20 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] focus:bg-white focus:border-[#6DB7FF] focus:ring-4 focus:ring-[#6DB7FF]/10 outline-none transition-all resize-none"
+                      className="w-full h-20 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] focus:bg-white focus:border-cyan focus:ring-4 focus:ring-cyan/10 outline-none transition-all resize-none"
                     />
                   </div>
                 </div>
@@ -480,19 +479,11 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
             {/* ── MODAL FOOTER ── */}
             <div className="px-8 py-5 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
               {step === 1 ? (
-                <button
-                  onClick={onClose}
-                  disabled={isUploading}
-                  className="px-5 py-2.5 text-[14px] font-semibold text-slate-500 hover:text-slate-800 transition-colors disabled:opacity-50"
-                >
+                <button onClick={onClose} disabled={isUploading} className="px-5 py-2.5 text-[14px] font-semibold text-slate-500 hover:text-slate-800 transition-colors disabled:opacity-50">
                   Abbrechen
                 </button>
               ) : (
-                <button
-                  onClick={() => setStep(1)}
-                  disabled={isUploading}
-                  className="flex items-center gap-1 px-5 py-2.5 text-[14px] font-semibold text-slate-500 hover:text-[#0B1F3A] transition-colors disabled:opacity-50"
-                >
+                <button onClick={() => setStep(1)} disabled={isUploading} className="flex items-center gap-1 px-5 py-2.5 text-[14px] font-semibold text-slate-500 hover:text-navy transition-colors disabled:opacity-50">
                   <ChevronLeft size={16} /> Zurück
                 </button>
               )}
@@ -501,7 +492,7 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
                 <button
                   onClick={() => setStep(2)}
                   disabled={!canProceedToStep2}
-                  className="flex items-center gap-1 px-6 py-2.5 bg-[#0B1F3A] hover:bg-[#1E5AA8] text-white text-[14px] font-bold rounded-xl transition-colors shadow-lg shadow-[#0B1F3A]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-6 py-2.5 bg-navy hover:bg-primary text-white text-[14px] font-bold rounded-xl transition-colors shadow-lg shadow-navy/20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Weiter <ChevronRight size={16} />
                 </button>
@@ -510,9 +501,7 @@ export default function SubmitContentModal({ isOpen, onClose }: SubmitModalProps
                   onClick={handleUpload}
                   disabled={isUploading || uploadSuccess}
                   className={`flex items-center gap-2 px-6 py-2.5 text-white text-[14px] font-bold rounded-xl transition-all shadow-lg ${
-                    uploadSuccess
-                      ? "bg-emerald-500 shadow-emerald-500/20"
-                      : "bg-[#1E5AA8] hover:bg-[#0B1F3A] shadow-[#1E5AA8]/20"
+                    uploadSuccess ? "bg-emerald-500 shadow-emerald-500/20" : "bg-primary hover:bg-navy shadow-primary/20"
                   } disabled:opacity-80 disabled:cursor-not-allowed`}
                 >
                   {isUploading ? (

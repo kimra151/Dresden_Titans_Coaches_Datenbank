@@ -1,0 +1,35 @@
+// components/AppShell.tsx
+"use client";
+
+import { useState } from "react";
+import Sidebar from "./Sidebar";
+import Header from "./Header";
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false); // NEU: Desktop Collapse State
+
+  return (
+    <>
+      <Sidebar 
+        isMobileOpen={isMobileSidebarOpen} 
+        setIsMobileOpen={setIsMobileSidebarOpen} 
+        isCollapsed={isCollapsed}
+        setIsCollapsed={setIsCollapsed}
+      />
+
+      {/* 
+        WICHTIG: Das padding-left ändert sich je nach Collapse-Status!
+        260px wenn ausgeklappt, 80px wenn eingeklappt.
+      */}
+      <div className={`flex flex-col min-h-screen transition-all duration-300 ${isCollapsed ? "lg:pl-[80px]" : "lg:pl-[260px]"}`}>
+        
+        <Header onMenuClick={() => setIsMobileSidebarOpen(true)} />
+        
+        <main className="p-4 md:p-8 flex-1 bg-ice">
+          {children}
+        </main>
+      </div>
+    </>
+  );
+}

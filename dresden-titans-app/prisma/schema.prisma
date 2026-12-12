@@ -37,6 +37,19 @@ enum Visibility {
   PUBLIC
 }
 
+enum DrillStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  REVISION_REQUESTED
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
 // ═══════════════════════════════════════════════════════════
 // MODELS
 // ═══════════════════════════════════════════════════════════
@@ -44,9 +57,15 @@ enum Visibility {
 model User {
   id        String     @id @default(cuid())
   clerkId   String     @unique
+  // NEU: Email aus Clerk. Nullable, damit bestehende Rows ohne Backfill migrieren
+  // und Clerk-Accounts ohne Mail NULL behalten können. NULLs verletzen @unique nicht.
+  // Achtung: zwei Clerk-Accounts mit identischer Mail → Unique-Error beim Insert.
+  email     String?    @unique
   name      String
   role      String
   avatar    String?
+  status      UserStatus @default(ACTIVE) // NEU
+  lastLoginAt DateTime?  // NEU
 
   drills         Drill[]
   playlists      Playlist[]
@@ -61,6 +80,19 @@ model Drill {
   title       String
   category    Category
   level       Level
+
+  status      DrillStatus @default(PENDING)
+  views       Int         @default(0)
+
+  // NEU: Für Review-Prozess
+  adminNotes    String?   // Intern für Admins
+  adminComment  String?   // Wird dem Author angezeigt
+
+  deletedAt DateTime? // NEU: Wenn gesetzt, ist der Drill im Papierkorb
+  
+  // Feld für taktische Spielformen (1v1, 2v2, etc.)
+  subcategories String[] 
+  
   duration    Int   // z.B. "10 Min" oder "20-30"
   players     String   // z.B. "ca 10-16" oder "2+"
   objective   String   // "Wofür" / Zweck
@@ -86,8 +118,14 @@ model Drill {
 
   @@index([category])
   @@index([level])
-  @@index([authorId]) // Performance für "Meine Drills"
+  @@index([authorId]) 
   @@index([createdAt])
+  // GIN statt B-Tree: has/hasSome-Filter übersetzen zu Postgres-Array-Operatoren
+  // (@>/&&), die ein B-Tree-Index nicht abdecken kann (→ Seq-Scan).
+  // Benötigt Prisma 5+.
+  @@index([subcategories], type: Gin)
+  @@index([category, deletedAt])
+  @@index([status, deletedAt])
 }
 
 model Playlist {
@@ -131,7 +169,7 @@ model PracticePlan {
   courtCount  String?  // "1"
   duration    String?  // "90+30"
   theme       String?  // "Pässe aus Dribble..."
-  preWorkout  String?  // "Pre (mit Andi)" - Neues Feld basierend auf PDF
+  preWorkout  String?  // "Pre (mit Andi)"
   
   authorId    String
   author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -151,22 +189,51 @@ model PracticePlanItem {
   
   // Drill Referenz (optional, kann auch freier Text sein)
   drillId     String?
-  // WICHTIG: SetNull verhindert, dass ein Trainingsplan kaputtgeht, 
-  // wenn ein Drill aus der Bibliothek gelöscht wird. 
+  // SetNull verhindert, dass ein Trainingsplan kaputtgeht,
+  // wenn ein Drill aus der Bibliothek gelöscht wird.
   // Die manuellen Felder unten bleiben erhalten!
   drill       Drill?   @relation(fields: [drillId], references: [id], onDelete: SetNull)
   
-  // Manuelle Felder / Overrides (Genau abgestimmt auf die PDF-Spalten)
-  customTitle       String? // "Spiel/Drill/Was"
-  customSetup       String? // "Aufbau/FHI/Wie"
-  customCues        String? // "Cues, TPs"
-  customPurpose     String? // "Wofür"
-  customConstraints String? // z.B. "No Dribble Tag für Andi"
+  // Manuelle Felder / Overrides
+  customTitle       String?
+  customSetup       String?
+  customCues        String?
+  customPurpose     String?
+  customConstraints String?
   
   // Zeit & Reihenfolge
-  // String ist hier besser, da Trainer oft Spannen wie "20-30" eintragen
   duration    String   
   order       Int
   
   @@index([planId, order])
+}
+
+model DrillView {
+  id        String   @id @default(cuid())
+  drillId   String
+  userId    String?
+  createdAt DateTime @default(now())
+}
+
+model SystemSetting {
+  id                    String   @id @default("singleton") // Immer "singleton"
+  maintenanceMode       Boolean  @default(false)
+  announcementText      String?
+  announcementActive    Boolean  @default(false)
+  maxUploadSizeMB       Int      @default(500)
+  allowedUploadFormats  String[] @default(["video/mp4", "video/quicktime", "video/webm"])
+  emailTemplateApproved String   @default("Hallo {{name}}, dein Drill '{{title}}' wurde freigegeben!")
+  emailTemplateRejected String   @default("Hallo {{name}}, dein Drill '{{title}}' wurde abgelehnt. Grund: {{comment}}")
+  emailTemplateInvite   String   @default("Hallo, du wurdest als {{role}} für die Dresden Titans eingeladen. Klicke hier: {{link}}")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// NEU: Um Kategorien dynamisch zu machen (nur aktiv/inaktiv speichern)
+model CategoryConfig {
+  id        String  @id @default(cuid())
+  key       String  @unique // z.B. "SHOOTING"
+  label     String
+  isActive  Boolean @default(true)
 }
