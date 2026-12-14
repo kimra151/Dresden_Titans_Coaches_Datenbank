@@ -1,385 +1,376 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback, memo } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import {
-  Play, Pause, Volume2, VolumeX, Maximize, Minimize,
-  SkipForward, SkipBack, AlertTriangle
+  AlertTriangle,
+  Captions,
+  CaptionsOff,
+  Loader2,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5];
+const SKIP_SECONDS = 5;
+const HIDE_CONTROLS_MS = 3000;
+const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-cyan";
+
+/** Alles, was den angezeigten Zustand ändern kann */
+const VIDEO_EVENTS = [
+  "play", "pause", "waiting", "playing", "canplay", "seeking", "seeked", "timeupdate",
+  "durationchange", "volumechange", "ratechange", "loadstart", "error",
+];
+
 interface CustomVideoPlayerProps {
+  /** Name des Players für Screenreader */
+  title: string;
   videoUrl: string;
   posterImage?: string | null;
+  /** Deutsche Untertitel als WebVTT. Liegen sie auf einer anderen Domain, muss diese CORS für Video und Datei erlauben. */
+  captionsUrl?: string | null;
 }
 
-export const CustomVideoPlayer = memo(function CustomVideoPlayer({ videoUrl, posterImage }: CustomVideoPlayerProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+function formatTime(time: number) {
+  const seconds = Math.floor(time);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Das <video> ist die einzige Quelle des Zustands: Knöpfe und Tasten ändern nur das Element,
+ * `sync` liest es danach aus. So stimmt die Anzeige auch bei Medientasten oder Bild-im-Bild.
+ */
+export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }: CustomVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const hideControlsTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isDragging = useRef(false);
-  const rafRef = useRef<number | null>(null);
-  
-  // NEU: Ref für den Play-State, um Stale Closures in der rAF-Loop zu verhindern
-  const isPlayingRef = useRef(false); 
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const seekRef = useRef<HTMLInputElement>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const tapOnlyShowsControls = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [videoError, setVideoError] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [time, setTime] = useState(0); // ganze Sekunden, den Regler bewegt der Effekt unten
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(1); // 0 = stumm
+  const [speed, setSpeed] = useState(1);
+  const [captionsOn, setCaptionsOn] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showControls, setShowControls] = useState(true);
+  const [isActive, setIsActive] = useState(false); // Maus, Finger oder Taste in den letzten Sekunden
 
-  const formatTime = (time: number) => {
-    if (isNaN(time)) return "0:00";
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  };
+  const controlsVisible = isActive || !isPlaying;
 
-  // 60fps Smooth Progress Update
-  const updateProgress = useCallback(() => {
-    if (videoRef.current && !isDragging.current) {
-      setCurrentTime(videoRef.current.currentTime);
-    }
-    
-    // HIER nutzen wir die Ref statt dem State!
-    if (isPlayingRef.current) {
-      rafRef.current = requestAnimationFrame(updateProgress);
-    }
-  }, []);
-
-  const togglePlay = useCallback(() => {
-    if (!videoRef.current || videoError) return;
-    
-    // HIER nutzen wir ebenfalls die Ref für die aktuelle Entscheidung
-    if (isPlayingRef.current) {
-      videoRef.current.pause();
-    } else {
-      videoRef.current.play().catch(() => {
-        setVideoError(true);
-        setIsPlaying(false);
-        isPlayingRef.current = false;
-      });
-    }
-  }, [videoError]);
-
-  const toggleMute = useCallback(() => {
-    if (!videoRef.current) return;
-    videoRef.current.muted = !videoRef.current.muted;
-    setIsMuted(videoRef.current.muted);
-  }, []);
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!videoRef.current) return;
-    const vol = parseFloat(e.target.value);
-    videoRef.current.volume = vol;
-    setVolume(vol);
-    setIsMuted(vol === 0);
-  };
-
-  const skipTime = (seconds: number) => {
-    if (!videoRef.current) return;
-    videoRef.current.currentTime = Math.min(
-      Math.max(videoRef.current.currentTime + seconds, 0),
-      duration
-    );
-  };
-
-  const toggleFullscreen = useCallback(() => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen();
-    }
-  }, []);
-
-  const handleSeek = (clientX: number, rect: DOMRect) => {
-    if (!videoRef.current) return;
-    const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const newTime = pos * videoRef.current.duration;
-    videoRef.current.currentTime = newTime;
-    setCurrentTime(newTime); // Sofortiges UI-Update beim Klick
-  };
-
-  const handleMouseMove = useCallback(() => {
-    setShowControls(true);
-    if (hideControlsTimeout.current) clearTimeout(hideControlsTimeout.current);
-    if (isPlaying) {
-      hideControlsTimeout.current = setTimeout(() => setShowControls(false), 3000);
-    }
-  }, [isPlaying]);
-
-  // Keyboard controls
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Verhindert, dass Leertaste scrollt, wenn der Player fokussiert ist
-      const target = e.target as HTMLElement;
-      const isPlayerFocused = containerRef.current?.contains(target);
-      
-      if (!isPlayerFocused && e.key !== "f") return; // 'f' für Fullscreen immer erlauben, Rest nur wenn Fokus im Player
-
-      const video = videoRef.current;
-      if (!video) return;
-
-      switch (e.key) {
-        case " ":
-        case "k":
-          e.preventDefault();
-          togglePlay();
-          break;
-        case "ArrowLeft":
-          e.preventDefault();
-          video.currentTime = Math.max(video.currentTime - 5, 0);
-          break;
-        case "ArrowRight":
-          e.preventDefault();
-          video.currentTime = Math.min(video.currentTime + 5, video.duration || 0);
-          break;
-        case "f":
-          e.preventDefault();
-          toggleFullscreen();
-          break;
-        case "m":
-          e.preventDefault();
-          video.muted = !video.muted;
-          break;
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [togglePlay, toggleFullscreen]);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
-  }, []);
-
-  // Video events & rAF Loop
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const onDurationChange = () => setDuration(video.duration);
-    
-    const onPlay = () => {
-      isPlayingRef.current = true;  // Ref updaten
-      setIsPlaying(true);           // State für UI updaten
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(updateProgress);
+    const sync = () => {
+      setIsPlaying(!video.paused);
+      setIsBuffering(!video.paused && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA);
+      setHasError(video.error !== null);
+      setTime(Math.floor(video.currentTime));
+      // NaN vor dem Laden, Infinity bei manchen Browser-Aufnahmen (WebM)
+      setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+      setVolume(video.muted ? 0 : video.volume);
+      setSpeed(video.playbackRate);
+      setCaptionsOn(video.textTracks[0]?.mode === "showing");
+      if (seekRef.current) seekRef.current.value = String(video.currentTime);
     };
-    
-    const onPause = () => {
-      isPlayingRef.current = false; // Ref updaten
-      setIsPlaying(false);          // State für UI updaten
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-    
-    const onVolumeChange = () => {
-      setIsMuted(video.muted);
-      setVolume(video.volume);
-    };
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
 
-    video.addEventListener("durationchange", onDurationChange);
-    video.addEventListener("play", onPlay);
-    video.addEventListener("pause", onPause);
-    video.addEventListener("volumechange", onVolumeChange);
+    VIDEO_EVENTS.forEach((event) => video.addEventListener(event, sync));
+    video.textTracks.addEventListener("change", sync);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    // Bei direkten Links lädt das Video schon vor React, diese Events sind dann verpasst
+    sync();
 
     return () => {
-      video.removeEventListener("durationchange", onDurationChange);
-      video.removeEventListener("play", onPlay);
-      video.removeEventListener("pause", onPause);
-      video.removeEventListener("volumechange", onVolumeChange);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      VIDEO_EVENTS.forEach((event) => video.removeEventListener(event, sync));
+      video.textTracks.removeEventListener("change", sync);
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      clearTimeout(hideTimer.current);
     };
-  }, [updateProgress]);
+  }, []);
 
-  // Dynamische globale Drag-Listener (Performance!)
+  // timeupdate kommt nur etwa 4-mal pro Sekunde, bei kurzen Clips ruckelt der Regler damit.
+  // Direkt am Element, damit nicht 60-mal pro Sekunde neu gerendert wird.
   useEffect(() => {
-    if (!isDragging.current) return;
+    if (!isPlaying) return;
+    let frame = requestAnimationFrame(function tick() {
+      if (seekRef.current && videoRef.current) seekRef.current.value = String(videoRef.current.currentTime);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying]);
 
-    const handleGlobalMouseMove = (e: MouseEvent) => {
-      if (!progressRef.current || !videoRef.current) return;
-      const rect = progressRef.current.getBoundingClientRect();
-      const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const newTime = pos * videoRef.current.duration;
-      
-      // Video leicht zurücksetzen, aber nicht neu puffern während drag
-      videoRef.current.currentTime = newTime; 
-      setCurrentTime(newTime); // UI direkt updaten für smooth scrubbing
-    };
+  const showControls = useCallback(() => {
+    setIsActive(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setIsActive(false), HIDE_CONTROLS_MS);
+  }, []);
 
-    const handleGlobalTouchMove = (e: TouchEvent) => {
-      if (!progressRef.current || !videoRef.current) return;
-      const touch = e.touches[0];
-      const rect = progressRef.current.getBoundingClientRect();
-      const pos = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
-      const newTime = pos * videoRef.current.duration;
-      
-      videoRef.current.currentTime = newTime;
-      setCurrentTime(newTime);
-    };
-
-    const handleEnd = () => {
-      isDragging.current = false;
-    };
-
-    document.addEventListener("mousemove", handleGlobalMouseMove);
-    document.addEventListener("mouseup", handleEnd);
-    document.addEventListener("touchmove", handleGlobalTouchMove);
-    document.addEventListener("touchend", handleEnd);
-
-    return () => {
-      document.removeEventListener("mousemove", handleGlobalMouseMove);
-      document.removeEventListener("mouseup", handleEnd);
-      document.removeEventListener("touchmove", handleGlobalTouchMove);
-      document.removeEventListener("touchend", handleEnd);
-    };
-  }, [isDragging.current]); // Abhängig vom Drag-Status
-
-  if (videoError) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-slate-900 text-white relative">
-        {posterImage && (
-          <Image
-            src={posterImage}
-            alt="Poster"
-            fill
-            sizes="100vw"
-            className="object-cover opacity-30"
-            unoptimized={posterImage.startsWith("http")}
-          />
-        )}
-        <div className="relative z-10 flex flex-col items-center bg-black/60 p-6 rounded-2xl backdrop-blur-md">
-          <AlertTriangle size={32} className="mb-3 text-red-500" />
-          <p className="text-sm font-medium text-slate-200">Video konnte nicht geladen werden</p>
-        </div>
-      </div>
-    );
+  function togglePlay() {
+    const video = videoRef.current;
+    if (!video) return;
+    showControls();
+    // Abgelehnt wird auch Harmloses, z. B. schnelles Pausieren. Ladefehler meldet das error-Event.
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
   }
 
-  const progressPercentage = duration ? (currentTime / duration) * 100 : 0;
+  function seekTo(seconds: number) {
+    const video = videoRef.current;
+    if (video) video.currentTime = Math.min(Math.max(seconds, 0), duration || Infinity);
+  }
+
+  function skip(seconds: number) {
+    if (videoRef.current) seekTo(videoRef.current.currentTime + seconds);
+  }
+
+  function changeVolume(value: number) {
+    const video = videoRef.current;
+    if (!video) return;
+    video.volume = value;
+    video.muted = value === 0;
+  }
+
+  function toggleMute() {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    // Regler stand auf 0: sonst wäre der Ton an und trotzdem nichts zu hören
+    if (!video.muted && video.volume === 0) video.volume = 1;
+  }
+
+  function changeSpeed(value: number | undefined) {
+    if (videoRef.current && value) videoRef.current.playbackRate = value;
+  }
+
+  function toggleCaptions() {
+    const track = videoRef.current?.textTracks[0];
+    if (track) track.mode = track.mode === "showing" ? "hidden" : "showing";
+  }
+
+  function toggleFullscreen() {
+    const container = containerRef.current;
+    if (!container) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else if (container.requestFullscreen) {
+      container.requestFullscreen().catch(() => {});
+    } else {
+      // iPhone: Vollbild gibt es dort nur für das Video selbst
+      (videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+    }
+  }
+
+  function retry() {
+    containerRef.current?.focus(); // der Knopf verschwindet gleich
+    videoRef.current?.load();
+  }
+
+  // Gilt nur mit Fokus im Player, damit Tasten auf der übrigen Seite normal bleiben
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    showControls();
+    const target = event.target as HTMLElement;
+    // Browser-Kürzel wie Cmd+F und die Tasten der Auswahlliste in Ruhe lassen
+    if (hasError || event.metaKey || event.ctrlKey || event.altKey || target.matches("select")) return;
+    // Leertaste löst fokussierte Knöpfe aus, Pfeile stellen den Lautstärkeregler
+    if (event.key === " " && target.closest("button")) return;
+    if (event.key.startsWith("Arrow") && target.matches("[data-volume]")) return;
+
+    const action = {
+      " ": togglePlay,
+      k: togglePlay,
+      m: toggleMute,
+      f: toggleFullscreen,
+      c: toggleCaptions,
+      arrowleft: () => skip(-SKIP_SECONDS),
+      arrowright: () => skip(SKIP_SECONDS),
+      "<": () => changeSpeed(SPEEDS[SPEEDS.indexOf(speed) - 1]),
+      ">": () => changeSpeed(SPEEDS[SPEEDS.indexOf(speed) + 1]),
+    }[event.key.toLowerCase()];
+    if (!action) return;
+    event.preventDefault();
+    // Gehaltene Tasten spulen weiter, sollen aber nicht ständig umschalten
+    if (!event.repeat || event.key.startsWith("Arrow")) action();
+  }
+
+  function handleVideoPointerDown(event: PointerEvent) {
+    // Wie gewohnt am Handy: Der erste Tipp holt nur die Bedienleiste hervor
+    tapOnlyShowsControls.current = event.pointerType === "touch" && !controlsVisible;
+  }
+
+  function handleVideoClick() {
+    if (!tapOnlyShowsControls.current) togglePlay();
+    tapOnlyShowsControls.current = false;
+  }
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full bg-black group flex items-center justify-center overflow-hidden"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => isPlaying && setShowControls(false)}
+      role="group"
+      aria-label={`Video: ${title}`}
+      tabIndex={-1} // Ein Klick ins Video gibt ihm den Fokus, danach gehen die Tasten
+      onKeyDown={handleKeyDown}
+      onPointerMove={showControls}
+      onPointerDown={showControls}
+      onMouseLeave={() => setIsActive(false)}
+      className={`relative h-full w-full overflow-hidden bg-black outline-none ${controlsVisible ? "" : "cursor-none"}`}
     >
       <video
         ref={videoRef}
-        src={videoUrl}
+        // iPhones zeigen ohne Poster nur Schwarz, mit Startzeit das erste Bild
+        src={posterImage ? videoUrl : `${videoUrl}#t=0.001`}
         poster={posterImage || undefined}
+        crossOrigin={captionsUrl ? "anonymous" : undefined}
         playsInline
         preload="metadata"
-        className="w-full h-full object-contain cursor-pointer"
-        onClick={togglePlay}
-        onError={() => setVideoError(true)}
-        tabIndex={0} // Für Keyboard Focus
-      />
-
-      {/* Center Play Button */}
-      {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              togglePlay();
-            }}
-            className="w-20 h-20 bg-white/90 rounded-full flex items-center justify-center hover:bg-white hover:scale-110 transition-transform shadow-2xl pointer-events-auto"
-            aria-label="Play"
-          >
-            <Play size={32} className="text-[#1E5AA8] fill-current ml-1" />
-          </button>
-        </div>
-      )}
-
-      {/* Bottom Control Bar */}
-      <div
-        className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-4 pt-12 pb-3 transition-opacity duration-300 ${
-          showControls || !isPlaying ? "opacity-100" : "opacity-0 pointer-events-none"
+        onPointerDown={handleVideoPointerDown}
+        onClick={handleVideoClick}
+        className={`h-full w-full object-contain [&::-webkit-media-text-track-container]:transition-transform ${
+          controlsVisible ? "[&::-webkit-media-text-track-container]:-translate-y-16" : ""
         }`}
-        // WICHTIG: Bubbling stoppen! Sonst pausiert Klick auf Controls das Video
-        onClick={(e) => e.stopPropagation()} 
       >
-        {/* Progress Bar */}
-        <div
-          ref={progressRef}
-          className="w-full h-1.5 bg-white/30 rounded-full cursor-pointer mb-3 group/progress hover:h-2.5 transition-all"
-          onMouseDown={(e) => {
-            isDragging.current = true;
-            handleSeek(e.clientX, e.currentTarget.getBoundingClientRect());
-          }}
-          onTouchStart={(e) => {
-            isDragging.current = true;
-            const touch = e.touches[0];
-            const rect = e.currentTarget.getBoundingClientRect();
-            handleSeek(touch.clientX, rect);
-          }}
-          role="slider"
-          aria-label="Video-Position"
-          aria-valuemin={0}
-          aria-valuemax={duration || 0}
-          aria-valuenow={currentTime}
-          aria-valuetext={`${formatTime(currentTime)} von ${formatTime(duration)}`}
-          tabIndex={0}
-        >
-          <div
-            className="h-full bg-[#1E5AA8] rounded-full relative"
-            style={{ width: `${progressPercentage}%` }}
-          >
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-[#1E5AA8] rounded-full opacity-0 group-hover/progress:opacity-100 transition-opacity shadow-md" />
+        {captionsUrl && <track kind="captions" src={captionsUrl} srcLang="de" label="Deutsch" />}
+      </video>
+
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        {/* Nur Zeichen: Der Klick landet im Video, für Tastatur und Screenreader gibt es die Leiste */}
+        {!isPlaying && !hasError && (
+          <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-primary shadow-2xl sm:h-20 sm:w-20">
+            <Play size={32} className="ml-1 fill-current" />
+          </span>
+        )}
+        <span role="status">
+          {isBuffering && !hasError && (
+            <>
+              <Loader2 size={48} className="animate-spin text-white drop-shadow-lg" aria-hidden />
+              <span className="sr-only">Video lädt</span>
+            </>
+          )}
+        </span>
+      </div>
+
+      {hasError ? (
+        <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/90 p-4 text-center text-sm text-white">
+          <AlertTriangle size={32} className="text-red-400" aria-hidden />
+          <p className="font-medium">Video konnte nicht geladen werden</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-bold text-cyan underline underline-offset-4">
+            <button type="button" onClick={retry} className={`rounded-md ${FOCUS_RING}`}>
+              Erneut versuchen
+            </button>
+            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className={`rounded-md ${FOCUS_RING}`}>
+              In neuem Tab öffnen
+            </a>
           </div>
         </div>
+      ) : (
+        <div
+          className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pb-1.5 pt-10 text-white transition-opacity duration-300 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 sm:px-4 ${
+            controlsVisible ? "" : "pointer-events-none opacity-0"
+          }`}
+        >
+          <input
+            ref={seekRef}
+            type="range"
+            min={0}
+            max={duration}
+            step="any"
+            defaultValue={0}
+            onChange={(event) => seekTo(event.target.valueAsNumber)}
+            aria-label="Video-Position"
+            aria-valuetext={`${formatTime(time)} von ${formatTime(duration)}`}
+            className={`block h-1.5 w-full cursor-pointer rounded-full accent-cyan ${FOCUS_RING}`}
+          />
 
-        <div className="flex items-center justify-between text-white">
-          {/* Left Controls */}
-          <div className="flex items-center gap-4">
-            <button onClick={togglePlay} className="hover:text-[#1E5AA8] transition-colors" aria-label={isPlaying ? "Pause" : "Play"}>
-              {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
-            </button>
-            <button onClick={() => skipTime(-10)} className="hover:text-[#1E5AA8] transition-colors hidden sm:block" aria-label="10 Sekunden zurück">
-              <SkipBack size={18} />
-            </button>
-            <button onClick={() => skipTime(10)} className="hover:text-[#1E5AA8] transition-colors hidden sm:block" aria-label="10 Sekunden vor">
-              <SkipForward size={18} />
-            </button>
-
-            <div className="flex items-center gap-2 group/vol">
-              <button onClick={toggleMute} className="hover:text-[#1E5AA8] transition-colors" aria-label={isMuted ? "Ton an" : "Ton aus"}>
-                {isMuted || volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
-              </button>
+          <div className="mt-1 flex items-center justify-between">
+            <div className="flex items-center sm:gap-1">
+              <ControlButton label={isPlaying ? "Pause" : "Abspielen"} shortcut="K" onClick={togglePlay}>
+                {isPlaying ? <Pause size={20} className="fill-current" /> : <Play size={20} className="fill-current" />}
+              </ControlButton>
+              <ControlButton label={`${SKIP_SECONDS} Sekunden zurück`} shortcut="←" onClick={() => skip(-SKIP_SECONDS)} className="hidden sm:block">
+                <RotateCcw size={18} />
+              </ControlButton>
+              <ControlButton label={`${SKIP_SECONDS} Sekunden vor`} shortcut="→" onClick={() => skip(SKIP_SECONDS)} className="hidden sm:block">
+                <RotateCw size={18} />
+              </ControlButton>
+              <ControlButton label={volume === 0 ? "Ton an" : "Ton aus"} shortcut="M" onClick={toggleMute}>
+                {volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
+              </ControlButton>
+              {/* Nur mit Maus: Handys und Tablets haben Lautstärketasten, iOS ignoriert den Wert sogar */}
               <input
                 type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={isMuted ? 0 : volume}
-                onChange={handleVolumeChange}
-                className="w-0 group-hover/vol:w-16 transition-all duration-300 h-1 cursor-pointer accent-[#1E5AA8] opacity-0 group-hover/vol:opacity-100 sm:opacity-100 sm:w-16"
+                data-volume
+                min={0}
+                max={1}
+                step={0.05}
+                value={volume}
+                onChange={(event) => changeVolume(event.target.valueAsNumber)}
                 aria-label="Lautstärke"
+                aria-valuetext={`${Math.round(volume * 100)} %`}
+                className={`hidden h-1 w-16 cursor-pointer rounded-full accent-cyan sm:pointer-fine:block ${FOCUS_RING}`}
               />
+              <span className="ml-1.5 whitespace-nowrap text-xs font-medium tabular-nums">
+                {formatTime(time)} <span className="text-white/70">/ {formatTime(duration)}</span>
+              </span>
             </div>
 
-            <span className="text-xs font-medium tracking-wide">
-              {formatTime(currentTime)} <span className="text-white/50">/ {formatTime(duration)}</span>
-            </span>
-          </div>
-
-          {/* Right Controls */}
-          <div className="flex items-center gap-4">
-            <button onClick={toggleFullscreen} className="hover:text-[#1E5AA8] transition-colors" aria-label={isFullscreen ? "Vollbild verlassen" : "Vollbild"}>
-              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-            </button>
+            <div className="flex items-center sm:gap-1">
+              <select
+                value={speed}
+                onChange={(event) => changeSpeed(Number(event.target.value))}
+                aria-label="Geschwindigkeit"
+                title="Geschwindigkeit (< und >)"
+                className={`cursor-pointer rounded-lg bg-transparent py-2 text-xs font-bold hover:text-cyan ${FOCUS_RING}`}
+              >
+                {SPEEDS.map((value) => (
+                  <option key={value} value={value} className="bg-white text-navy">
+                    {String(value).replace(".", ",")}×
+                  </option>
+                ))}
+              </select>
+              {captionsUrl && (
+                <ControlButton label="Untertitel" shortcut="C" onClick={toggleCaptions} pressed={captionsOn}>
+                  {captionsOn ? <Captions size={20} /> : <CaptionsOff size={20} />}
+                </ControlButton>
+              )}
+              <ControlButton label={isFullscreen ? "Vollbild verlassen" : "Vollbild"} shortcut="F" onClick={toggleFullscreen}>
+                {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+              </ControlButton>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
-});
+}
+
+interface ControlButtonProps {
+  label: string;
+  shortcut: string;
+  onClick: () => void;
+  pressed?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+function ControlButton({ label, shortcut, onClick, pressed, className = "", children }: ControlButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={pressed}
+      title={`${label} (${shortcut})`}
+      className={`rounded-lg p-2 transition-colors hover:text-cyan ${FOCUS_RING} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}

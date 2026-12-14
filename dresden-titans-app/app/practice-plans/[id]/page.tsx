@@ -10,48 +10,10 @@ export default async function PracticePlanDetailPage({ params }: PracticePlanDet
   const { id } = await params;
   const result = await getPracticePlan(id);
 
-  if (!result.success || !result.plan) {
+  if (!result.success) {
     notFound();
   }
 
-  const plan = result.plan;
-
-  return (
-    <PracticePlanBuilder
-      planId={plan.id}
-      initialData={{
-        title: plan.title,
-        team: plan.team,
-        date: plan.date,
-        playerCount: plan.playerCount,
-        courtCount: plan.courtCount,
-        duration: plan.duration,
-        theme: plan.theme,
-        items: plan.items.map((item) => ({
-          id: item.id,
-          drillId: item.drillId,
-          customTitle: item.customTitle || undefined,
-          customSetup: item.customSetup || undefined,
-          customCues: item.customCues || undefined,
-          duration: Number(item.duration),
-          order: item.order,
-          drill: item.drill ? {
-            id: item.drill.id,
-            title: item.drill.title,
-            category: item.drill.category,
-            level: item.drill.level,
-            duration: String(item.drill.duration), // <--- In String umwandeln
-            players: item.drill.players,
-            objective: item.drill.objective || undefined,
-            posterImage: item.drill.posterImage ?? null,
-            videoUrl: item.drill.videoUrl,
-            execution: item.drill.execution,
-            keyPoints: item.drill.keyPoints,
-            author: item.drill.author,
-            createdAt: item.drill.createdAt.toISOString(), // <--- DAS HINZUFÜGEN!
-          } : null,
-        })),
-      }}
-    />
-  );
+  // key: Nach dem Duplizieren beginnt der Editor mit den Daten der Kopie
+  return <PracticePlanBuilder key={result.plan.id} plan={result.plan} />;
 }

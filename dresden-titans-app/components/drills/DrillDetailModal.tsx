@@ -1,293 +1,362 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { useEffect, useOptimistic, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import {
-  X, Share2, Bookmark,
-  Target, ListOrdered, CheckCircle2, Clock,
-  Users, AlertTriangle, Layers, Heart
+  AlertTriangle,
+  Ban,
+  Check,
+  CheckCircle2,
+  Clock,
+  Film,
+  Heart,
+  ListOrdered,
+  Share2,
+  Swords,
+  Target,
+  Users,
 } from "lucide-react";
+import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
+import { incrementDrillView, setFavorite } from "@/lib/actions/drills";
 import type { Drill } from "@/lib/types/drill";
-import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { parseRole, ROLE_LABELS } from "@/lib/roles";
+import { shareCurrentPage } from "@/lib/share";
+import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
 import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
 import { PlaylistSelector } from "@/components/playlists/PlaylistSelector";
+import { LevelBadge } from "./DrillCardParts";
+import { DrillDialog } from "./DrillDialog";
+import { DrillStatusBadge } from "./DrillStatusBadge";
 
-type RightTab = "ablauf" | "keypoints" | "mistakes";
-
-// Outside component for performance (prevents re-creation on every render)
-const TABS_CONFIG = [
-  { id: "ablauf" as RightTab, label: "Ablauf", icon: <ListOrdered size={15} />, activeClass: "text-[#1E5AA8]", hoverClass: "hover:text-[#0B1F3A]" },
-  { id: "keypoints" as RightTab, label: "Punkte", icon: <CheckCircle2 size={15} />, activeClass: "text-[#1E5AA8]", hoverClass: "hover:text-[#0B1F3A]" },
-  { id: "mistakes" as RightTab, label: "Fehler", icon: <AlertTriangle size={15} />, activeClass: "text-red-600", hoverClass: "hover:text-red-500" },
-];
+const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
+const BOX = "rounded-xl border border-neutral/60 bg-white";
 
 interface DrillDetailModalProps {
   drill: Drill;
+  status: DrillStatus;
+  /** Rückmeldung der Prüfung, nur bei nicht freigegebenen Drills */
+  adminComment: string | null;
+  isFavorite: boolean;
 }
 
-export function DrillDetailModal({ drill }: DrillDetailModalProps) {
-  const router = useRouter();
-  const [activeRightTab, setActiveRightTab] = useState<RightTab>("ablauf");
-  const [isFavorited, setIsFavorited] = useState(false);
-
-  // Sicherer Close mit Fallback (verhindert ungewolltes Verlassen der Seite)
-  const handleClose = useCallback(() => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/drills"); // ← Pfad angepasst
-    }
-  }, [router]);
-
-  const toggleFavorite = () => setIsFavorited((p) => !p);
-
+export function DrillDetailModal({ drill, status, adminComment, isFavorite }: DrillDetailModalProps) {
+  // Im Browser statt beim Rendern: Vorab geladene Seiten sind noch keine Aufrufe.
+  // Schlägt das Zählen fehl, soll der Nutzer davon nichts merken.
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [handleClose]);
-
-  // Body Scroll sperren wenn Modal offen ist
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
-
-  // Fallback für verschiedene Datenstrukturen
-  const hasMistakes = Boolean(drill.mistakeError);
+    incrementDrillView(drill.id).catch(() => {});
+  }, [drill.id]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div
-        className="absolute inset-0 bg-[#0B1F3A]/80 animate-in fade-in duration-200"
-        onClick={handleClose}
-      />
-
-      <div className="relative w-full max-w-6xl h-[85vh] max-h-[90vh] bg-[#F8FAFC] rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 border border-white/10">
-
-        <header className="h-14 px-6 bg-white border-b border-slate-200 flex items-center justify-between shrink-0 z-10">
-          <span className="bg-[#EEF3F8] text-[#1E5AA8] px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-widest">
+    <DrillDialog
+      label={drill.title}
+      header={
+        <>
+          <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-[11px] font-bold text-white">
             {CATEGORY_LABELS[drill.category]}
           </span>
-          <button
-            onClick={handleClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-[#0B1F3A] transition-colors"
-            aria-label="Schließen"
-          >
-            <X size={18} />
-          </button>
-        </header>
+          <LevelBadge level={drill.level} />
+          {status !== "APPROVED" && <DrillStatusBadge status={status} />}
+        </>
+      }
+    >
+      {/* Schmal scrollt alles zusammen, ab lg jede Spalte für sich */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:flex lg:overflow-hidden">
+        <div className="flex flex-col gap-5 bg-white p-5 sm:p-6 lg:w-[55%] lg:overflow-y-auto lg:border-r lg:border-neutral/60">
+          {adminComment && (
+            <p className="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm leading-relaxed text-orange-900">
+              <strong>Rückmeldung:</strong> {adminComment}
+            </p>
+          )}
 
-        <div className="flex-1 overflow-hidden flex flex-col lg:flex-row">
+          <h2 className="font-montserrat text-[22px] font-bold leading-tight break-words">{drill.title}</h2>
 
-          <div className="w-full lg:w-[55%] h-full flex flex-col bg-white border-r border-slate-200">
-            <div className="px-6 pt-5 pb-4 shrink-0">
-              <h1 className="text-[22px] font-montserrat font-bold text-[#0B1F3A] leading-tight">{drill.title}</h1>
-            </div>
+          <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-black">
+            {drill.videoUrl ? (
+              <CustomVideoPlayer title={drill.title} videoUrl={drill.videoUrl} posterImage={drill.posterImage} />
+            ) : (
+              <p className="flex h-full flex-col items-center justify-center gap-2 text-sm text-white/80">
+                <Film size={28} aria-hidden />
+                Kein Video hinterlegt
+              </p>
+            )}
+          </div>
 
-            <div className="relative flex-1 min-h-0 w-auto bg-black mx-6 rounded-2xl overflow-hidden mb-4 shadow-sm border border-slate-100">
-              {drill.videoUrl ? (
-                <CustomVideoPlayer videoUrl={drill.videoUrl} posterImage={drill.posterImage} />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-slate-900 text-white relative">
-                  {drill.posterImage && (
-                    <Image
-                      src={drill.posterImage}
-                      alt={drill.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 55vw"
-                      className="object-cover opacity-40"
-                      unoptimized={drill.posterImage.startsWith("http")}
-                    />
-                  )}
-                  <div className="relative z-10 flex flex-col items-center bg-black/40 p-4 rounded-xl backdrop-blur-sm">
-                    <AlertTriangle size={28} className="mb-2 text-slate-300" />
-                    <p className="text-sm text-slate-300 text-center">Kein Video hinterlegt</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="px-6 py-3 shrink-0">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#1E5AA8] flex items-center justify-center text-white font-bold text-[14px] shadow-sm">
-                    {drill.author?.avatar || drill.author?.name?.charAt(0) || "?"}
-                  </div>
-                  <div>
-                    <p className="text-[14px] font-bold text-[#0B1F3A] leading-none mb-1">{drill.author?.name}</p>
-                    <p className="text-[12px] text-slate-400 leading-none">{drill.author?.role}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <ActionButton
-                    onClick={toggleFavorite}
-                    active={isFavorited}
-                    activeClass="text-red-500 bg-red-50"
-                    inactiveClass="text-slate-400 hover:bg-[#EEF3F8] hover:text-[#1E5AA8]"
-                    ariaLabel={isFavorited ? "Entfernen" : "Favorit"}
-                  >
-                    <Heart size={18} className={isFavorited ? "fill-current" : ""} />
-                  </ActionButton>
-                  <ActionButton ariaLabel="Teilen" inactiveClass="text-slate-400 hover:bg-[#EEF3F8] hover:text-[#1E5AA8]">
-                    <Share2 size={18} />
-                  </ActionButton>
-                  <ActionButton ariaLabel="Merken" inactiveClass="text-slate-400 hover:bg-[#EEF3F8] hover:text-[#1E5AA8]">
-                    <Bookmark size={18} />
-                  </ActionButton>
-
-                  {/* ═══════════════════════════════════════════════
-                      PLAYLIST SELECTOR – Hier ist die Magie!
-                      ═══════════════════════════════════════════════ */}
-                  <PlaylistSelector drillId={drill.id} />
-                </div>
-              </div>
-            </div>
-
-            <div className="px-6 pb-5 pt-2 shrink-0">
-              <div className="flex flex-wrap gap-2.5 mb-4">
-                <MetaBadge icon={<Clock size={14} />} text={drill.duration} />
-                <MetaBadge icon={<Users size={14} />} text={drill.players} />
-                <MetaBadge icon={<Layers size={14} />} text={LEVEL_LABELS[drill.level]} />
-              </div>
-              <div className="flex items-start gap-2 bg-[#EEF3F8]/50 p-4 rounded-xl border border-[#1E5AA8]/10">
-                <Target size={16} className="text-[#1E5AA8] mt-0.5 shrink-0" />
-                <p className="text-[13.5px] text-[#0B1F3A] font-medium leading-relaxed line-clamp-2">{drill.objective}</p>
-              </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <AuthorCard author={drill.author} />
+            <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
+              {/* Bibliothek und Playlists zeigen nur Freigegebenes, andere fände man dort nicht wieder */}
+              {status === "APPROVED" && <FavoriteButton drillId={drill.id} isFavorite={isFavorite} />}
+              <ShareButton title={drill.title} />
+              {status === "APPROVED" && <PlaylistSelector drillId={drill.id} />}
             </div>
           </div>
 
-          <RightPanel activeTab={activeRightTab} onTabChange={setActiveRightTab} drill={drill} hasMistakes={hasMistakes} />
+          <ul aria-label="Eckdaten" className="flex flex-wrap gap-2">
+            <MetaBadge icon={<Clock size={14} />}>{drill.duration} Min</MetaBadge>
+            <MetaBadge icon={<Users size={14} />}>{drill.players}</MetaBadge>
+            {ALL_SUBCATEGORIES.filter(({ value }) => drill.subcategories.includes(value)).map(({ value, label }) => (
+              <MetaBadge key={value} icon={<Swords size={14} />}>
+                {label}
+              </MetaBadge>
+            ))}
+          </ul>
+
+          <InfoBox icon={<Target size={16} />} title="Ziel">
+            {drill.objective}
+          </InfoBox>
+          {drill.constraints && (
+            <InfoBox icon={<Ban size={16} />} title="Einschränkungen">
+              {drill.constraints}
+            </InfoBox>
+          )}
+
+          {drill.description && (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-slate break-words">{drill.description}</p>
+          )}
+          {drill.tags.length > 0 && (
+            <ul aria-label="Tags" className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-primary">
+              {drill.tags.map((tag) => (
+                <li key={tag}>#{tag}</li>
+              ))}
+            </ul>
+          )}
         </div>
+
+        <DrillTabs drill={drill} />
+      </div>
+    </DrillDialog>
+  );
+}
+
+function AuthorCard({ author }: { author: Drill["author"] }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <div
+        aria-hidden
+        className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary text-sm font-bold text-white"
+      >
+        {author.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element -- kleines Bild, kommt fertig von Clerk
+          <img src={author.avatar} alt="" className="h-full w-full object-cover" />
+        ) : (
+          author.name.charAt(0) || "?"
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-bold">{author.name}</p>
+        <p className="text-xs text-slate">{ROLE_LABELS[parseRole(author.role)]}</p>
       </div>
     </div>
   );
 }
 
-// ═══════════════════════════════════════════════════════════
-// HELPER COMPONENTS
-// ═══════════════════════════════════════════════════════════
-
-function ActionButton({
-  onClick,
-  active,
-  activeClass,
-  inactiveClass,
-  ariaLabel,
-  children,
-}: {
-  onClick?: () => void;
-  active?: boolean;
-  activeClass?: string;
-  inactiveClass?: string;
-  ariaLabel: string;
-  children: React.ReactNode;
-}) {
+/** Schwebt über dem Knopf, damit die Zeile beim Einblenden nicht springt. Bleibt leer als Live-Region im Baum. */
+function ButtonMessage({ children }: { children: string }) {
   return (
-    <button
-      onClick={onClick}
-      className={`p-2.5 rounded-xl transition-colors ${active ? activeClass : inactiveClass}`}
-      aria-label={ariaLabel}
+    <span
+      role="status"
+      className="absolute bottom-full right-0 w-max max-w-40 rounded-lg bg-navy px-2.5 py-1.5 text-xs font-semibold text-white empty:p-0"
     >
       {children}
-    </button>
+    </span>
   );
 }
 
-function MetaBadge({ icon, text }: { icon: React.ReactNode; text: string }) {
+/** Meldung, die nach kurzer Zeit verschwindet */
+function useFlashMessage() {
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 2500);
+    return () => clearTimeout(timer);
+  }, [message]);
+  return [message, setMessage] as const;
+}
+
+function FavoriteButton({ drillId, isFavorite }: { drillId: string; isFavorite: boolean }) {
+  // Füllt das Herz sofort. Schlägt das Speichern fehl, springt es von selbst zurück.
+  const [isActive, setIsActive] = useOptimistic(isFavorite);
+  const [, startTransition] = useTransition();
+  const [error, setError] = useFlashMessage();
+
+  function toggle() {
+    startTransition(async () => {
+      setIsActive(!isActive);
+      const result = await setFavorite(drillId, !isActive).catch(() => null);
+      if (!result?.success) setError(result?.error ?? "Keine Verbindung.");
+    });
+  }
+
   return (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-100 rounded-lg">
-      <span className="text-[#1E5AA8]">{icon}</span>
-      <span className="text-[12px] font-semibold text-[#0B1F3A]">{text}</span>
+    <div className="relative">
+      <ButtonMessage>{error}</ButtonMessage>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={isActive}
+        aria-label="Favorit"
+        title={isActive ? "Aus Favoriten entfernen" : "Zu Favoriten"}
+        className={`block rounded-xl p-3 transition-colors hover:bg-ice ${FOCUS_RING} ${
+          isActive ? "text-red-600" : "text-slate hover:text-primary"
+        }`}
+      >
+        <Heart size={18} className={isActive ? "fill-current" : ""} aria-hidden />
+      </button>
     </div>
   );
 }
 
-interface RightPanelProps {
-  activeTab: RightTab;
-  onTabChange: (t: RightTab) => void;
-  drill: Drill;
-  hasMistakes: boolean;
-}
-
-function RightPanel({ activeTab, onTabChange, drill, hasMistakes }: RightPanelProps) {
-  // Fallback Daten für verschiedene Strukturen
-  const mistakeError = drill.mistakeError;
-  const mistakeFix = drill.mistakeFix;
+/** Teilen-Menü des Geräts, sonst Link kopieren */
+function ShareButton({ title }: { title: string }) {
+  const [message, setMessage] = useFlashMessage();
 
   return (
-    <div className="w-full lg:w-[45%] h-full bg-[#F8FAFC] flex flex-col">
-      <div className="p-6 flex-1 flex flex-col h-full overflow-hidden">
-        <div className="flex p-1 bg-slate-200/60 rounded-xl mb-6 shrink-0" role="tablist" aria-label="Detail-Ansichten">
-          {TABS_CONFIG.map((tab) => (
+    <div className="relative">
+      <ButtonMessage>{message}</ButtonMessage>
+      <button
+        type="button"
+        onClick={async () => setMessage(await shareCurrentPage(title))}
+        aria-label="Teilen"
+        title="Teilen"
+        className={`block rounded-xl p-3 text-slate transition-colors hover:bg-ice hover:text-primary ${FOCUS_RING}`}
+      >
+        {message === "Link kopiert" ? <Check size={18} aria-hidden /> : <Share2 size={18} aria-hidden />}
+      </button>
+    </div>
+  );
+}
+
+export function MetaBadge({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <li className="inline-flex items-center gap-1.5 rounded-lg border border-neutral/60 bg-slate-50 px-3 py-1.5 text-xs font-semibold">
+      <span className="text-primary" aria-hidden>
+        {icon}
+      </span>
+      {children}
+    </li>
+  );
+}
+
+export function InfoBox({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-ice/60 p-4">
+      <span className="mt-0.5 shrink-0 text-primary" aria-hidden>
+        {icon}
+      </span>
+      <div className="min-w-0 text-sm leading-relaxed">
+        <h3 className="font-bold">{title}</h3>
+        <p className="break-words">{children}</p>
+      </div>
+    </div>
+  );
+}
+
+const TABS = [
+  { id: "execution", label: "Ablauf", icon: ListOrdered, empty: "Noch kein Ablauf hinterlegt." },
+  { id: "keyPoints", label: "Coaching Points", icon: CheckCircle2, empty: "Noch keine Coaching Points hinterlegt." },
+  { id: "mistakes", label: "Fehler", icon: AlertTriangle, empty: "Noch keine typischen Fehler hinterlegt." },
+] as const;
+
+/** Tabs nach WAI-ARIA: Pfeiltasten wechseln, Tab springt in den Inhalt */
+export function DrillTabs({ drill }: { drill: Pick<Drill, "execution" | "keyPoints" | "mistakes"> }) {
+  // Viele Drills haben keinen Ablauf: mit dem ersten gefüllten Tab beginnen
+  const [active, setActive] = useState(() => TABS.find(({ id }) => drill[id].length > 0) ?? TABS[0]);
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const index = TABS.indexOf(active);
+    const next = {
+      ArrowRight: (index + 1) % TABS.length,
+      ArrowLeft: (index + TABS.length - 1) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(TABS[next]);
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next].focus();
+  }
+
+  return (
+    <div className="flex flex-col gap-5 p-5 sm:p-6 lg:min-h-0 lg:flex-1">
+      <div
+        role="tablist"
+        aria-label="Details"
+        onKeyDown={handleKeyDown}
+        className="flex shrink-0 gap-1 rounded-xl bg-navy/10 p-1"
+      >
+        {TABS.map((tab) => {
+          const isActive = tab === active;
+          return (
             <button
               key={tab.id}
-              onClick={() => onTabChange(tab.id)}
+              type="button"
               role="tab"
-              aria-selected={activeTab === tab.id}
-              aria-controls={`panel-${tab.id}`}
-              id={`tab-${tab.id}`}
-              className={`flex-1 py-2 text-[12px] font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === tab.id ? `bg-white ${tab.activeClass} shadow-sm` : `text-slate-500 ${tab.hoverClass}`
+              id={`drill-tab-${tab.id}`}
+              aria-selected={isActive}
+              aria-controls="drill-tabpanel"
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => setActive(tab)}
+              className={`flex flex-auto items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-xs font-bold transition-colors ${FOCUS_RING} ${
+                isActive ? "bg-white text-primary shadow-sm" : "text-slate hover:text-navy"
               }`}
             >
-              {tab.icon} {tab.label}
+              <tab.icon size={15} className="hidden sm:block" aria-hidden />
+              {tab.label}
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-hide pr-2">
-          {activeTab === "ablauf" && (
-            <div id="panel-ablauf" role="tabpanel" aria-labelledby="tab-ablauf" className="space-y-3 animate-in fade-in slide-in-from-right-2 duration-200">
-              {(drill.execution ?? []).map((step, idx) => (
-                <div key={idx} className="flex gap-3 items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                  <div className="w-7 h-7 rounded-full bg-[#EEF3F8] text-[#1E5AA8] flex items-center justify-center font-bold text-[13px] shrink-0">{idx + 1}</div>
-                  <p className="text-[14px] text-slate-700 leading-relaxed mt-0.5">{step}</p>
+      <div
+        key={active.id} // neuer Tab beginnt oben
+        role="tabpanel"
+        id="drill-tabpanel"
+        aria-labelledby={`drill-tab-${active.id}`}
+        tabIndex={0}
+        className={`rounded-xl text-sm leading-relaxed break-words lg:min-h-0 lg:flex-1 lg:overflow-y-auto ${FOCUS_RING}`}
+      >
+        {drill[active.id].length === 0 ? (
+          <p className="py-10 text-center text-slate">{active.empty}</p>
+        ) : active.id === "execution" ? (
+          <ol className="space-y-3">
+            {drill.execution.map((step, index) => (
+              <li key={index} className={`flex items-start gap-3 p-4 ${BOX}`}>
+                <span
+                  aria-hidden
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ice text-xs font-bold text-primary"
+                >
+                  {index + 1}
+                </span>
+                <span className="min-w-0">{step}</span>
+              </li>
+            ))}
+          </ol>
+        ) : active.id === "keyPoints" ? (
+          <ul className="space-y-3">
+            {drill.keyPoints.map((point, index) => (
+              <li key={index} className={`flex items-start gap-3 p-4 ${BOX}`}>
+                <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden />
+                <span className="min-w-0">{point}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="space-y-3">
+            {drill.mistakes.map((mistake, index) => (
+              <li key={index} className={`overflow-hidden ${BOX}`}>
+                <div className="p-4">
+                  <h3 className="mb-1 text-xs font-bold text-red-700">Was passiert</h3>
+                  <p>{mistake.error}</p>
                 </div>
-              ))}
-            </div>
-          )}
-          {activeTab === "keypoints" && (
-            <div id="panel-keypoints" role="tabpanel" aria-labelledby="tab-keypoints" className="space-y-3 animate-in fade-in slide-in-from-right-2 duration-200">
-              {(drill.keyPoints ?? []).map((point, idx) => (
-                <div key={idx} className="flex gap-3 items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                  <div className="bg-emerald-100 p-1 rounded-full shrink-0 mt-0.5"><CheckCircle2 size={14} className="text-emerald-600" /></div>
-                  <span className="text-[14px] text-slate-700 font-medium leading-relaxed">{point}</span>
-                </div>
-              ))}
-            </div>
-          )}
-          {activeTab === "mistakes" && hasMistakes && (
-            <div id="panel-mistakes" role="tabpanel" aria-labelledby="tab-mistakes" className="animate-in fade-in slide-in-from-right-2 duration-200">
-              <div className="bg-red-50/80 border border-red-100 rounded-xl p-4 flex gap-3 mb-4">
-                <AlertTriangle size={18} className="text-red-500 shrink-0 mt-0.5" />
-                <p className="text-[13px] text-red-800 leading-relaxed font-medium">Korrigiere diese typischen Kompensationsbewegungen sofort, um falsche Muster zu vermeiden.</p>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-slate-100 bg-slate-50">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Was passiert:</p>
-                  <p className="text-[14px] text-[#0B1F3A] font-medium leading-snug">{mistakeError}</p>
-                </div>
-                {mistakeFix && (
-                  <div className="p-4 bg-emerald-50/30">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Korrektur:</p>
-                    </div>
-                    <p className="text-[14px] text-slate-700 leading-relaxed">{mistakeFix}</p>
+                {mistake.fix && (
+                  <div className="border-t border-neutral/60 bg-emerald-50 p-4">
+                    <h3 className="mb-1 text-xs font-bold text-emerald-800">Korrektur</h3>
+                    <p>{mistake.fix}</p>
                   </div>
                 )}
-              </div>
-            </div>
-          )}
-        </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

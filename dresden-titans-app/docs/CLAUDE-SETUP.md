@@ -20,15 +20,14 @@ Windows: Skripte und Hooks sind Bash → Git Bash oder WSL nutzen.
 ```bash
 bash .claude/scripts/setup-plugins.sh
 ```
-Installiert nach Rückfrage das passende offizielle LSP-Plugin und kompactor.
-Danach in Claude Code einmal `/kompactor start` und Claude Code neu starten.
+Installiert nach Rückfrage das passende offizielle LSP-Plugin und weitere Plugins. kompactor überspringen (ADR 0007).
+Danach Claude Code neu starten.
 Hinweis: LSP-Plugins laufen in Terminal- und VS-Code-Sitzungen, nicht in Cloud-Sitzungen.
 
 ## 4. Prüfen, ob alles greift
 - `/context all` → CLAUDE.md und Regeln geladen?
 - `/hooks` → PostToolUse- und Stop-Hook sichtbar?
 - `/plugin` → Tab **Errors** leer?
-- `/kompactor status` → ON, Stufe 2?
 - Claude bitten, einen Typfehler einzubauen und zu beheben → Zeile „Found N new diagnostic issues“ erscheint.
 - Claude bitten, `.env` zu lesen → muss blockiert werden.
 - `/usage` → Baseline in docs/PLUGINS.md eintragen.
@@ -39,6 +38,8 @@ Hinweis: LSP-Plugins laufen in Terminal- und VS-Code-Sitzungen, nicht in Cloud-S
 - **Große Aufgaben:** Shift+Tab → Plan-Modus, Plan prüfen, dann umsetzen.
 - **Falsche Richtung?** Sofort Esc, ggf. `/rewind`.
 - **Modell:** Standard für Komplexes; für Routine `/model sonnet`, bei Kleinkram `/effort low`.
+- **Modelle arbeiten zusammen:** Claude verteilt Suche, Umsetzung und Review selbst auf Subagents (`.claude/rules/claude-workflow.md`, ADR 0007).
+- **Prüfung:** läuft nach Codeänderungen automatisch. Von Hand: `bash .claude/scripts/check.sh --force`, pausieren: Datei `.claude/check-disabled` anlegen.
 - **Nach einer Pause > Cache-Lebensdauer** kostet die erste Nachricht den vollen Kontext → lieber `/handoff` + `/clear` vor der Pause.
 - **Monatlich:** `/usage` (Empfehlungen, Taste `f`), `/doctor prompt-audit`, Projektkarte aktualisieren.
 
@@ -48,5 +49,5 @@ Hinweis: LSP-Plugins laufen in Terminal- und VS-Code-Sitzungen, nicht in Cloud-S
 - **Nach `/clear`** (und bei jedem Start oder nach einer Kompaktierung) lädt ein Hook `docs/STATUS.md` automatisch – der neue Chat kennt den Überblick.
 - Schwellen ändern: in `.claude/settings.json` unter `"env"` z. B. `"CTX_WARN": "60"`, `"CTX_CRIT": "80"`.
 - `/clear` selbst musst du tippen: Hooks können keine Befehle auslösen. Vergisst du es, greift die eingebaute Auto-Kompaktierung, und der Hook lädt danach trotzdem den Stand.
-- Die Projekt-Statuszeile ersetzt die von kompactor/caveman. Deren Status bekommst du weiter mit `/kompactor status` bzw. `/caveman status`.
+- Die Projekt-Statuszeile ersetzt die von Plugins.
 - Braucht `python3` (unter Windows ggf. `python` – dann in `.claude/settings.json` anpassen).

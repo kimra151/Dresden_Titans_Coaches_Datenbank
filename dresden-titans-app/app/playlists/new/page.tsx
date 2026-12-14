@@ -13,24 +13,25 @@ export default function NewPlaylistPage() {
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<Visibility>("PRIVATE");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || isLoading) return;
 
     setIsLoading(true);
+    setError("");
     const result = await createPlaylist(title.trim(), visibility, description.trim() || undefined);
     setIsLoading(false);
 
-    if (result.success) {
-      router.push("/playlists");
-    }
+    if (result.success) router.push("/playlists");
+    else setError(result.error);
   };
 
   const visOptions = [
     { value: "PRIVATE" as Visibility, label: "Privat", icon: <Lock size={14} />, desc: "Nur du kannst diese Playlist sehen" },
-    { value: "TEAM" as Visibility, label: "Team", icon: <Users size={14} />, desc: "Für dein Coaching-Team sichtbar" },
-    { value: "PUBLIC" as Visibility, label: "Öffentlich", icon: <Globe size={14} />, desc: "Für alle sichtbar" },
+    { value: "TEAM" as Visibility, label: "Team", icon: <Users size={14} />, desc: "Für Coaches mit demselben Team sichtbar" },
+    { value: "PUBLIC" as Visibility, label: "Öffentlich", icon: <Globe size={14} />, desc: "Für alle Coaches sichtbar" },
   ];
 
   return (
@@ -111,6 +112,12 @@ export default function NewPlaylistPage() {
               ))}
             </div>
           </div>
+
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-red-700">
+              {error}
+            </p>
+          )}
 
           <div className="pt-4 flex gap-3">
             <Link

@@ -1,21 +1,63 @@
-import { notFound } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/prisma";
+import Link from "next/link";
+import { Trash2 } from "lucide-react";
+import { getAdminDrills } from "@/lib/actions/admin";
+import { contentHref, contentUrlSchema } from "@/lib/admin-content";
+import { AdminContentFilters } from "@/components/admin/AdminContentFilters";
 import { AdminContentTable } from "@/components/admin/AdminContentTable";
+import { ErrorState } from "@/components/drills/ErrorState";
+import { Pagination } from "@/components/drills/Pagination";
 
-export default async function AdminContentPage() {
-  const { userId } = await auth();
-  if (!userId) return notFound();
+export const metadata = { title: "Inhalte verwalten | Coaches Vault" };
 
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } });
-  if (!user || user.role !== "ADMIN") return notFound();
+export default async function AdminContentPage({ searchParams }: PageProps<"/admin/content">) {
+  const query = await searchParams;
+  const filters = contentUrlSchema.parse(query);
+  const result = await getAdminDrills(query);
+
+  const tab = (trash: boolean) => ({
+    href: contentHref({ ...contentUrlSchema.parse({}), trash }),
+    "aria-current": filters.trash === trash ? ("page" as const) : undefined,
+    className: `flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-primary/40 ${
+      filters.trash === trash
+        ? "border-navy bg-navy text-white"
+        : "border-neutral/80 bg-white text-slate hover:border-primary/40 hover:text-navy"
+    }`,
+  });
 
   return (
-    <div className="p-4 md:p-8 bg-ice min-h-screen">
-      <div className="max-w-[1400px] mx-auto">
-        <h1 className="text-3xl font-bold text-navy mb-6">Content Verwaltung</h1>
-        <AdminContentTable />
-      </div>
+    <div className="mx-auto max-w-[1400px] pb-16">
+      <h1 className="mb-1 text-3xl font-bold text-navy">Inhalte verwalten</h1>
+      <p className="mb-6 text-slate">
+        {filters.trash
+          ? "Gelöschte Drills sind für Coaches unsichtbar, auch in Playlists. Beim Wiederherstellen behalten sie ihren Status."
+          : "Alle Drills, auch Entwürfe und abgelehnte."}
+      </p>
+
+      {!result.success ? (
+        <ErrorState message={result.error} />
+      ) : (
+        <>
+          <nav aria-label="Bereich" className="mb-4 flex flex-wrap gap-2">
+            <Link {...tab(false)}>Drills</Link>
+            <Link {...tab(true)}>
+              <Trash2 size={14} aria-hidden /> Papierkorb
+              <span className="text-xs tabular-nums">{result.trashCount}</span>
+            </Link>
+          </nav>
+
+          <AdminContentFilters active={filters} total={result.total} />
+          {/* key: Auswahl und Meldungen gehören zu genau dieser Ansicht */}
+          <AdminContentTable key={contentHref(filters)} drills={result.drills} filters={filters} />
+
+          {result.totalPages > 1 && (
+            <Pagination
+              current={result.page}
+              totalPages={result.totalPages}
+              href={(page) => contentHref({ ...filters, page })}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }

@@ -1,13 +1,41 @@
-// app/admin/users/page.tsx
+import { getAdminUsers, getInvitations } from "@/lib/actions/admin-users";
+import { usersHref, usersUrlSchema } from "@/lib/admin-users";
+import { AdminInvitations } from "@/components/admin/AdminInvitations";
+import { AdminUserFilters } from "@/components/admin/AdminUserFilters";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
+import { ErrorState } from "@/components/drills/ErrorState";
+import { Pagination } from "@/components/drills/Pagination";
 
-export default function AdminUsersPage() {
+export const metadata = { title: "Coaches & Rollen | Coaches Vault" };
+
+export default async function AdminUsersPage({ searchParams }: PageProps<"/admin/users">) {
+  const query = await searchParams;
+  const filters = usersUrlSchema.parse(query);
+  const [result, invitations] = await Promise.all([getAdminUsers(query), getInvitations()]);
+
   return (
-    <div className="min-h-screen bg-ice p-4 md:p-8">
-      <div className="mx-auto max-w-[1400px]">
-        <h1 className="mb-6 text-3xl font-bold text-navy">User Verwaltung</h1>
-        <AdminUserTable />
-      </div>
+    <div className="mx-auto max-w-[1400px] pb-16">
+      <h1 className="mb-1 text-3xl font-bold text-navy">Coaches & Rollen</h1>
+      <p className="mb-6 text-slate">Coaches einladen, Rolle und Team vergeben, Zugänge deaktivieren.</p>
+
+      <AdminInvitations result={invitations} />
+
+      {!result.success ? (
+        <ErrorState message={result.error} />
+      ) : (
+        <>
+          <AdminUserFilters active={filters} total={result.total} />
+          {/* key: Eine Meldung gehört zu genau dieser Ansicht */}
+          <AdminUserTable key={usersHref(filters)} users={result.users} />
+          {result.totalPages > 1 && (
+            <Pagination
+              current={result.page}
+              totalPages={result.totalPages}
+              href={(page) => usersHref({ ...filters, page })}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }

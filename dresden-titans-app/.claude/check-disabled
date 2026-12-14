@@ -1,1 +1,0 @@
-Stop-Hook pausiert. Löschen, sobald `bash .claude/scripts/check.sh --force` grün ist.

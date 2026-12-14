@@ -1,209 +1,265 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, FolderHeart, Globe, Loader2, Lock, Plus, Users, X } from "lucide-react";
+import type { Visibility } from "@prisma/client";
 import {
-  Plus, Check, FolderHeart, Loader2,
-  X, Lock, Globe, Users
-} from "lucide-react";
-import {
-  getUserPlaylists,
   addDrillToPlaylist,
+  createPlaylist,
+  getPlaylistIdsWithDrill,
+  getUserPlaylists,
   removeDrillFromPlaylist,
 } from "@/lib/actions/playlists";
-import { CreatePlaylistModal } from "./CreatePlaylistModal";
-import type { Visibility } from "@prisma/client";
+
+const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-primary/40";
+const VISIBILITY_ICONS = { PRIVATE: Lock, TEAM: Users, PUBLIC: Globe };
 
 interface PlaylistItem {
   id: string;
   title: string;
   visibility: Visibility;
   count: number;
+  /** Enthält diesen Drill */
+  isIncluded: boolean;
 }
 
-interface PlaylistSelectorProps {
-  drillId: string;
-}
+/**
+ * Natives Popover: liegt über allem (auch im Dialog, ohne abgeschnitten zu werden) und
+ * schließt bei ESC oder Klick daneben, ohne den Dialog darunter mitzuschließen.
+ * Browser ohne CSS Anchor Positioning zeigen es in der Bildschirmmitte.
+ */
+export function PlaylistSelector({ drillId }: { drillId: string }) {
+  const [playlists, setPlaylists] = useState<PlaylistItem[] | null>(null); // null: lädt noch
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  const [error, setError] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+  const [toast, setToast] = useState<{ text: string } | null>(null); // Objekt: gleicher Text startet die Zeit neu
 
-export function PlaylistSelector({ drillId }: PlaylistSelectorProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [playlists, setPlaylists] = useState<PlaylistItem[]>([]);
-  const [checkedMap, setCheckedMap] = useState<Record<string, boolean>>({});
-  const [loadingMap, setLoadingMap] = useState<Record<string, boolean>>({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Playlists laden wenn Dropdown geöffnet wird
-  const loadPlaylists = useCallback(async () => {
-    setIsLoading(true);
-    const result = await getUserPlaylists();
-    if (result.success) {
-      setPlaylists(result.playlists);
-      // Prüfen welche Playlists den Drill bereits enthalten
-      const map: Record<string, boolean> = {};
-      result.playlists.forEach((p) => {
-        map[p.id] = p.drills?.some((d: any) => d.id === drillId) ?? false;
-      });
-      setCheckedMap(map);
-    }
-    setIsLoading(false);
-  }, [drillId]);
-
-  useEffect(() => {
-    if (isOpen) loadPlaylists();
-  }, [isOpen, loadPlaylists]);
-
-  // Klick-outside schließt Dropdown
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
+  async function load() {
+    setError("");
+    try {
+      const [own, ids] = await Promise.all([getUserPlaylists(), getPlaylistIdsWithDrill(drillId)]);
+      if (own.success && ids.success) {
+        setPlaylists(
+          own.playlists.map(({ id, title, visibility, count }) => ({
+            id,
+            title,
+            visibility,
+            count,
+            isIncluded: ids.playlistIds.includes(id),
+          }))
+        );
+        return;
       }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+    } catch {
+      // Netz weg: gleiche Meldung wie bei einem Serverfehler
+    }
+    setPlaylists((current) => current ?? []);
+    setError("Playlists konnten nicht geladen werden.");
+  }
 
-  const togglePlaylist = async (playlistId: string) => {
-    const isAdding = !checkedMap[playlistId];
-    setLoadingMap((prev) => ({ ...prev, [playlistId]: true }));
+  /** Mehrfach aufrufbar: Die Anzahl ändert sich nur, wenn der Haken wirklich wechselt */
+  function setIncluded(playlistId: string, isIncluded: boolean) {
+    setPlaylists(
+      (current) =>
+        current?.map((item) =>
+          item.id === playlistId && item.isIncluded !== isIncluded
+            ? { ...item, isIncluded, count: item.count + (isIncluded ? 1 : -1) }
+            : item
+        ) ?? null
+    );
+  }
 
-    const result = isAdding
-      ? await addDrillToPlaylist(playlistId, drillId)
-      : await removeDrillFromPlaylist(playlistId, drillId);
+  // Der Haken wechselt sofort, so lassen sich mehrere Playlists nacheinander antippen.
+  // Next schickt die Actions der Reihe nach ab.
+  async function toggle({ id, title, isIncluded }: Pick<PlaylistItem, "id" | "title" | "isIncluded">) {
+    if (pendingIds.has(id)) return;
+    const isAdding = !isIncluded;
+    setPendingIds((current) => new Set(current).add(id));
+    setError("");
+    setIncluded(id, isAdding);
 
-    if (result.success) {
-      setCheckedMap((prev) => ({ ...prev, [playlistId]: isAdding }));
-      // Count aktualisieren
-      setPlaylists((prev) =>
-        prev.map((p) =>
-          p.id === playlistId
-            ? { ...p, count: isAdding ? p.count + 1 : p.count - 1 }
-            : p
-        )
-      );
+    const result = await (isAdding ? addDrillToPlaylist : removeDrillFromPlaylist)(id, drillId).catch(() => null);
+    if (result?.success) {
+      setIncluded(id, isAdding); // ein gleichzeitiges Laden kann den alten Stand gebracht haben
+      setToast({ text: isAdding ? `Zu „${title}“ hinzugefügt` : `Aus „${title}“ entfernt` });
+    } else {
+      setIncluded(id, isIncluded);
+      await load(); // z. B. in einem anderen Tab geändert oder gelöscht
+      setError(result?.error ?? "Keine Verbindung. Bitte versuche es erneut.");
+    }
+    setPendingIds((current) => new Set([...current].filter((pendingId) => pendingId !== id)));
+  }
+
+  async function create(event: FormEvent) {
+    event.preventDefault();
+    const title = newTitle.trim();
+    if (!title || isCreating) return;
+
+    setIsCreating(true);
+    setError("");
+    const result = await createPlaylist(title).catch(() => null);
+    setIsCreating(false);
+    if (!result?.success) {
+      setError(result?.error ?? "Keine Verbindung. Bitte versuche es erneut.");
+      return;
     }
 
-    setLoadingMap((prev) => ({ ...prev, [playlistId]: false }));
-  };
-
-  const handlePlaylistCreated = (newPlaylist: { id: string; title: string; visibility: Visibility }) => {
-    setPlaylists((prev) => [
-      { ...newPlaylist, count: 0 },
-      ...prev,
-    ]);
-    setCheckedMap((prev) => ({ ...prev, [newPlaylist.id]: false }));
-  };
+    const { id, visibility } = result.playlist;
+    const playlist = { id, title, visibility, count: 0, isIncluded: false };
+    setNewTitle("");
+    setPlaylists((current) => [playlist, ...(current ?? []).filter((item) => item.id !== id)]);
+    await toggle(playlist); // Wer hier eine Playlist anlegt, will den Drill darin haben
+  }
 
   return (
-    <div className="relative" ref={dropdownRef}>
-      {/* Trigger Button */}
+    <>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-[13px] transition-all shadow-md ${
-          isOpen
-            ? "bg-[#0B1F3A] text-white shadow-[#0B1F3A]/20"
-            : "bg-[#1E5AA8] hover:bg-[#0B1F3A] text-white shadow-[#1E5AA8]/20"
-        }`}
+        type="button"
+        popoverTarget="playlist-popover"
+        className="flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-[13px] font-bold text-white outline-none transition-colors [anchor-name:--playlist-trigger] hover:bg-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"
       >
-        <FolderHeart size={16} />
-        <span>In den Plan</span>
+        <FolderHeart size={16} aria-hidden />
+        Zu Playlist
       </button>
 
-      {/* Dropdown */}
-      {isOpen && (
-        <div className="absolute right-0 top-full mt-3 w-80 bg-white border border-slate-200/80 rounded-2xl shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-            <h4 className="text-[13px] font-bold text-[#0B1F3A]">Zu Playlist hinzufügen</h4>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors"
-            >
-              <X size={14} />
-            </button>
-          </div>
-
-          {/* Neue Playlist Button */}
+      <div
+        id="playlist-popover"
+        popover="auto"
+        role="dialog"
+        aria-label="Zu Playlist hinzufügen"
+        onToggle={(event) => {
+          if (event.newState === "open") load();
+        }}
+        className="m-auto w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-neutral/60 bg-white text-navy shadow-xl supports-[position-area:top]:m-2 supports-[position-area:top]:[position-anchor:--playlist-trigger] supports-[position-area:top]:[position-area:top_span-left] supports-[position-area:top]:[position-try-fallbacks:flip-block]"
+      >
+        <div className="flex items-center justify-between border-b border-neutral/40 py-2 pl-4 pr-2">
+          <h3 className="text-[13px] font-bold">Zu Playlist hinzufügen</h3>
           <button
-            onClick={() => {
-              setShowCreateModal(true);
-              setIsOpen(false);
-            }}
-            className="w-full px-4 py-3 flex items-center gap-3 text-[13px] font-semibold text-[#1E5AA8] hover:bg-[#EEF3F8] transition-colors border-b border-slate-100"
+            type="button"
+            popoverTarget="playlist-popover"
+            popoverTargetAction="hide"
+            aria-label="Auswahl schließen"
+            className={`rounded-full p-2 text-slate transition-colors hover:bg-ice hover:text-navy ${FOCUS_RING}`}
           >
-            <div className="w-8 h-8 rounded-lg bg-[#EEF3F8] flex items-center justify-center">
-              <Plus size={16} />
-            </div>
-            Neue Playlist erstellen
+            <X size={16} aria-hidden />
           </button>
+        </div>
 
-          {/* Playlist List */}
-          <div className="max-h-64 overflow-y-auto">
-            {isLoading ? (
-              <div className="py-8 flex items-center justify-center">
-                <Loader2 size={20} className="text-slate-400 animate-spin" />
-              </div>
-            ) : playlists.length === 0 ? (
-              <div className="py-6 px-4 text-center">
-                <p className="text-[13px] text-slate-500">Noch keine Playlists</p>
-                <p className="text-[11px] text-slate-400 mt-1">Erstelle deine erste Playlist</p>
-              </div>
-            ) : (
-              playlists.map((playlist) => (
+        <form onSubmit={create} className="flex items-center gap-2 border-b border-neutral/40 p-3">
+          {/* Mobil 16px, sonst zoomt iOS beim Tippen hinein */}
+          <input
+            type="text"
+            value={newTitle}
+            onChange={(event) => setNewTitle(event.target.value)}
+            aria-label="Titel der neuen Playlist"
+            placeholder="Neue Playlist"
+            maxLength={60}
+            autoComplete="off"
+            className={`min-w-0 flex-1 rounded-lg border border-neutral bg-white px-3 py-2 text-base placeholder:text-slate sm:text-[13px] ${FOCUS_RING}`}
+          />
+          <button
+            type="submit"
+            disabled={!newTitle.trim() || isCreating}
+            aria-label="Playlist erstellen und Drill hinzufügen"
+            title="Playlist erstellen und Drill hinzufügen"
+            className={`rounded-lg bg-primary p-2.5 text-white transition-colors hover:bg-navy disabled:bg-neutral disabled:text-slate ${FOCUS_RING}`}
+          >
+            {isCreating ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Plus size={16} aria-hidden />}
+          </button>
+        </form>
+
+        {error && (
+          <p role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-800">
+            {error}
+          </p>
+        )}
+
+        <div className="max-h-64 overflow-y-auto overscroll-contain">
+          {playlists === null ? (
+            <p role="status" className="flex justify-center py-8">
+              <Loader2 size={20} className="animate-spin text-slate" aria-hidden />
+              <span className="sr-only">Playlists werden geladen…</span>
+            </p>
+          ) : playlists.length === 0 ? (
+            !error && <p className="px-4 py-6 text-center text-[13px] text-slate">Noch keine Playlists</p>
+          ) : (
+            playlists.map((playlist) => {
+              const { isIncluded } = playlist;
+              const isPending = pendingIds.has(playlist.id);
+              const VisibilityIcon = VISIBILITY_ICONS[playlist.visibility];
+              return (
                 <button
                   key={playlist.id}
-                  onClick={() => togglePlaylist(playlist.id)}
-                  disabled={loadingMap[playlist.id]}
-                  className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors group"
+                  type="button"
+                  onClick={() => toggle(playlist)}
+                  aria-pressed={isIncluded}
+                  aria-busy={isPending}
+                  className={`group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ice/60 ${FOCUS_RING}`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-slate-500">
-                      {playlist.visibility === "PRIVATE" ? (
-                        <Lock size={14} />
-                      ) : playlist.visibility === "TEAM" ? (
-                        <Users size={14} />
-                      ) : (
-                        <Globe size={14} />
-                      )}
-                    </div>
-                    <div className="text-left min-w-0">
-                      <p className="text-[13px] font-semibold text-[#0B1F3A] truncate">
-                        {playlist.title}
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        {playlist.count} {playlist.count === 1 ? "Drill" : "Drills"}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all shrink-0 ml-2 ${
-                      checkedMap[playlist.id]
-                        ? "bg-[#1E5AA8] border-[#1E5AA8]"
-                        : "border-slate-300 group-hover:border-slate-400"
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate">
+                    <VisibilityIcon size={14} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold">{playlist.title}</span>
+                    <span className="block text-[11px] text-slate">
+                      {playlist.count} {playlist.count === 1 ? "Drill" : "Drills"}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                      isIncluded ? "border-primary bg-primary text-white" : "border-neutral text-primary group-hover:border-muted"
                     }`}
                   >
-                    {loadingMap[playlist.id] ? (
-                      <Loader2 size={12} className="text-white animate-spin" />
-                    ) : checkedMap[playlist.id] ? (
-                      <Check size={12} className="text-white" strokeWidth={3} />
-                    ) : null}
-                  </div>
+                    {isPending ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      isIncluded && <Check size={12} strokeWidth={3} />
+                    )}
+                  </span>
                 </button>
-              ))
-            )}
-          </div>
+              );
+            })
+          )}
         </div>
-      )}
+      </div>
 
-      {/* Create Playlist Modal */}
-      {showCreateModal && (
-        <CreatePlaylistModal
-          onClose={() => setShowCreateModal(false)}
-          onCreated={handlePlaylistCreated}
-        />
-      )}
-    </div>
+      <Toast message={toast} onDone={() => setToast(null)} />
+    </>
+  );
+}
+
+/** Als manuelles Popover liegt die Meldung über Dialog und Auswahl und bleibt, wenn die Auswahl zugeht */
+function Toast({ message, onDone }: { message: { text: string } | null; onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    ref.current?.togglePopover(message !== null);
+    if (!message) return;
+    const timer = setTimeout(onDone, 3000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onDone ist bei jedem Rendern neu und würde die Zeit neu starten
+  }, [message]);
+
+  return (
+    <>
+      {/* Immer im Baum, sonst lesen Screenreader die erste Meldung nicht vor */}
+      <span role="status" className="sr-only">
+        {message?.text}
+      </span>
+      <div
+        ref={ref}
+        popover="manual"
+        aria-hidden
+        className="pointer-events-none inset-x-0 top-auto bottom-6 mx-auto max-w-[calc(100vw-2rem)] rounded-xl bg-navy px-4 py-3 text-[13px] font-semibold break-words text-white shadow-xl"
+      >
+        <span className="flex items-center gap-2">
+          <Check size={16} className="shrink-0" />
+          {message?.text}
+        </span>
+      </div>
+    </>
   );
 }

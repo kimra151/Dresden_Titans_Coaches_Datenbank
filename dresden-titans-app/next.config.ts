@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   experimental: {
     serverActions: {
-      bodySizeLimit: "500mb", // Erlaubt Video-Uploads bis zu 500 MB
+      bodySizeLimit: "6mb", // Profilbilder bis 5 MB. Videos gehen direkt zu R2, nicht durch den Server
     },
   },
 };

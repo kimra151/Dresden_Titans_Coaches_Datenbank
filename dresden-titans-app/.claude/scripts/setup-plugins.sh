@@ -32,7 +32,7 @@ fi
 
 echo
 echo "== 2. kompactor (Drittanbieter, kürzt Tool-Ausgaben; Fehler bleiben erhalten) =="
-echo "Projekt-Stufe steht in .kompactor.json (2 = Quality)."
+echo "In diesem Projekt abgeschaltet, siehe docs/decisions/0007. Empfehlung: N."
 if ask "kompactor installieren?"; then
   claude plugin marketplace add amarkum/kompactor
   # Der Plugin-Name hat sich mehrfach geändert -> den nehmen, den der Marketplace gerade anbietet.
@@ -84,4 +84,4 @@ echo "  grill-me (aus mattpocock/skills) – lässt dich vor dem Bauen deinen Pl
 echo "  Erst ansehen: npx skills add mattpocock/skills --list   (dann nur grill-me wählen)"
 
 echo
-echo "Fertig. Prüfen in Claude Code:  /plugin  (Tab Installed + Errors),  /kompactor status,  /usage"
+echo "Fertig. Prüfen in Claude Code:  /plugin  (Tab Installed + Errors),  /usage"

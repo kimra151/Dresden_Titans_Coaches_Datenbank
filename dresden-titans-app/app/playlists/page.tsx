@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getUserPlaylists } from "@/lib/actions/playlists";
+import { getSharedPlaylists, getUserPlaylists } from "@/lib/actions/playlists";
 import { PlaylistGrid } from "@/components/playlists/PlaylistGrid";
 import { PlaylistSkeleton } from "@/components/playlists/PlaylistSkeleton";
 import { FolderHeart, Plus } from "lucide-react";
@@ -7,6 +7,7 @@ import Link from "next/link";
 
 export default async function PlaylistsPage() {
   const playlistsPromise = getUserPlaylists();
+  const sharedPromise = getSharedPlaylists();
 
   return (
     <div className="max-w-[1400px] mx-auto pb-16 px-4 sm:px-6 animate-in fade-in duration-500">
@@ -38,6 +39,18 @@ export default async function PlaylistsPage() {
       <Suspense fallback={<PlaylistSkeleton />}>
         <PlaylistGrid data={playlistsPromise} />
       </Suspense>
+
+      <section aria-labelledby="shared-playlists" className="mt-16">
+        <h2 id="shared-playlists" className="font-montserrat font-bold text-xl text-[#0B1F3A]">
+          Von anderen Coaches geteilt
+        </h2>
+        <p className="mt-1 mb-8 text-slate-500 text-sm">
+          Öffentliche Playlists und die Playlists deines Teams.
+        </p>
+        <Suspense fallback={<PlaylistSkeleton />}>
+          <PlaylistGrid data={sharedPromise} shared />
+        </Suspense>
+      </section>
     </div>
   );
 }

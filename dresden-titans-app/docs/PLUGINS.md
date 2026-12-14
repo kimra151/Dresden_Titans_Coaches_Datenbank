@@ -12,8 +12,7 @@ Installation (mit Rückfrage je Plugin): `bash .claude/scripts/setup-plugins.sh`
 | `superpowers` | obra (offizieller Marketplace) | ~335k | Nacharbeit | ↑ Plan, TDD, Review |
 | `caveman` | JuliusBrussee (claude-community) | ~126k | Output-Prosa | = (A/B-getestet) |
 | `ponytail` | DietrichGebert (claude-community) | ~207k | weniger Code, weniger Output | = / ↑ einfacher Code |
-| kompactor, Stufe 2 | amarkum | – | Tool-Ausgaben | = Fehler bleiben |
-| eigene: `test-runner`, `scout`, `reviewer`, `projektkarte`, `handoff`, `adr` | Vorlage | – | Kontext | ↑ |
+| eigene: `test-runner`, `scout`, `umsetzer`, `reviewer`, `projektkarte`, `handoff`, `adr` | Vorlage | – | Kontext | ↑ |
 
 ## Nach Bedarf
 `code-simplifier`, `commit-commands`, `claude-code-setup` (einmalig), `playwright`, `frontend-design`, `understand-anything`, `grill-me` (aus mattpocock/skills).
@@ -30,9 +29,10 @@ Installation (mit Rückfrage je Plugin): `bash .claude/scripts/setup-plugins.sh`
 | Code Review / PR Review Toolkit / Feature Dev | Doppelt zu superpowers + reviewer, viele Agentenläufe |
 | Ralph Loop | Schleifen bis fertig = teuer |
 | GitHub MCP | `gh` CLI ist sparsamer |
+| kompactor | Seit 2026-12-14 aus: rund 0,5 % geschätzte Ersparnis, aber etwa 0,2 s je Bash- und Lesebefehl (ADR 0007) |
 
 ## Wenn etwas komisch läuft
-Immer aktive Prompts einzeln abschalten und vergleichen: `/caveman off`, `/ponytail off`, `/kompactor stop`. Superpowers per `/plugin` deaktivieren.
+Immer aktive Prompts einzeln abschalten und vergleichen: `/caveman off`, `/ponytail off`. Superpowers per `/plugin` deaktivieren.
 
 ## Neues Plugin einführen
 Baseline mit `/usage` → **ein** Plugin dazu → gleiche Aufgaben → vergleichen → per `/adr` festhalten.

@@ -1,14 +1,19 @@
-// app/admin/reviews/page.tsx
-import { AdminReviewQueue } from "@/components/admin/AdminReviewQueue";
+import { getReviewBoard } from "@/lib/actions/admin";
+import { ReviewBoard } from "@/components/admin/ReviewBoard";
+import { ErrorState } from "@/components/drills/ErrorState";
 
-export default function AdminReviewsPage() {
+export const metadata = { title: "Drills prüfen | Coaches Vault" };
+
+export default async function AdminReviewsPage() {
+  const result = await getReviewBoard();
+
   return (
-    <div className="min-h-screen overflow-hidden bg-ice p-4 md:p-8">
-      <div className="mx-auto max-w-[1400px]">
-        <h1 className="mb-1 text-3xl font-bold text-navy">Review Queue</h1>
-        <p className="mb-6 text-muted">Ziehe Cards in Spalten oder klicke für Details.</p>
-        <AdminReviewQueue />
-      </div>
+    <div className="mx-auto max-w-[1400px] pb-16">
+      <h1 className="mb-1 text-3xl font-bold text-navy">Drills prüfen</h1>
+      <p className="mb-6 text-slate">
+        Übernimm einen Drill, damit ihn niemand doppelt prüft. Öffne ihn, um zu entscheiden.
+      </p>
+      {result.success ? <ReviewBoard board={result.board} /> : <ErrorState message={result.error} />}
     </div>
   );
 }

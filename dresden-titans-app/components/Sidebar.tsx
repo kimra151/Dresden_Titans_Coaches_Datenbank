@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { useClerk, useUser } from "@clerk/nextjs";
+import { useRole } from "@/app/hooks/useRole";
+import { ROLE_LABELS } from "@/lib/roles";
 import {
   LayoutDashboard, BookOpen, PlayCircle, Activity, Dumbbell, GraduationCap,
-  Calendar, PlusCircle, Settings, X, ChevronDown, Upload, FileText,
-  CheckCircle2, Sparkles, LogOut, Trophy, PanelLeftClose, PanelLeftOpen, Video, ListVideo
+  Calendar, PlusCircle, Settings, ChevronDown, ShieldCheck,
+  LogOut, Trophy, PanelLeftClose, PanelLeftOpen, ListVideo
 } from "lucide-react";
 
-import SubmitContentModal from "./SubmitContentModal"; 
 
 /* ===================================================================
    SIDEBAR COMPONENT (Light Theme & Props)
@@ -18,15 +20,21 @@ export default function Sidebar({
   isMobileOpen, 
   setIsMobileOpen,
   isCollapsed,
-  setIsCollapsed
+  setIsCollapsed,
+  onSubmitClick
 }: { 
   isMobileOpen: boolean; 
   setIsMobileOpen: (open: boolean) => void;
   isCollapsed: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
+  onSubmitClick: () => void;
 }) {
   const pathname = usePathname();
-  const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const { role, can } = useRole();
+  const name = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || "";
+  const initials = name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
   
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     playerDev: true, fortbildung: true, toolbox: false,
@@ -97,29 +105,36 @@ export default function Sidebar({
           <Section title="Fortbildung" sectionKey="fortbildung">
             <NavItem href="/masterclasses" icon={<GraduationCap size={18} />} label="Fortbildungen" />
           </Section>
+          {can("CAN_ADMIN") && (
+            <Section title="Verwaltung" sectionKey="admin">
+              <NavItem href="/admin" icon={<ShieldCheck size={18} />} label="Admin" />
+              <NavItem href="/admin/users" icon={<Settings size={18} />} label="Coaches & Rollen" />
+            </Section>
+          )}
         </div>
 
         <div className={`p-3 border-t border-neutral/40 bg-ice/30 space-y-2 ${isCollapsed ? "hidden" : "block"}`}>
-          <button onClick={() => setIsSubmitModalOpen(true)} className="w-full relative overflow-hidden rounded-xl transition-all duration-200 active:scale-[0.98] group">
+          {can("CAN_UPLOAD") && <button type="button" onClick={onSubmitClick} className="w-full relative overflow-hidden rounded-xl transition-all duration-200 active:scale-[0.98] group">
             <div className="absolute inset-0 bg-primary group-hover:bg-navy transition-colors" />
             <div className="relative flex items-center justify-center gap-2 py-2.5 px-3 text-white font-bold text-sm"><PlusCircle size={16} className="group-hover:rotate-90 transition-transform duration-300" /><span>Content einreichen</span></div>
-          </button>
-          <div className="group flex items-center gap-3 p-2 rounded-xl bg-white border border-neutral/60 hover:border-primary/30 hover:shadow-sm transition-all cursor-pointer">
+          </button>}
+          <Link href="/profile" className="w-full text-left group flex items-center gap-3 p-2 rounded-xl bg-white border border-neutral/60 hover:border-primary/30 hover:shadow-sm transition-all">
             <div className="relative shrink-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-navy to-primary flex items-center justify-center text-xs font-bold text-white shadow-sm">SL</div>
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-navy to-primary flex items-center justify-center text-xs font-bold text-white shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element -- kleines Bild, kommt fertig von Clerk */}
+                {user?.hasImage ? <img src={user.imageUrl} alt="" className="w-full h-full object-cover" /> : initials}
+              </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-navy leading-none truncate group-hover:text-primary transition-colors">Steve Lang</p>
-              <p className="text-[11px] text-muted leading-none mt-1 truncate">U14 Headcoach</p>
+              <p className="text-sm font-bold text-navy leading-none truncate group-hover:text-primary transition-colors">{name}</p>
+              <p className="text-[11px] text-muted leading-none mt-1 truncate">{ROLE_LABELS[role]}</p>
             </div>
-            <button className="p-2 rounded-lg text-muted hover:text-navy hover:bg-ice transition-all opacity-0 group-hover:opacity-100"><Settings size={16} /></button>
-          </div>
-          <button className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-[11px] font-semibold text-muted hover:text-slate hover:bg-ice transition-all"><LogOut size={13} /> Abmelden</button>
+            <Settings size={16} className="m-2 text-muted opacity-0 group-hover:opacity-100 transition-opacity" />
+          </Link>
+          <button onClick={() => signOut()} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-[11px] font-semibold text-muted hover:text-slate hover:bg-ice transition-all"><LogOut size={13} /> Abmelden</button>
         </div>
       </aside>
-
-      <SubmitContentModal isOpen={isSubmitModalOpen} onClose={() => setIsSubmitModalOpen(false)} />
     </>
   );
 }

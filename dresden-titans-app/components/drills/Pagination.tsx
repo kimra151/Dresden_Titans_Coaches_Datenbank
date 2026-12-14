@@ -1,85 +1,60 @@
-"use client";
-
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { visiblePages } from "@/lib/drill-filters";
+
+const ITEM =
+  "min-w-10 h-10 flex items-center justify-center rounded-xl border text-[13px] font-bold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
+const IDLE = "bg-white border-neutral/80 text-slate hover:text-navy hover:border-primary/40";
 
 interface PaginationProps {
-  currentPage: number;
+  current: number;
   totalPages: number;
+  /** Link auf eine Seite. Ein Anker darin springt zum Anfang der Treffer statt unten zu bleiben. */
+  href: (page: number) => string;
 }
 
-export function Pagination({ currentPage, totalPages }: PaginationProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const goToPage = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (page === 1) params.delete("page");
-    else params.set("page", String(page));
-    router.push(`?${params.toString()}`, { scroll: false });
-  };
-
-  const getVisiblePages = () => {
-    const pages: (number | string)[] = [];
-    if (totalPages <= 5) {
-      for (let i = 1; i <= totalPages; i++) pages.push(i);
-    } else if (currentPage <= 3) {
-      pages.push(1, 2, 3, 4, "...", totalPages);
-    } else if (currentPage >= totalPages - 2) {
-      pages.push(1, "...", totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
-    } else {
-      pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages);
-    }
-    return pages;
-  };
-
-  const visiblePages = getVisiblePages();
+export function Pagination({ current, totalPages, href }: PaginationProps) {
+  const arrow = (page: number, label: string, icon: ReactNode) =>
+    page < 1 || page > totalPages ? (
+      <span className={`${ITEM} bg-white border-neutral/80 text-slate opacity-30`} aria-hidden>
+        {icon}
+      </span>
+    ) : (
+      <Link href={href(page)} aria-label={label} className={`${ITEM} ${IDLE}`}>
+        {icon}
+      </Link>
+    );
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.2 }}
-      className="flex items-center justify-center gap-2 mt-12"
-    >
-      <button
-        onClick={() => goToPage(currentPage - 1)}
-        disabled={currentPage <= 1}
-        className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.08] text-white/40 hover:text-white/80 hover:bg-white/[0.06] hover:border-white/[0.12] disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.03] disabled:hover:border-white/[0.08] transition-all duration-200"
-        aria-label="Vorherige Seite"
-      >
-        <ChevronLeft size={18} />
-      </button>
+    <nav aria-label="Seiten" className="flex items-center justify-center gap-2 mt-12">
+      {arrow(current - 1, "Vorherige Seite", <ChevronLeft size={18} aria-hidden />)}
 
-      <div className="flex items-center gap-1.5">
-        {visiblePages.map((page, idx) => (
-          <button
-            key={`${page}-${idx}`}
-            onClick={() => (typeof page === "number" ? goToPage(page) : undefined)}
-            disabled={page === "..."}
-            className={`min-w-[40px] h-10 px-3 flex items-center justify-center rounded-xl text-[13px] font-bold transition-all duration-200 ${
-              page === currentPage
-                ? "bg-[#6366F1] text-white shadow-lg shadow-[#6366F1]/25"
-                : page === "..."
-                ? "text-white/20 cursor-default"
-                : "bg-white/[0.03] border border-white/[0.08] text-white/40 hover:text-white/80 hover:bg-white/[0.06] hover:border-white/[0.12]"
-            }`}
-            aria-current={page === currentPage ? "page" : undefined}
-          >
-            {page}
-          </button>
-        ))}
+      {/* Auf dem Handy ist für die Seitenzahlen kein Platz */}
+      <span className="sm:hidden px-3 text-[13px] font-bold text-navy">
+        {current} / {totalPages}
+      </span>
+      <div className="hidden sm:flex items-center gap-1.5">
+        {visiblePages(current, totalPages).map((page, index) =>
+          page === null ? (
+            <span key={`gap-${index}`} className="min-w-10 text-center text-[13px] font-bold text-slate" aria-hidden>
+              …
+            </span>
+          ) : (
+            <Link
+              key={page}
+              href={href(page)}
+              aria-label={`Seite ${page}`}
+              aria-current={page === current ? "page" : undefined}
+              className={`${ITEM} px-3 ${page === current ? "bg-navy border-navy text-white" : IDLE}`}
+            >
+              {page}
+            </Link>
+          ),
+        )}
       </div>
 
-      <button
-        onClick={() => goToPage(currentPage + 1)}
-        disabled={currentPage >= totalPages}
-        className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.08] text-white/40 hover:text-white/80 hover:bg-white/[0.06] hover:border-white/[0.12] disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/[0.03] disabled:hover:border-white/[0.08] transition-all duration-200"
-        aria-label="Nächste Seite"
-      >
-        <ChevronRight size={18} />
-      </button>
-    </motion.div>
+      {arrow(current + 1, "Nächste Seite", <ChevronRight size={18} aria-hidden />)}
+    </nav>
   );
 }

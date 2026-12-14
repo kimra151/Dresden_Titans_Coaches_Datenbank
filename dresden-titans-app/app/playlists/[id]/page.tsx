@@ -10,23 +10,9 @@ export default async function PlaylistDetailPage({ params }: PlaylistDetailPageP
   const { id } = await params;
   const result = await getPlaylistWithDrills(id);
 
-  if (!result.success || !result.playlist) {
+  if (!result.success) {
     notFound();
   }
 
-  return (
-    <PlaylistDetailView
-      playlist={{
-        ...result.playlist,
-        drills: result.playlist.drills.map((item) => ({
-          id: item.drill.id,
-          title: item.drill.title,
-          category: item.drill.category,
-          duration: String(item.drill.duration),
-          posterImage: item.drill.posterImage,
-          author: item.drill.author,
-        })),
-      }}
-    />
-  );
+  return <PlaylistDetailView playlist={result.playlist} />;
 }

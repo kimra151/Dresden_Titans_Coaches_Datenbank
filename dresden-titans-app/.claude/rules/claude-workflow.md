@@ -3,7 +3,27 @@
 ## Orientierung
 - Projektstruktur steht in docs/ARCHITECTURE.md (Skill `projektkarte`). Erst dort nachsehen, dann gezielt lesen.
 - Symbole über das LSP-Tool finden (Definition, Referenzen) statt per Textsuche ganze Dateien zu lesen.
-- Lange Testläufe und Log-Analyse an den Subagent `test-runner` geben, Suchen an `scout`.
+- `node_modules/next/dist/docs/` nur für die Next-API lesen, die gerade geändert wird, nicht auf Vorrat.
+
+## Zusammenarbeit der Modelle
+Der Nutzer wünscht ausdrücklich, dass Claude die folgenden Subagents von sich aus einsetzt. Eine Rückfrage ist nicht nötig.
+
+| Schritt | Wer | Wann |
+|---|---|---|
+| Suchen | `scout` (Haiku) | mehr als drei Dateien zu durchsuchen |
+| Entwerfen, entscheiden, Fehler suchen | Hauptsitzung | immer |
+| Umsetzen | `umsetzer` (Sonnet) | Plan steht, mehr als zwei Dateien |
+| Build, lange Läufe, Logs | `test-runner` (Haiku) | viel Ausgabe zu erwarten |
+| Prüfen | `reviewer` (Opus) | größere Änderung, sonst immer bei Auth, Rechten, Datenbank, Uploads |
+
+- Kleines direkt erledigen. Jeder Start kostet eigenen Kontext, für eine Datei oder einen Befehl lohnt er sich nicht.
+- Ein Auftrag nennt Ziel, Dateien, Grenzen und Fertig-Kriterium. Der Subagent kennt das Gespräch nicht.
+- Unabhängige Suchen parallel starten. Nie zwei `umsetzer` auf denselben Dateien.
+- Befunde des `reviewer` vor dem Beheben am Code nachprüfen. Höchstens zwei Review-Runden.
+- Im Browser zuerst `read_page` oder `get_page_text`, Screenshots nur für das Aussehen.
+
+## Fertig heißt
+Der Stop-Hook prüft Typen, Lint und Tests, sobald sich Code geändert hat. Vorher nicht selbst noch einmal alles laufen lassen. Alte Lint-Fehler stehen in `eslint-suppressions.json`; neue beheben, nicht dort eintragen.
 
 ## Antwortstil
 - Kurze Prosa übernimmt das Plugin Caveman. Bei Entscheidungen, Risiken und Fehlerursachen trotzdem in ganzen Sätzen erklären.

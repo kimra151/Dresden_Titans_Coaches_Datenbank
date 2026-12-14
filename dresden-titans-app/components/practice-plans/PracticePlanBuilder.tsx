@@ -1,534 +1,337 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  DndContext,
   closestCenter,
+  DndContext,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
+  type Announcements,
+  type UniqueIdentifier,
 } from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import {
-  Clock, GripVertical, Trash2, Plus, Save,
-  ChevronDown, ChevronUp, Printer, X, Play
-} from "lucide-react";
-import { updatePracticePlan } from "@/lib/actions/practice-plans";
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { ArrowLeft, FileDown, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { deletePracticePlan, getPlanDrills, updatePracticePlan, type PlanDetail } from "@/lib/actions/practice-plans";
+import { addMinutes, formatMinutes, planItemText, withTimes } from "@/lib/training-plan";
 import { DrillPickerModal } from "./DrillPickerModal";
-import { PlanPrintView } from "./PlanPrintView";
-import type { DrillListItem } from "@/lib/types/drill";
+import { DuplicatePlanButton } from "./DuplicatePlanButton";
+import { PlanItemCard, type PlanItem } from "./PlanItemCard";
+import { DANGER, FIELD, FOCUS_RING, OFFLINE, PRIMARY, SECONDARY } from "./styles";
 
-// ═══════════════════════════════════════════════════════════════
-// TYPEN
-// ═══════════════════════════════════════════════════════════════
-
-interface PlanItem {
-  id: string;
-  drillId?: string | null;
-  customTitle?: string;
-  customSetup?: string;
-  customCues?: string;
-  duration: number;
-  order: number;
-  drill?: DrillListItem | null;
-}
-
-interface PracticePlanBuilderProps {
-  planId: string;
-  initialData: {
-    title: string;
-    team?: string | null;
-    date?: Date | null;
-    playerCount?: string | null;
-    courtCount?: string | null;
-    duration?: string | null;
-    theme?: string | null;
-    items: PlanItem[];
+/** Was beim Speichern zum Server geht. Leere Felder müssen mit, sonst ließe sich ein Eintrag nie löschen. */
+function toPayload(fields: ReturnType<typeof toFields>, items: PlanItem[]) {
+  return {
+    ...fields,
+    items: items.map(({ drill, customTitle, customSetup, customCues, duration }) => ({
+      drillId: drill?.id,
+      customTitle: drill ? undefined : customTitle, // den Titel eines Drills setzt der Server
+      customSetup,
+      customCues,
+      duration,
+    })),
   };
 }
 
-// ═══════════════════════════════════════════════════════════════
-// HELPER: Zeit berechnen
-// ═══════════════════════════════════════════════════════════════
-function calculateTimes(items: PlanItem[], startTime: string = "18:00") {
-  const [startH, startM] = startTime.split(":").map(Number);
-  let currentMin = startH * 60 + startM;
-
-  return items.map((item) => {
-    const fromH = Math.floor(currentMin / 60);
-    const fromM = currentMin % 60;
-    const from = `${String(fromH).padStart(2, "0")}:${String(fromM).padStart(2, "0")}`;
-    currentMin += item.duration;
-    const toH = Math.floor(currentMin / 60);
-    const toM = currentMin % 60;
-    const to = `${String(toH).padStart(2, "0")}:${String(toM).padStart(2, "0")}`;
-    return { ...item, timeFrom: from, timeTo: to };
-  });
+function toFields(plan: PlanDetail) {
+  return {
+    title: plan.title,
+    team: plan.team ?? "",
+    date: plan.date ?? "",
+    startTime: plan.startTime,
+    playerCount: plan.playerCount ?? "",
+    courtCount: plan.courtCount ?? "",
+    duration: plan.duration ?? "",
+    theme: plan.theme ?? "",
+    notes: plan.notes ?? "",
+  };
 }
 
-// ═══════════════════════════════════════════════════════════════
-// HAUPTKOMPONENTE
-// ═══════════════════════════════════════════════════════════════
-
-export function PracticePlanBuilder({ planId, initialData }: PracticePlanBuilderProps) {
+export function PracticePlanBuilder({ plan }: { plan: PlanDetail }) {
   const router = useRouter();
-  const [title, setTitle] = useState(initialData.title);
-  const [team, setTeam] = useState(initialData.team || "");
-  const [date, setDate] = useState(
-    initialData.date ? initialData.date.toISOString().split("T")[0] : ""
-  );
-  const [playerCount, setPlayerCount] = useState(initialData.playerCount || "");
-  const [courtCount, setCourtCount] = useState(initialData.courtCount || "");
-  const [planDuration, setPlanDuration] = useState(initialData.duration || "");
-  const [theme, setTheme] = useState(initialData.theme || "");
-  const [items, setItems] = useState<PlanItem[]>(initialData.items);
+  const [fields, setFields] = useState(() => toFields(plan));
+  const [items, setItems] = useState(plan.items);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
+  const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [showPrint, setShowPrint] = useState(false);
-  const [showPicker, setShowPicker] = useState(false);
-  const [expandedItem, setExpandedItem] = useState<string | null>(null);
+  const [isDeleting, startDeleting] = useTransition();
+  const [isExporting, startExporting] = useTransition();
+  const newItemCount = useRef(0);
 
+  const payload = toPayload(fields, items);
+  const snapshot = JSON.stringify(payload);
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  const isDirty = snapshot !== savedSnapshot;
+  useUnsavedWarning(isDirty);
+
+  const startTime = fields.startTime || "18:00"; // leer, solange jemand die Uhrzeit neu eintippt
+  const timedItems = withTimes(items, startTime);
+  const totalMinutes = items.reduce((sum, item) => sum + item.duration, 0);
+  const overview = fields.date ? `/practice-plans?date=${fields.date}` : "/practice-plans";
+
+  const field = (name: keyof typeof fields) => ({
+    value: fields[name],
+    onChange: (event: { target: { value: string } }) => {
+      const { value } = event.target;
+      setFields((current) => ({ ...current, [name]: value }));
+    },
+  });
+
+  const newItemId = () => `new-${++newItemCount.current}`;
+
+  async function addDrills(ids: string[]) {
+    const result = await getPlanDrills(ids).catch(() => OFFLINE);
+    if (!result.success) return result.error;
+    const added = result.drills.map((drill) => ({
+      id: newItemId(),
+      drill,
+      customTitle: null,
+      customSetup: null,
+      customCues: null,
+      duration: drill.duration,
+    }));
+    setItems((current) => [...current, ...added]);
+    return added.length === ids.length ? null : "Ein Drill ist nicht mehr verfügbar.";
+  }
+
+  function addCustomItem() {
+    const id = newItemId();
+    setItems((current) => [...current, { id, drill: null, customTitle: "", customSetup: null, customCues: null, duration: 10 }]);
+    setExpandedId(id);
+  }
+
+  async function save() {
+    setIsSaving(true);
+    setError("");
+    const result = await updatePracticePlan(plan.id, payload).catch(() => OFFLINE);
+    setIsSaving(false);
+    if (result.success) setSavedSnapshot(snapshot); // Was seitdem getippt wurde, bleibt als ungespeichert erkannt
+    else setError(result.error);
+    return result.success;
+  }
+
+  function remove() {
+    if (!confirm("Trainingsplan wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.")) return;
+    setError("");
+    startDeleting(async () => {
+      const result = await deletePracticePlan(plan.id).catch(() => OFFLINE);
+      if (result.success) router.replace(overview);
+      else setError(result.error);
+    });
+  }
+
+  function exportPdf() {
+    setError("");
+    startExporting(async () => {
+      try {
+        // Erst beim Klick laden, die PDF-Bibliothek ist groß
+        const { downloadPlanPdf } = await import("./PlanPdf");
+        await downloadPlanPdf({
+          ...fields,
+          startTime,
+          totalMinutes,
+          items: timedItems.map((item) => ({ ...item, ...planItemText(item) })),
+        });
+      } catch (cause) {
+        console.error("PDF-Export:", cause);
+        setError("Das PDF konnte nicht erstellt werden. Bitte versuche es erneut.");
+      }
+    });
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <Link
+        href={overview}
+        className={`mb-4 mt-2 inline-flex items-center gap-2 rounded text-[13px] font-semibold text-slate transition-colors hover:text-primary ${FOCUS_RING}`}
+      >
+        <ArrowLeft size={16} aria-hidden /> Zurück zu Trainingsplänen
+      </Link>
+
+      <h1 className="sr-only">Trainingsplan bearbeiten</h1>
+
+      <section aria-label="Eckdaten" className="mb-6 rounded-2xl border border-neutral/60 bg-white p-4 sm:p-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Field label="Titel" className="col-span-2 md:col-span-4" maxLength={120} required {...field("title")} />
+          <Field label="Datum" type="date" {...field("date")} />
+          <Field label="Beginn" type="time" required {...field("startTime")} />
+          <Field label="Team" maxLength={60} placeholder="U12a" {...field("team")} />
+          <Field label="Hallenzeit" maxLength={60} placeholder="90+30" {...field("duration")} />
+          <Field label="Spieler" maxLength={60} placeholder="ca. 10–16" {...field("playerCount")} />
+          <Field label="Felder" maxLength={60} placeholder="1" {...field("courtCount")} />
+          <Field label="Thema" className="col-span-2" maxLength={200} placeholder="Pässe, Finishes…" {...field("theme")} />
+          <label className="col-span-2 block text-xs font-bold text-slate md:col-span-4">
+            Notizen
+            <textarea
+              rows={3}
+              maxLength={5000}
+              placeholder="Material, Absprachen, Rückblick nach dem Training…"
+              className={`mt-1 font-normal ${FIELD}`}
+              {...field("notes")}
+            />
+          </label>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={exportPdf} disabled={isExporting} className={SECONDARY}>
+            {isExporting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <FileDown size={16} aria-hidden />}
+            Als PDF speichern
+          </button>
+          <DuplicatePlanButton
+            plan={{ id: plan.id, title: fields.title, date: fields.date || null }}
+            onBefore={async () => !isDirty || save()} // sonst fehlten die letzten Änderungen in der Kopie
+          />
+          <button type="button" onClick={remove} disabled={isDeleting} className={DANGER}>
+            <Trash2 size={16} aria-hidden /> Löschen
+          </button>
+        </div>
+      </section>
+
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-montserrat text-lg font-bold">Übungen</h2>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={addCustomItem} className={SECONDARY}>
+            <Plus size={16} aria-hidden /> Eigene Übung
+          </button>
+          <button type="button" onClick={() => setIsPicking(true)} className={PRIMARY}>
+            <Plus size={16} aria-hidden /> Drills hinzufügen
+          </button>
+        </div>
+      </div>
+
+      {items.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-neutral bg-white px-6 py-14 text-center text-sm text-slate">
+          Noch keine Übungen. Wähle Drills aus der Library oder einer Playlist oder trage eine eigene Übung ein.
+        </p>
+      ) : (
+        <SortableItems items={items} onReorder={setItems}>
+          {timedItems.map((item) => (
+            <PlanItemCard
+              key={item.id}
+              item={item}
+              isExpanded={expandedId === item.id}
+              onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
+              onRemove={() => setItems((current) => current.filter(({ id }) => id !== item.id))}
+              onChange={(changes) =>
+                setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, ...changes } : entry)))
+              }
+            />
+          ))}
+        </SortableItems>
+      )}
+
+      <div className="sticky bottom-3 z-20 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-neutral bg-white p-3 pl-5 shadow-lg">
+        <p className="text-[13px] font-semibold text-slate">
+          <span className="font-bold text-navy">{formatMinutes(totalMinutes)}</span> · {startTime} – {addMinutes(startTime, totalMinutes)} ·{" "}
+          {items.length} {items.length === 1 ? "Übung" : "Übungen"}
+        </p>
+        <div className="ml-auto flex items-center gap-3">
+          <span role="status" className="text-[13px] font-semibold text-slate">
+            {isSaving ? "" : isDirty ? "Nicht gespeichert" : "Gespeichert"}
+          </span>
+          <button type="button" onClick={save} disabled={isSaving || !isDirty} className={PRIMARY}>
+            {isSaving ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Save size={16} aria-hidden />}
+            Speichern
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="w-full text-sm font-semibold text-red-700">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {isPicking && (
+        <DrillPickerModal
+          onClose={() => setIsPicking(false)}
+          onAdd={addDrills}
+          existingDrillIds={items.flatMap(({ drill }) => drill?.id ?? [])}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Fragt nach, bevor ungespeicherte Änderungen verloren gehen */
+function useUnsavedWarning(isDirty: boolean) {
+  useEffect(() => {
+    if (!isDirty) return;
+    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    // Links innerhalb der App (auch im Menü) laden die Seite nicht neu und lösen kein beforeunload aus.
+    // ponytail: Die Zurück-Taste des Browsers fragt nicht nach, dafür bietet Next keinen Haken
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element && event.target.closest("a[href]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || link.getAttribute("target") === "_blank") return;
+      if (confirm("Nicht gespeicherte Änderungen verwerfen?")) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [isDirty]);
+}
+
+function SortableItems({
+  items,
+  onReorder,
+  children,
+}: {
+  items: PlanItem[];
+  onReorder: (items: PlanItem[]) => void;
+  children: ReactNode;
+}) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
-
-  const itemsWithTime = calculateTimes(items);
-  const totalMinutes = items.reduce((acc, item) => acc + item.duration, 0);
-
-  // ═══════════════════════════════════════════════════════════════
-  // DRAG & DROP – NUR REORDERING
-  // ═══════════════════════════════════════════════════════════════
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    setItems((items) => {
-      const oldIndex = items.findIndex((item) => item.id === active.id);
-      const newIndex = items.findIndex((item) => item.id === over.id);
-      const reordered = arrayMove(items, oldIndex, newIndex);
-      return reordered.map((item, idx) => ({ ...item, order: idx }));
-    });
-  }, []);
-
-  // ═══════════════════════════════════════════════════════════════
-  // DRILL HINZUFÜGEN (aus Modal)
-  // ═══════════════════════════════════════════════════════════════
-  const addDrill = (drill: DrillListItem) => {
-    const newItem: PlanItem = {
-      id: `drill-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      drillId: drill.id,
-      duration: parseInt(drill.duration) || 10,
-      order: items.length,
-      drill,
-    };
-    setItems((prev) => [...prev, newItem]);
+  const position = (id: UniqueIdentifier) => items.findIndex((item) => item.id === id);
+  const name = (id: UniqueIdentifier) => {
+    const item = items[position(id)];
+    return (item && planItemText(item).title) || "Übung";
   };
-
-  // ═══════════════════════════════════════════════════════════════
-  // MANUELLE ÜBUNG HINZUFÜGEN
-  // ═══════════════════════════════════════════════════════════════
-  const addCustomItem = () => {
-    const newItem: PlanItem = {
-      id: `custom-${Date.now()}`,
-      customTitle: "Neue Übung",
-      customSetup: "",
-      customCues: "",
-      duration: 10,
-      order: items.length,
-      drill: null,
-    };
-    setItems((prev) => [...prev, newItem]);
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `${name(active.id)} aufgenommen, Platz ${position(active.id) + 1} von ${items.length}.`,
+    onDragOver: ({ active, over }) => (over ? `${name(active.id)} auf Platz ${position(over.id) + 1}.` : undefined),
+    onDragEnd: ({ active, over }) =>
+      over ? `${name(active.id)} auf Platz ${position(over.id) + 1} abgelegt.` : `${name(active.id)} abgelegt.`,
+    onDragCancel: ({ active }) => `Sortieren abgebrochen, ${name(active.id)} bleibt auf dem alten Platz.`,
   };
-
-  // ═══════════════════════════════════════════════════════════════
-  // ITEM OPERATIONEN
-  // ═══════════════════════════════════════════════════════════════
-  const removeItem = (id: string) => {
-    setItems((prev) =>
-      prev.filter((item) => item.id !== id).map((item, idx) => ({ ...item, order: idx }))
-    );
-  };
-
-  const updateItemDuration = (id: string, duration: number) => {
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, duration } : item)));
-  };
-
-  const updateItemField = (id: string, field: "customTitle" | "customSetup" | "customCues", value: string) => {
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
-  };
-
-  // ═══════════════════════════════════════════════════════════════
-  // SPEICHERN
-  // ═══════════════════════════════════════════════════════════════
-   const handleSave = async () => {
-    setIsSaving(true);
-    
-    const result = await updatePracticePlan(planId, {
-      title,
-      team: team || undefined,
-      // FIX: Datum als ISO-String senden, nicht als Date-Objekt!
-      // Das verhindert die "items not stringified" Warnung.
-      date: date ? new Date(date).toISOString() : undefined, 
-      playerCount: playerCount || undefined,
-      courtCount: courtCount || undefined,
-      duration: planDuration || undefined,
-      theme: theme || undefined,
-      items: items.map((item) => ({
-        id: item.id.startsWith("new-") || item.id.startsWith("custom-") ? undefined : item.id,
-        drillId: item.drillId,
-        customTitle: item.customTitle,
-        customSetup: item.customSetup,
-        customCues: item.customCues,
-        duration: Number(item.duration),
-        order: item.order,
-      })),
-    });
-    
-    setIsSaving(false);
-    if (result.success) {
-      router.refresh();
-    }
-  };
-
-  // ═══════════════════════════════════════════════════════════════
-  // RENDER
-  // ═══════════════════════════════════════════════════════════════
-  return (
-    <div className="max-w-[1400px] mx-auto pb-16 px-4 sm:px-6">
-      {/* Header */}
-      <div className="mb-6 mt-2 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="flex-1">
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full text-2xl font-montserrat font-bold text-[#0B1F3A] bg-transparent border-b-2 border-transparent hover:border-slate-200 focus:border-[#1E5AA8] focus:outline-none transition-colors pb-1"
-            placeholder="Trainingsplan Titel..."
-          />
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => setShowPrint(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-[13px] hover:bg-slate-50 hover:border-slate-300 transition-all"
-          >
-            <Printer size={16} /> Drucken / PDF
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#0B1F3A] hover:bg-[#1E5AA8] disabled:opacity-50 text-white rounded-xl font-bold text-[13px] transition-all shadow-lg shadow-[#0B1F3A]/20 active:scale-95"
-          >
-            {isSaving ? <Clock size={16} className="animate-spin" /> : <Save size={16} />}
-            Speichern
-          </button>
-        </div>
-      </div>
-
-      {/* Meta Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 mb-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <MetaField label="Team" value={team} onChange={setTeam} placeholder="U12a" />
-          <MetaField label="Datum" value={date} onChange={setDate} type="date" />
-          <MetaField label="Spieler" value={playerCount} onChange={setPlayerCount} placeholder="ca 10-16" />
-          <MetaField label="Felder" value={courtCount} onChange={setCourtCount} placeholder="1" />
-          <MetaField label="Zeit" value={planDuration} onChange={setPlanDuration} placeholder="90+30" />
-          <MetaField label="Thema" value={theme} onChange={setTheme} placeholder="Pässe, Finishes..." />
-        </div>
-      </div>
-
-      {/* Action Bar */}
-      <div className="flex items-center gap-3 mb-4">
-        <button
-          onClick={() => setShowPicker(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#1E5AA8] hover:bg-[#0B1F3A] text-white rounded-xl font-bold text-[13px] transition-all shadow-md shadow-[#1E5AA8]/20 active:scale-95"
-        >
-          <Plus size={16} /> Drill hinzufügen
-        </button>
-        <button
-          onClick={addCustomItem}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-[13px] hover:bg-slate-50 hover:border-slate-300 transition-all"
-        >
-          <Plus size={16} /> Manuelle Übung
-        </button>
-        <div className="ml-auto text-[13px] font-bold text-slate-500">
-          Gesamt: <span className="text-[#0B1F3A]">{Math.floor(totalMinutes / 60)}h {totalMinutes % 60}min</span>
-          <span className="text-slate-300 mx-2">|</span>
-          {items.length} {items.length === 1 ? "Item" : "Items"}
-        </div>
-      </div>
-
-      {/* Timeline */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          {/* Table Header */}
-          <div className="grid grid-cols-[100px_1fr_1fr_1fr_80px] gap-4 px-6 py-3 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-            <span>Zeit</span>
-            <span>Spiel / Drill / Was</span>
-            <span>Aufbau / FHI / Wie</span>
-            <span>Cues, TPs / Wofür</span>
-            <span className="text-right">Min</span>
-          </div>
-
-          <SortableContext
-            items={items.map((i) => i.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="divide-y divide-slate-100">
-              {itemsWithTime.map((item) => (
-                <SortablePlanItem
-                  key={item.id}
-                  item={item}
-                  isExpanded={expandedItem === item.id}
-                  onToggle={() => setExpandedItem(expandedItem === item.id ? null : item.id)}
-                  onRemove={() => removeItem(item.id)}
-                  onUpdateDuration={(d) => updateItemDuration(item.id, d)}
-                  onUpdateField={(f, v) => updateItemField(item.id, f, v)}
-                />
-              ))}
-            </div>
-          </SortableContext>
-
-          {items.length === 0 && (
-            <div className="py-16 text-center">
-              <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Plus size={24} className="text-slate-300" />
-              </div>
-              <p className="text-[14px] font-bold text-slate-500 mb-1">Noch keine Übungen</p>
-              <p className="text-[12px] text-slate-400 mb-4">Füge Drills aus deiner Library hinzu</p>
-              <button
-                onClick={() => setShowPicker(true)}
-                className="px-5 py-2.5 bg-[#1E5AA8] text-white rounded-xl font-bold text-[13px] hover:bg-[#0B1F3A] transition-all"
-              >
-                Drill hinzufügen
-              </button>
-            </div>
-          )}
-        </div>
-      </DndContext>
-
-      {/* Drill Picker Modal */}
-      {showPicker && (
-        <DrillPickerModal
-          onClose={() => setShowPicker(false)}
-          onAddDrill={addDrill}
-          existingDrillIds={items.filter((i) => i.drillId).map((i) => i.drillId!)}
-        />
-      )}
-
-      {/* Print View */}
-      {showPrint && (
-        <PlanPrintView
-          plan={{
-            title,
-            team,
-            date,
-            playerCount,
-            courtCount,
-            duration: planDuration,
-            theme,
-            items: itemsWithTime.map(item => ({
-              ...item,
-              drill: item.drill ? {
-                ...item.drill,
-                objective: item.drill.objective ?? undefined,
-                execution: item.drill.execution ?? undefined,
-                keyPoints: item.drill.keyPoints ?? undefined,
-              } : null,
-            })),
-          }}
-          onClose={() => setShowPrint(false)}
-        />
-      )}
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════
-// SORTABLE ITEM
-// ═══════════════════════════════════════════════════════════════
-
-function SortablePlanItem({
-  item,
-  isExpanded,
-  onToggle,
-  onRemove,
-  onUpdateDuration,
-  onUpdateField,
-}: {
-  item: PlanItem & { timeFrom: string; timeTo: string };
-  isExpanded: boolean;
-  onToggle: () => void;
-  onRemove: () => void;
-  onUpdateDuration: (d: number) => void;
-  onUpdateField: (f: "customTitle" | "customSetup" | "customCues", v: string) => void;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: item.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    zIndex: isDragging ? 50 : undefined,
-    position: isDragging ? ("relative" as const) : undefined,
-  };
-
-  const displayTitle = item.drill?.title || item.customTitle || "Unbenannt";
-  const displaySetup = item.customSetup || item.drill?.execution?.join("") || "";
-  const displayCues = item.customCues || item.drill?.keyPoints?.join("") || item.drill?.objective || "";
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`group grid grid-cols-[100px_1fr_1fr_1fr_80px] gap-4 px-6 py-3 hover:bg-slate-50/50 transition-colors items-start ${
-        isDragging ? "opacity-60 bg-white shadow-lg rounded-xl" : ""
-      }`}
+    // Feste id: Sonst vergeben Server und Browser verschiedene (Hydration-Fehler)
+    <DndContext
+      id="plan-items"
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={({ active, over }) => {
+        if (over && active.id !== over.id) onReorder(arrayMove(items, position(active.id), position(over.id)));
+      }}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: {
+          draggable: "Leertaste nimmt die Übung auf, Pfeiltasten verschieben sie, Leertaste legt sie ab, Escape bricht ab.",
+        },
+      }}
     >
-      {/* Zeit */}
-      <div className="flex items-center gap-2">
-        <div
-          {...attributes}
-          {...listeners}
-          className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-500 transition-colors p-1 -ml-1"
-        >
-          <GripVertical size={16} />
-        </div>
-        <div className="text-[13px] font-bold text-[#0B1F3A]">
-          <span className="text-[#1E5AA8]">{item.timeFrom}</span>
-          <span className="text-slate-300 mx-1">–</span>
-          <span>{item.timeTo}</span>
-        </div>
-      </div>
-
-      {/* Was */}
-      <div className="min-w-0">
-        {item.drill ? (
-          <div>
-            <p className="text-[14px] font-bold text-[#0B1F3A] truncate">{displayTitle}</p>
-            {item.drill.category && (
-              <p className="text-[10px] font-bold text-[#1E5AA8] uppercase tracking-widest mt-0.5">
-                {item.drill.category}
-              </p>
-            )}
-          </div>
-        ) : (
-          <input
-            type="text"
-            value={item.customTitle || ""}
-            onChange={(e) => onUpdateField("customTitle", e.target.value)}
-            className="w-full text-[14px] font-bold text-[#0B1F3A] bg-transparent border-b border-transparent hover:border-slate-200 focus:border-[#1E5AA8] focus:outline-none"
-            placeholder="Titel der Übung..."
-          />
-        )}
-      </div>
-
-      {/* Wie */}
-      <div className="min-w-0">
-        {isExpanded || !item.drill ? (
-          <textarea
-            value={displaySetup}
-            onChange={(e) => onUpdateField("customSetup", e.target.value)}
-            rows={isExpanded ? 4 : 2}
-            className="w-full text-[13px] text-slate-600 bg-transparent border border-slate-200 rounded-lg p-2 focus:border-[#1E5AA8] focus:outline-none resize-none"
-            placeholder="Aufbau, Feldgröße, Regeln..."
-          />
-        ) : (
-          <p className="text-[13px] text-slate-600 line-clamp-2 whitespace-pre-line">{displaySetup}</p>
-        )}
-      </div>
-
-      {/* Wofür */}
-      <div className="min-w-0">
-        {isExpanded || !item.drill ? (
-          <textarea
-            value={displayCues}
-            onChange={(e) => onUpdateField("customCues", e.target.value)}
-            rows={isExpanded ? 4 : 2}
-            className="w-full text-[13px] text-slate-600 bg-transparent border border-slate-200 rounded-lg p-2 focus:border-[#1E5AA8] focus:outline-none resize-none"
-            placeholder="Coaching Points, Cues..."
-          />
-        ) : (
-          <p className="text-[13px] text-slate-600 line-clamp-2 whitespace-pre-line">{displayCues}</p>
-        )}
-      </div>
-
-      {/* Actions */}
-      <div className="flex items-center justify-end gap-1">
-        <input
-          type="number"
-          value={item.duration}
-          onChange={(e) => onUpdateDuration(Number(e.target.value))}
-          className="w-12 text-[13px] font-bold text-[#0B1F3A] text-center bg-slate-50 border border-slate-200 rounded-lg py-1 focus:border-[#1E5AA8] focus:outline-none"
-          min={1}
-        />
-        <button
-          onClick={onToggle}
-          className="p-1.5 rounded-lg text-slate-300 hover:text-[#1E5AA8] hover:bg-[#EEF3F8] transition-colors"
-          title={isExpanded ? "Einklappen" : "Erweitern"}
-        >
-          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </button>
-        <button
-          onClick={onRemove}
-          className="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
-          title="Entfernen"
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
-    </div>
+      <SortableContext items={items} strategy={verticalListSortingStrategy}>
+        <ol className="space-y-2">{children}</ol>
+      </SortableContext>
+    </DndContext>
   );
 }
 
-// ═══════════════════════════════════════════════════════════════
-// META FIELD
-// ═══════════════════════════════════════════════════════════════
-
-function MetaField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  type?: string;
-}) {
+function Field({ label, className = "", ...props }: { label: string } & ComponentProps<"input">) {
   return (
-    <div>
-      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
-        {label}
-      </label>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-medium text-[#0B1F3A] focus:bg-white focus:border-[#6DB7FF] focus:ring-2 focus:ring-[#6DB7FF]/10 focus:outline-none transition-all"
-      />
-    </div>
+    <label className={`block min-w-0 text-xs font-bold text-slate ${className}`}>
+      {label}
+      <input autoComplete="off" className={`mt-1 font-semibold ${FIELD}`} {...props} />
+    </label>
   );
 }

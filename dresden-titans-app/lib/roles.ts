@@ -1,6 +1,13 @@
 export const ROLES = ['JUGENDCOACH', 'COACH', 'HEADCOACH', 'ADMIN'] as const;
 export type Role = (typeof ROLES)[number];
 
+export const ROLE_LABELS: Record<Role, string> = {
+  JUGENDCOACH: 'Jugendcoach',
+  COACH: 'Coach',
+  HEADCOACH: 'Headcoach',
+  ADMIN: 'Admin',
+};
+
 /** Least-Privilege-Fallback für ungültigen/fehlenden Input */
 export const DEFAULT_ROLE: Role = 'JUGENDCOACH';
 
@@ -9,7 +16,7 @@ export const DEFAULT_ROLE: Role = 'JUGENDCOACH';
 export const PERMISSIONS = {
   CAN_UPLOAD: ['COACH', 'HEADCOACH', 'ADMIN'] as readonly Role[],
   CAN_DELETE: ['HEADCOACH', 'ADMIN'] as readonly Role[],
-  CAN_ASSIGN_ROLES: ['ADMIN'] as readonly Role[],
+  CAN_ADMIN: ['ADMIN'] as readonly Role[], // Admin-Bereich inkl. Rollenvergabe
 } satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

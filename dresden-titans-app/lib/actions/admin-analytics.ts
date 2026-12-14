@@ -1,14 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
-async function checkAdmin() {
-  const { userId } = await auth();
-  if (!userId) throw new Error("UNAUTHORIZED");
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } });
-  if (!user || user.role !== "ADMIN") throw new Error("FORBIDDEN");
-}
 
 function getStartDate(timeframe: string): Date {
   const now = new Date();
@@ -23,7 +16,7 @@ function getStartDate(timeframe: string): Date {
 
 export async function getAnalyticsData(timeframe: string = "month") {
   try {
-    await checkAdmin();
+    await requireUser("CAN_ADMIN");
     const startDate = getStartDate(timeframe);
 
     const [topDrills, authorRanking, categoryStats, activeUsers, totalUsers] = await Promise.all([

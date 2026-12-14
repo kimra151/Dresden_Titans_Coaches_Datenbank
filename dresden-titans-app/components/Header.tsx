@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Search, Bell, Menu, Command, ChevronRight, PlusCircle } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { UserButton, useUser } from "@clerk/nextjs";
+import { useRole } from "@/app/hooks/useRole";
+import { addRecentSearch } from "@/lib/recent-searches";
+import { Search, Bell, Menu, Command, ChevronRight, PlusCircle, CircleUser } from "lucide-react";
 
 // Hilfsfunktion für Breadcrumbs (macht den Pfad lesbar)
 function formatBreadcrumbSegment(segment: string) {
@@ -15,9 +18,35 @@ function formatBreadcrumbSegment(segment: string) {
     .join(" ");
 }
 
-export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
+export default function Header({ onMenuClick, onSubmitClick }: { onMenuClick: () => void; onSubmitClick: () => void }) {
   const pathname = usePathname();
+  const { user } = useUser();
+  const { can } = useRole();
   const [isScrolled, setIsScrolled] = useState(false);
+  const router = useRouter();
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // ⌘K oder Strg+K springt ins Suchfeld
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      searchRef.current?.select();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const search = searchRef.current?.value.trim();
+    if (!search) return;
+    addRecentSearch(search);
+    router.push(`/drills?${new URLSearchParams({ search })}`);
+    // In der Bibliothek steht der Begriff im Suchfeld der Filterleiste
+    event.currentTarget.reset();
+    searchRef.current?.blur();
+  }
 
   // Erkennt, ob der User gescrollt hat (für subtilen Schatten)
   useEffect(() => {
@@ -75,32 +104,46 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         ))}
       </nav>
 
-      {/* Suchleiste (Spotlight Style) */}
-      <div className="flex-1 flex justify-center">
-        <button
-          className="w-full max-w-md group flex items-center gap-3 px-4 py-2 rounded-xl 
-          bg-ice/60 border border-neutral/60 hover:border-primary/50 hover:bg-white 
-          text-muted hover:text-navy transition-all duration-200"
-        >
-          <Search size={16} className="group-hover:text-primary transition-colors" />
-          <span className="text-sm font-medium flex-1 text-left">
-            Drills, Coaches, Playlists suchen...
-          </span>
-          <kbd className="hidden md:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold text-muted bg-white border border-neutral rounded-md shadow-sm">
+      {/* Drill-Suche, führt in die Bibliothek */}
+      <div className="flex-1 flex justify-center min-w-0">
+        <form role="search" aria-label="Drill-Suche" onSubmit={handleSearch} className="relative w-full max-w-md group">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors"
+            aria-hidden
+          />
+          <input
+            ref={searchRef}
+            name="search"
+            type="search"
+            enterKeyHint="search"
+            maxLength={100}
+            aria-label="Drills suchen"
+            aria-keyshortcuts="Meta+K Control+K"
+            placeholder="Drills suchen…"
+            className="w-full pl-10 pr-2 md:pr-16 py-2 rounded-xl bg-ice/60 border border-neutral/60 text-base md:text-sm font-medium
+            text-navy placeholder:text-muted outline-none hover:border-primary/50 hover:bg-white focus:border-primary/50 focus:bg-white
+            focus:ring-[3px] focus:ring-primary/20 transition-all duration-200 [&::-webkit-search-cancel-button]:hidden"
+          />
+          <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold text-muted bg-white border border-neutral rounded-md shadow-sm">
             <Command size={10} /> K
           </kbd>
-        </button>
+        </form>
       </div>
 
       {/* Action Buttons (Rechts) */}
       <div className="flex items-center gap-2 md:gap-3">
         {/* Quick Add Button (Mobile) */}
-        <button
-          className="lg:hidden p-2 rounded-lg bg-primary text-white shadow-sm hover:bg-navy transition-colors"
-          aria-label="Content hinzufügen"
-        >
-          <PlusCircle size={20} />
-        </button>
+        {can("CAN_UPLOAD") && (
+          <button
+            type="button"
+            onClick={onSubmitClick}
+            className="lg:hidden p-2 rounded-lg bg-primary text-white shadow-sm hover:bg-navy transition-colors"
+            aria-label="Drill einreichen"
+          >
+            <PlusCircle size={20} />
+          </button>
+        )}
 
         {/* Notifications */}
         <button
@@ -112,17 +155,14 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         </button>
 
         {/* User Avatar */}
-        <button className="flex items-center gap-2 p-1 pr-2 rounded-full hover:bg-ice transition-colors group">
-          <div className="relative">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-navy to-primary flex items-center justify-center text-xs font-bold text-white shadow-sm">
-              SL
-            </div>
-            <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-400 rounded-full border-2 border-white"></div>
-          </div>
-          <span className="hidden md:block text-sm font-bold text-navy group-hover:text-primary transition-colors">
-            Steve
-          </span>
-        </button>
+        <div className="flex items-center gap-2 p-1 pr-2">
+          <UserButton>
+            <UserButton.MenuItems>
+              <UserButton.Link label="Mein Profil" labelIcon={<CircleUser size={16} />} href="/profile" />
+            </UserButton.MenuItems>
+          </UserButton>
+          <span className="hidden md:block text-sm font-bold text-navy">{user?.firstName || user?.username}</span>
+        </div>
       </div>
     </header>
   );

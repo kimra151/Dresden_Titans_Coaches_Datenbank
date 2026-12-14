@@ -1,38 +1,33 @@
 #!/usr/bin/env bash
 # Ein Einstiegspunkt für "ist die Arbeit fertig?".
-# Wird vom Stop-Hook aufgerufen: Exit != 0 schickt Claude zurück an die Arbeit.
-# Passe die Befehle an deinen Stack an. Läuft nichts, endet das Skript mit 0,
-# damit der Hook ein leeres Projekt nicht blockiert.
-set -euo pipefail
-cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
+#   check.sh          Stop-Hook: prüft nur, wenn sich seit der letzten Prüfung Code geändert hat.
+#                     Exit != 0 schickt Claude zurück an die Arbeit, für denselben Stand nur einmal.
+#   check.sh --force  Prüft immer (von Hand, vor Commits, Subagent test-runner).
+# Pausieren: Datei .claude/check-disabled anlegen.
+set -uo pipefail
+cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 1
 
-# Bestehende Projekte: solange diese Markierung existiert, blockiert der Stop-Hook nicht.
-# Löschen, sobald `bash .claude/scripts/check.sh` einmal grün durchläuft.
-if [ -f .claude/check-disabled ] && [ "${1:-}" != "--force" ]; then
+force=0; [ "${1:-}" = "--force" ] && force=1
+if [ "$force" = 0 ] && [ -f .claude/check-disabled ]; then
   echo "check.sh: pausiert (.claude/check-disabled vorhanden)."; exit 0
 fi
 
-ran=0
+# Fingerabdruck aller Code-Dateien, auch neuer und gelöschter. Erfasst ebenso Änderungen per Bash.
+state=$(git ls-files -zco --exclude-standard -- \
+  '*.ts' '*.tsx' '*.js' '*.mjs' '*.css' '*.prisma' '*.json' 'pnpm-lock.yaml' \
+  | xargs -0 shasum 2>/dev/null | shasum | cut -d' ' -f1)
+stamp=node_modules/.cache/claude-check
+if [ "$force" = 0 ] && [ "$(cat "$stamp" 2>/dev/null)" = "$state" ]; then exit 0; fi
 
-if [ -f package.json ]; then
-  ran=1
-  if command -v pnpm >/dev/null && [ -f pnpm-lock.yaml ]; then pm=pnpm; else pm=npm; fi
-  # Nur Skripte ausführen, die es in package.json auch gibt
-  for s in typecheck type-check lint test; do
-    if node -e "process.exit(require('./package.json').scripts?.['$s'] ? 0 : 1)" 2>/dev/null; then
-      echo "▶ $pm run $s"
-      $pm run -s "$s"
-    fi
-  done
-fi
+# Alte Lint-Fehler stehen in eslint-suppressions.json, nur neue schlagen an. Warnungen zählen nicht.
+fail=0
+step() {
+  local name=$1 out; shift
+  if out=$("$@" 2>&1); then echo "ok     $name"; else fail=1; printf 'FEHLER %s\n%s\n' "$name" "$out"; fi
+}
+step type-check pnpm -s type-check
+step lint pnpm exec eslint . --quiet --cache --cache-location node_modules/.cache/eslint/ --pass-on-unpruned-suppressions
+step test pnpm -s test
 
-if [ -f pyproject.toml ]; then
-  ran=1
-  run() { if command -v uv >/dev/null; then uv run "$@"; else "$@"; fi; }
-  if command -v ruff >/dev/null || command -v uv >/dev/null; then echo "▶ ruff check"; run ruff check . ; fi
-  if [ -d tests ]; then echo "▶ pytest"; run pytest -q; fi
-fi
-
-if [ "$ran" -eq 0 ]; then
-  echo "check.sh: noch keine Checks eingerichtet (ok)."
-fi
+mkdir -p "$(dirname "$stamp")" && echo "$state" > "$stamp"
+exit "$fail"

@@ -1,3 +1,4 @@
+@layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
@@ -63,4 +64,16 @@
 body {
   background-color: var(--color-ice);
   color: var(--color-navy);
+}
+
+/* Seite hinter einem offenen <dialog> nicht mitscrollen */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+/* Skeletons stehen still, wenn der Nutzer weniger Bewegung eingestellt hat */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
 }

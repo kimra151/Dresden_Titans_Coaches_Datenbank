@@ -1,232 +1,265 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { X, Search, Plus, Clock, Loader2 } from "lucide-react";
-import Image from "next/image";
-import { getDrills } from "@/lib/actions/drills";
-import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2, Plus, X } from "lucide-react";
 import type { Category, Level } from "@prisma/client";
-import type { DrillListItem } from "@/lib/types/drill"; 
+import { getDrills } from "@/lib/actions/drills";
+import { defaultSort } from "@/lib/validations/drill";
+import { getPlaylistWithDrills, getSharedPlaylists, getUserPlaylists } from "@/lib/actions/playlists";
+import { ALL_CATEGORIES, CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { FIELD, FOCUS_RING, ICON_BUTTON, SECONDARY } from "./styles";
 
-const PLACEHOLDER = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23f1f5f9'/%3E%3C/svg%3E`;
+interface PickerDrill {
+  id: string;
+  title: string;
+  category: Category;
+  duration: number;
+  posterImage: string | null;
+}
+
+interface PickerPlaylist {
+  id: string;
+  title: string;
+  count: number;
+}
 
 interface DrillPickerModalProps {
   onClose: () => void;
-  onAddDrill: (drill: DrillListItem) => void;
+  /** Gibt eine Fehlermeldung zurück oder null, wenn die Drills im Plan sind */
+  onAdd: (drillIds: string[]) => Promise<string | null>;
   existingDrillIds: string[];
 }
 
-export function DrillPickerModal({ onClose, onAddDrill, existingDrillIds }: DrillPickerModalProps) {
-  const [drills, setDrills] = useState<DrillListItem[]>([]);
-  const [filtered, setFiltered] = useState<DrillListItem[]>([]);
+const LOAD_ERROR = "Drills konnten nicht geladen werden.";
+
+/** Drills aus der Bibliothek oder einer Playlist. Bleibt offen, damit sich mehrere nacheinander wählen lassen. */
+export function DrillPickerModal({ onClose, onAdd, existingDrillIds }: DrillPickerModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [playlists, setPlaylists] = useState<{ own: PickerPlaylist[]; shared: PickerPlaylist[] }>({ own: [], shared: [] });
+  const [playlistId, setPlaylistId] = useState(""); // leer: Bibliothek
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category | "ALL">("ALL");
   const [level, setLevel] = useState<Level | "ALL">("ALL");
+  const [drills, setDrills] = useState<PickerDrill[]>([]);
+  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAdding, setIsAdding] = useState(false);
+  const [error, setError] = useState("");
 
-    useEffect(() => {
-    const loadDrills = async () => {
-      try {
-        console.log("🔍 Lade Drills für Modal...");
-        
-        // FIX: limit auf 50 gesetzt (oft ist in Zod max 50 definiert)
-        const result = await getDrills({ page: 1, limit: 50 });
-        
-        if (result.success && result.data) {
-          console.log(`✅ ${result.data.drills.length} Drills geladen.`);
-          setDrills(result.data.drills);
-          setFiltered(result.data.drills);
-        } else {
-          // Hier sehen wir den genauen Fehler, falls es immer noch knallt
-          console.error("❌ Server hat Fehler zurückgegeben:", result.error);
-        }
-      } catch (err) {
-        console.error("💥 Fehler beim Aufruf der Server Action:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadDrills();
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
   }, []);
 
   useEffect(() => {
-    let result = drills;
-    if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (d) =>
-          d.title.toLowerCase().includes(q) ||
-          d.objective?.toLowerCase().includes(q)
-      );
-    }
-    if (category !== "ALL") result = result.filter((d) => d.category === category);
-    if (level !== "ALL") result = result.filter((d) => d.level === level);
-    setFiltered(result);
-  }, [search, category, level, drills]);
+    Promise.all([getUserPlaylists(), getSharedPlaylists()])
+      .then(([own, shared]) => {
+        const filled = (result: typeof own | typeof shared) =>
+          result.success ? result.playlists.filter(({ count }) => count > 0) : [];
+        setPlaylists({ own: filled(own), shared: filled(shared) });
+        if (!own.success || !shared.success) setError("Playlists konnten nicht geladen werden.");
+      })
+      .catch(() => setError("Playlists konnten nicht geladen werden."));
+  }, []);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    let isOutdated = false;
+
+    async function load() {
+      if (playlistId) {
+        const result = await getPlaylistWithDrills(playlistId);
+        if (!result.success) throw new Error(result.error);
+        return { drills: result.playlist.drills, total: result.playlist.drills.length };
+      }
+      // Filtern übernimmt der Server: Er durchsucht alle Drills, nicht nur die ersten 50
+      const result = await getDrills({
+        limit: 50,
+        search: search || undefined,
+        sort: defaultSort(search.trim()),
+        category: category === "ALL" ? undefined : category,
+        level: level === "ALL" ? undefined : level,
+      });
+      if (!result.success) throw new Error(result.error);
+      return result.data;
+    }
+
+    const timer = setTimeout(
+      async () => {
+        setIsLoading(true);
+        const result = await load().catch(() => null);
+        if (isOutdated) return; // Auswahl hat sich inzwischen geändert
+        setDrills(result?.drills ?? []);
+        setTotal(result?.total ?? 0);
+        setError(result ? "" : LOAD_ERROR);
+        setIsLoading(false);
+      },
+      search && !playlistId ? 300 : 0
+    );
+
+    return () => {
+      isOutdated = true;
+      clearTimeout(timer);
     };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [onClose]);
+  }, [playlistId, search, category, level]);
 
-  const categories: { value: Category | "ALL"; label: string }[] = [
-    { value: "ALL", label: "Alle" },
-    { value: "SHOOTING", label: "Shooting" },
-    { value: "FINISHING", label: "Finishing" },
-    { value: "BALLHANDLING", label: "Ballhandling" },
-    { value: "DEFENSE", label: "Defense" },
-    { value: "ATHLETICS", label: "Athletik" },
-    { value: "TEAM_OFFENSE", label: "Team Offense" },
-    { value: "TEAM_DEFENSE", label: "Team Defense" },
-  ];
+  async function add(ids: string[]) {
+    setError("");
+    setIsAdding(true);
+    setError((await onAdd(ids)) ?? "");
+    setIsAdding(false);
+  }
 
-  const levels: { value: Level | "ALL"; label: string }[] = [
-    { value: "ALL", label: "Alle Level" },
-    { value: "U10_U12", label: "U10/U12" },
-    { value: "U13_U14", label: "U13/U14" },
-    { value: "JBBL", label: "JBBL" },
-    { value: "NBBL", label: "NBBL" },
-    { value: "PRO", label: "Pro" },
-  ];
+  const missingIds = drills.filter(({ id }) => !existingDrillIds.includes(id)).map(({ id }) => id);
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-8">
-      <div className="absolute inset-0 bg-[#0B1F3A]/60 animate-in fade-in duration-200" onClick={onClose} />
-
-      <div className="relative w-full max-w-4xl h-[80vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
-
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-          <div>
-            <h3 className="font-bold text-[16px] text-[#0B1F3A]">Drill auswählen</h3>
-            <p className="text-[12px] text-slate-400 mt-0.5">{filtered.length} Drills verfügbar</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-[#0B1F3A] transition-colors"
-          >
-            <X size={18} />
+    <dialog
+      ref={dialogRef}
+      aria-label="Drills hinzufügen"
+      onClose={() => {
+        // Das Aufräumen des Effekts schließt auch, im Strict Mode gleich nach dem Öffnen
+        if (dialogRef.current?.open === false) onClose();
+      }}
+      className="m-auto h-[85dvh] max-h-none w-[calc(100%-1.5rem)] max-w-3xl overflow-hidden rounded-3xl bg-white text-navy shadow-2xl backdrop:bg-navy/60"
+    >
+      <div className="flex h-full flex-col">
+        <header className="flex shrink-0 items-center justify-between border-b border-neutral/60 py-2 pl-5 pr-3">
+          <h2 className="font-montserrat text-lg font-bold">Drills hinzufügen</h2>
+          <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Schließen" className={ICON_BUTTON}>
+            <X size={20} aria-hidden />
           </button>
+        </header>
+
+        <div className="grid shrink-0 gap-2 border-b border-neutral/60 p-4 sm:grid-cols-2">
+          <select
+            aria-label="Quelle"
+            value={playlistId}
+            onChange={(event) => setPlaylistId(event.target.value)}
+            className={`sm:col-span-2 ${FIELD}`}
+          >
+            <option value="">Ganze Drill Library</option>
+            <PlaylistOptions label="Meine Playlists" playlists={playlists.own} />
+            <PlaylistOptions label="Geteilte Playlists" playlists={playlists.shared} />
+          </select>
+          {!playlistId && (
+            <>
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                maxLength={100}
+                aria-label="Drills suchen"
+                placeholder="Drills suchen…"
+                className={`sm:col-span-2 ${FIELD}`}
+              />
+              <select
+                aria-label="Kategorie"
+                value={category}
+                onChange={(event) => setCategory(event.target.value as Category | "ALL")}
+                className={FIELD}
+              >
+                {ALL_CATEGORIES.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              {/* LEVEL_LABELS enthält „Alle Level“ schon */}
+              <select
+                aria-label="Level"
+                value={level}
+                onChange={(event) => setLevel(event.target.value as Level)}
+                className={FIELD}
+              >
+                {Object.entries(LEVEL_LABELS)
+                  .toReversed()
+                  .map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+              </select>
+            </>
+          )}
         </div>
 
-        {/* Filter Bar */}
-        <div className="px-6 py-3 border-b border-slate-100 space-y-3 shrink-0">
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Drills suchen..."
-              autoFocus
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[14px] focus:bg-white focus:border-[#6DB7FF] focus:outline-none transition-all"
-            />
-          </div>
-          
-          {/* Category Filter */}
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {categories.map((c) => (
-              <button
-                key={c.value}
-                onClick={() => setCategory(c.value)}
-                className={`shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-bold transition-all ${
-                  category === c.value
-                    ? "bg-[#0B1F3A] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Level Filter */}
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {levels.map((l) => (
-              <button
-                key={l.value}
-                onClick={() => setLevel(l.value)}
-                className={`shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-bold transition-all ${
-                  level === l.value
-                    ? "bg-[#1E5AA8] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 px-5 pt-3">
+          <p role="status" className="text-xs font-semibold text-slate">
+            {isLoading
+              ? "Wird geladen…"
+              : total > drills.length
+                ? `${drills.length} von ${total} Drills, Suche eingrenzen für mehr`
+                : `${total} ${total === 1 ? "Drill" : "Drills"}`}
+          </p>
+          {playlistId && !isLoading && missingIds.length > 1 && (
+            <button type="button" onClick={() => add(missingIds)} disabled={isAdding} className={SECONDARY}>
+              <Plus size={16} aria-hidden /> Alle {missingIds.length} hinzufügen
+            </button>
+          )}
         </div>
+        {error && (
+          <p role="alert" className="px-5 pt-2 text-sm font-semibold text-red-700">
+            {error}
+          </p>
+        )}
 
-        {/* Drill Grid */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           {isLoading ? (
-            <div className="flex items-center justify-center h-full">
-              <Loader2 size={24} className="text-slate-400 animate-spin" />
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-slate-400">
-              <Search size={32} className="mb-2 opacity-50" />
-              <p className="text-[14px] font-medium">Keine Drills gefunden</p>
-            </div>
+            <Loader2 size={24} className="mx-auto mt-12 animate-spin text-slate" aria-hidden />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {filtered.map((drill) => {
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {drills.map((drill) => {
                 const isAdded = existingDrillIds.includes(drill.id);
                 return (
-                  <button
-                    key={drill.id}
-                    onClick={() => {
-                      if (!isAdded) {
-                        onAddDrill(drill);
-                        onClose();
-                      }
-                    }}
-                    disabled={isAdded}
-                    className={`flex items-center gap-3 p-3 rounded-xl border text-left transition-all ${
-                      isAdded
-                        ? "border-slate-100 bg-slate-50 opacity-50 cursor-not-allowed"
-                        : "border-slate-200 bg-white hover:border-[#1E5AA8]/30 hover:shadow-sm"
-                    }`}
-                  >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden bg-slate-900 shrink-0">
-                      <Image
-                        src={drill.posterImage || PLACEHOLDER}
-                        alt={drill.title}
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                        unoptimized={drill.posterImage?.startsWith("http")}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-bold text-[#0B1F3A] truncate">{drill.title}</p>
-                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400 font-medium">
-                        <span className="text-[#1E5AA8] font-bold">{CATEGORY_LABELS[drill.category]}</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-300" />
-                        <span className="flex items-center gap-0.5"><Clock size={10} /> {drill.duration}</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-300" />
-                        <span>{LEVEL_LABELS[drill.level]}</span>
-                      </div>
-                    </div>
-                    {isAdded ? (
-                      <span className="text-[11px] font-bold text-emerald-600 shrink-0">Hinzugefügt</span>
-                    ) : (
-                      <div className="w-8 h-8 rounded-lg bg-[#EEF3F8] flex items-center justify-center text-[#1E5AA8] shrink-0">
-                        <Plus size={16} />
-                      </div>
-                    )}
-                  </button>
+                  <li key={drill.id}>
+                    <button
+                      type="button"
+                      onClick={() => add([drill.id])}
+                      disabled={isAdded || isAdding}
+                      className={`flex w-full items-center gap-3 rounded-xl border border-neutral/60 p-2.5 text-left transition-colors ${FOCUS_RING} ${
+                        isAdded ? "bg-ice/60" : "hover:border-primary hover:bg-ice/40"
+                      }`}
+                    >
+                      <span className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-ice">
+                        {drill.posterImage && (
+                          // eslint-disable-next-line @next/next/no-img-element -- Domain des Buckets steht noch nicht fest
+                          <img src={drill.posterImage} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 break-words text-[13px] font-bold">{drill.title}</span>
+                        <span className="block text-[11px] text-slate">
+                          {CATEGORY_LABELS[drill.category]} · {drill.duration} Min
+                        </span>
+                      </span>
+                      {isAdded ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-emerald-700">
+                          <Check size={14} aria-hidden /> Im Plan
+                        </span>
+                      ) : (
+                        <Plus size={18} className="shrink-0 text-primary" aria-hidden />
+                      )}
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
       </div>
-    </div>
+    </dialog>
+  );
+}
+
+function PlaylistOptions({ label, playlists }: { label: string; playlists: PickerPlaylist[] }) {
+  if (playlists.length === 0) return null;
+  return (
+    <optgroup label={label}>
+      {playlists.map(({ id, title, count }) => (
+        <option key={id} value={id}>
+          {title} ({count})
+        </option>
+      ))}
+    </optgroup>
   );
 }

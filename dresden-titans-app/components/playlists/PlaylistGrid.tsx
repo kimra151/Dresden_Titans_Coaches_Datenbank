@@ -2,16 +2,18 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { Play, Lock, Globe, Users, Clock, Layers, FolderHeart } from "lucide-react";
+import { Play, Lock, Globe, Users, Layers, FolderHeart } from "lucide-react";
 import type { getUserPlaylists } from "@/lib/actions/playlists";
 
 interface PlaylistGridProps {
   data: ReturnType<typeof getUserPlaylists>;
+  /** Playlists anderer Coaches: zeigt den Namen des Besitzers */
+  shared?: boolean;
 }
 
 const PLACEHOLDER_SVG = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui' font-size='14' fill='%2394a3b8'%3EPlaylist%3C/text%3E%3C/svg%3E`;
 
-export function PlaylistGrid({ data }: PlaylistGridProps) {
+export function PlaylistGrid({ data, shared = false }: PlaylistGridProps) {
   const result = use(data);
 
   if (!result.success) {
@@ -23,6 +25,10 @@ export function PlaylistGrid({ data }: PlaylistGridProps) {
   }
 
   const playlists = result.playlists;
+
+  if (playlists.length === 0 && shared) {
+    return <p className="text-slate-500 text-sm">Noch hat niemand eine Playlist mit dir geteilt.</p>;
+  }
 
   if (playlists.length === 0) {
     return (
@@ -41,9 +47,9 @@ export function PlaylistGrid({ data }: PlaylistGridProps) {
       {playlists.map((playlist) => {
         // Nimm bis zu 3 Bilder aus den Drills der Playlist
         const images = playlist.drills
-          ?.slice(0, 3)
-          .map((d: any) => d.posterImage)
-          .filter(Boolean) || [];
+          .map((drill) => drill.posterImage)
+          .filter((image) => image !== null)
+          .slice(0, 3);
 
         // Fülle mit Placeholder auf wenn weniger als 3
         while (images.length < 3) images.push(PLACEHOLDER_SVG);
@@ -51,7 +57,7 @@ export function PlaylistGrid({ data }: PlaylistGridProps) {
         return (
           <Link
             key={playlist.id}
-            href={`/player-dev/playlists/${playlist.id}`}
+            href={`/playlists/${playlist.id}`}
             className="group cursor-pointer block"
           >
             {/* Stacked Images */}
@@ -97,6 +103,12 @@ export function PlaylistGrid({ data }: PlaylistGridProps) {
                   </span>
                   <span className="w-1 h-1 rounded-full bg-slate-300" />
                   <span>{formatDate(playlist.updatedAt)}</span>
+                  {shared && (
+                    <>
+                      <span className="w-1 h-1 rounded-full bg-slate-300" />
+                      <span>von {playlist.authorName}</span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

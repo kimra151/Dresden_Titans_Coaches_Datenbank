@@ -1,382 +1,606 @@
 "use client";
 
-import { useState, useRef, useEffect, useTransition, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Search, X, SlidersHorizontal, ChevronDown, Check } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import type { Category, Level } from "@prisma/client";
-import { ALL_CATEGORIES, ALL_LEVELS, LEVEL_LABELS, CATEGORY_LABELS, ALL_SUBCATEGORIES } from "@/lib/utils/labels";
+import {
+  Suspense,
+  use,
+  useEffect,
+  useEffectEvent,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ArrowUpDown,
+  ChevronDown,
+  Heart,
+  LayoutGrid,
+  List,
+  Loader2,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import type { Category } from "@prisma/client";
+import type { GetCategoryCountsResult } from "@/lib/types/drill";
+import type { DrillFilters } from "@/lib/validations/drill";
+import { drillFiltersToQuery, withSearch } from "@/lib/drill-filters";
+import {
+  ALL_CATEGORIES,
+  ALL_SUBCATEGORIES,
+  CATEGORY_LABELS,
+  LEVEL_LABELS,
+  SORT_LABELS,
+} from "@/lib/utils/labels";
+
+import { addRecentSearch } from "@/lib/recent-searches";
+import { presetFilters } from "@/lib/filter-presets";
+import type { SharedPresets } from "@/lib/actions/filter-presets";
+import { FilterPresets } from "./FilterPresets";
+import { RecentSearches } from "./RecentSearches";
+
+const SEARCH_DEBOUNCE_MS = 350;
+const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
+
+// Ohne "ALL": "Alle Level" ist hier der leere Eintrag
+const LEVEL_OPTIONS = Object.entries(LEVEL_LABELS).filter(([value]) => value !== "ALL");
+
+type CountsPromise = Promise<GetCategoryCountsResult>;
 
 interface FilterBarProps {
-  activeCategory?: Category;
-  activeLevel?: Level;
-  activeSubcategories?: string[]; // NEU: Jetzt ein Array für Multi-Select
-  searchQuery?: string;
+  /** Geprüfte Filter aus der Adresse. Sie ist die einzige Quelle, hier liegt kein zweiter Stand. */
+  active: DrillFilters;
+  counts: CountsPromise;
+  presets: SharedPresets;
 }
 
-export function FilterBar({ 
-  activeCategory, 
-  activeLevel, 
-  activeSubcategories = [], 
-  searchQuery 
-}: FilterBarProps) {
+export function FilterBar({ active, counts, presets }: FilterBarProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
-  const [localSearch, setLocalSearch] = useState(searchQuery || "");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  // Zeigt die Auswahl sofort, nicht erst nach der Antwort des Servers. Schnelle
+  // Klicks hintereinander bauen dadurch aufeinander auf, statt sich zu überschreiben.
+  const [filters, setFilters] = useOptimistic(active);
+
+  const [text, setText] = useState(active.search);
+  const [seenSearch, setSeenSearch] = useState(active.search);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    setLocalSearch(searchQuery || "");
-  }, [searchQuery]);
+  // Suche von außen geändert (Zurück-Taste, "Filter zurücksetzen"): Feld nachziehen.
+  // Bei eigenen Änderungen stimmt der Text schon und bleibt beim Weitertippen unberührt.
+  if (filters.search !== seenSearch) {
+    setSeenSearch(filters.search);
+    if (text.trim() !== filters.search) setText(filters.search);
+  }
 
-  // Zählt alle aktiven Filter (inkl. Multi-Subfilter)
-  const activeFiltersCount = [
-    activeCategory, 
-    activeLevel, 
-    searchQuery, 
-    ...(activeSubcategories.length > 0 ? [true] : [])
-  ].filter(Boolean).length;
-
-  const updateFilter = useCallback(
-    (key: string, value: string | null) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (value) params.set(key, value);
-      else params.delete(key);
-      
-      if (key === "category" && !value) {
-        params.delete("subcategory");
-      }
-      
-      params.delete("page");
-
-      startTransition(() => {
-        router.push(`?${params.toString()}`, { scroll: false });
-      });
-    },
-    [router, searchParams, startTransition]
-  );
-
-  // NEU: Multi-Select Logik für Subcategories
-  const toggleSubcategory = useCallback(
-    (value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      const current = params.get("subcategory")?.split(",").filter(Boolean) || [];
-      
-      let newValues: string[];
-      if (current.includes(value)) {
-        // Wegklicken (entfernen)
-        newValues = current.filter(v => v !== value);
-      } else {
-        // Anklicken (hinzufügen)
-        newValues = [...current, value];
-      }
-
-      if (newValues.length > 0) {
-        params.set("subcategory", newValues.join(","));
-      } else {
-        params.delete("subcategory");
-      }
-      
-      params.delete("page");
-
-      startTransition(() => {
-        router.push(`?${params.toString()}`, { scroll: false });
-      });
-    },
-    [router, searchParams, startTransition]
-  );
-
-  const handleSearchChange = (value: string) => {
-    setLocalSearch(value);
-    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-    searchTimeoutRef.current = setTimeout(() => {
-      updateFilter("search", value.trim() || null);
-    }, 350);
-  };
-
-  const clearAllFilters = () => {
-    setLocalSearch("");
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("category");
-    params.delete("subcategory");
-    params.delete("level");
-    params.delete("search");
-    params.delete("page");
-
+  function apply(patch: Partial<DrillFilters>, mode: "push" | "replace" = "push") {
+    // Noch nicht abgeschickter Suchtext geht mit. Jede Filteränderung beginnt auf Seite 1.
+    const { search = text.trim(), ...rest } = patch;
+    const next: DrillFilters = { ...withSearch(filters, search), page: 1, ...rest };
+    const query = drillFiltersToQuery(next);
     startTransition(() => {
-      router.push(`?${params.toString()}`, { scroll: false });
+      setFilters(next);
+      router[mode](query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
     });
-  };
+  }
 
+  // replace: Nicht jede Tipp-Pause soll ein Schritt für die Zurück-Taste sein
+  const commitSearch = useEffectEvent(() => apply({}, "replace"));
   useEffect(() => {
-    return () => {
-      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-    };
-  }, []);
+    if (text.trim() === filters.search) return;
+    const timer = setTimeout(() => commitSearch(), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [text, filters.search]);
 
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+  function clearSearch() {
+    setText("");
+    apply({ search: "" });
+  }
 
-  const showSubcategories = activeCategory;
+  function setCategory(category?: Category) {
+    // Spielformen sind nur bei gewählter Kategorie sichtbar
+    apply(category ? { category } : { category, subcategories: [] });
+  }
+
+  function toggleSubcategory(value: DrillFilters["subcategories"][number]) {
+    const { subcategories } = filters;
+    apply({
+      subcategories: subcategories.includes(value)
+        ? subcategories.filter((sub) => sub !== value)
+        : [...subcategories, value],
+    });
+  }
+
+  function clearAll() {
+    setText("");
+    apply({
+      category: undefined,
+      subcategories: [],
+      level: undefined,
+      favorites: false,
+      search: "",
+    });
+  }
+
+  /** Ersetzt alle Filter samt Sortierung, nur die Ansicht bleibt. Ein leerer Query setzt zurück. */
+  function applyPreset(query: string) {
+    const preset = presetFilters(query);
+    setText(preset.search);
+    apply({ ...preset, view: filters.view });
+  }
+
+  // Der angeklickte Knopf verschwindet, der Fokus soll trotzdem hier bleiben
+  function focusBar() {
+    barRef.current?.focus({ preventScroll: true });
+  }
+
+  function openSheet() {
+    sheetRef.current?.showModal();
+    setIsSheetOpen(true);
+  }
+
+  const sheetFilterCount =
+    (filters.category ? 1 : 0) + (filters.level ? 1 : 0) + (filters.favorites ? 1 : 0) + filters.subcategories.length;
+
+  // Wird zweimal gebraucht: in der Leiste (ab md) und im Bottom Sheet
+  const categoryPills = (
+    <div role="group" aria-label="Kategorie" className="flex flex-wrap gap-2">
+      {ALL_CATEGORIES.map(({ value, label }) => {
+        const category = value === "ALL" ? undefined : value;
+        const isActive = filters.category === category;
+        return (
+          <Pill key={value} isActive={isActive} onClick={() => setCategory(category)}>
+            {label}
+            {/* Hält den Platz frei, sonst wachsen die Knöpfe, sobald die Zahlen da sind */}
+            <Suspense
+              fallback={<span className="ml-2 h-5 w-6 rounded-full bg-current/15 animate-pulse" aria-hidden />}
+            >
+              <CountBadge counts={counts} category={category} isActive={isActive} />
+            </Suspense>
+          </Pill>
+        );
+      })}
+    </div>
+  );
+
+  const subcategoryPills = filters.category && (
+    <div role="group" aria-label="Spielform" className="flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-[11px] font-bold uppercase tracking-widest text-slate" aria-hidden>
+        Spielform
+      </span>
+      {ALL_SUBCATEGORIES.map(({ value, label }) => (
+        <Pill
+          key={value}
+          small
+          isActive={filters.subcategories.includes(value)}
+          onClick={() => toggleSubcategory(value)}
+        >
+          {label}
+        </Pill>
+      ))}
+    </div>
+  );
+
+  const selects = (
+    <>
+      <FilterSelect
+        label="Level"
+        icon={<SlidersHorizontal size={15} />}
+        value={filters.level ?? ""}
+        options={[["", LEVEL_LABELS.ALL], ...LEVEL_OPTIONS]}
+        onChange={(value) => apply({ level: (value || undefined) as DrillFilters["level"] })}
+      />
+      <FilterSelect
+        label="Sortierung"
+        icon={<ArrowUpDown size={15} />}
+        value={filters.sort}
+        options={Object.entries(SORT_LABELS).filter(([value]) => value !== "relevance" || filters.search)}
+        onChange={(value) => apply({ sort: value as DrillFilters["sort"] })}
+      />
+    </>
+  );
+
+  const favoritesToggle = (
+    <button
+      type="button"
+      onClick={() => apply({ favorites: !filters.favorites })}
+      aria-pressed={filters.favorites}
+      className={`flex shrink-0 items-center gap-2 self-start rounded-xl border px-4 py-3 text-base font-semibold transition-colors md:text-[13px] ${FOCUS_RING} ${
+        filters.favorites
+          ? "border-transparent bg-navy text-white"
+          : "border-neutral/80 bg-ice/50 text-slate hover:bg-ice hover:text-navy"
+      }`}
+    >
+      <Heart size={16} className={filters.favorites ? "fill-current" : ""} aria-hidden />
+      {/* Zwischen md und lg reicht der Platz neben der Suche nur für das Herz */}
+      <span className="md:sr-only lg:not-sr-only">Favoriten</span>
+    </button>
+  );
+
+  const viewToggle = (
+    <div
+      role="group"
+      aria-label="Ansicht"
+      className="flex shrink-0 gap-1 self-start rounded-xl border border-neutral/80 bg-ice/50 p-1"
+    >
+      {(
+        [
+          ["grid", "Rasteransicht", LayoutGrid],
+          ["list", "Listenansicht", List],
+        ] as const
+      ).map(([view, label, Icon]) => (
+        <button
+          key={view}
+          type="button"
+          // Andere Darstellung derselben Treffer: Seite behalten, kein Schritt für die Zurück-Taste
+          onClick={() => apply({ view, page: filters.page }, "replace")}
+          aria-label={label}
+          aria-pressed={filters.view === view}
+          className={`rounded-lg p-2.5 transition-colors ${FOCUS_RING} ${
+            filters.view === view ? "bg-navy text-white" : "text-slate hover:bg-ice hover:text-navy"
+          }`}
+        >
+          <Icon size={16} />
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="relative z-40 mb-10">
-      {/* Main Filter Bar */}
-      <div className="bg-white border border-neutral/60 rounded-2xl shadow-lg shadow-navy/5 overflow-visible">
-        <div className="p-4 flex flex-col gap-4">
-          {/* Search + Level Dropdown Row */}
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-            {/* Search Input */}
-            <div className={`relative flex-1 group transition-all duration-300 ${isSearchFocused ? "scale-[1.01]" : ""}`}>
-              <Search
-                size={16}
-                className={`absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-                  isSearchFocused ? "text-primary" : "text-muted"
-                }`}
-              />
-              <input
-                type="text"
-                placeholder="Drills durchsuchen..."
-                value={localSearch}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setIsSearchFocused(false)}
-                className="w-full pl-11 pr-10 py-3 bg-ice/50 hover:bg-ice border border-neutral/80 rounded-xl text-sm text-navy placeholder:text-muted/50 focus:bg-white focus:border-primary/50 focus:ring-[3px] focus:ring-primary/10 transition-all font-medium outline-none"
-                aria-label="Drills durchsuchen"
-              />
-              {localSearch && (
-                <button
-                  onClick={() => handleSearchChange("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy transition-colors p-1"
-                  aria-label="Suche löschen"
-                >
-                  <X size={14} />
-                </button>
-              )}
-              {isPending && !localSearch && (
-                <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                  <div className="w-4 h-4 border-2 border-neutral border-t-primary rounded-full animate-spin" />
-                </div>
-              )}
-            </div>
-
-            {/* Level Dropdown */}
-            <div className="relative shrink-0" ref={dropdownRef}>
+    <section
+      ref={barRef}
+      tabIndex={-1}
+      role="search"
+      aria-label="Drills filtern"
+      aria-busy={isPending}
+      className="mb-10 outline-none"
+    >
+      <div className="flex flex-col gap-4 rounded-2xl border border-neutral/60 bg-white p-4 shadow-lg shadow-navy/5">
+        <div className="flex items-center gap-3">
+          <div
+            className="relative min-w-0 flex-1"
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget)) return;
+              setIsSearchFocused(false);
+              // Erst beim Verlassen merken, beim Tippen kämen lauter halbe Wörter in den Verlauf
+              addRecentSearch(text);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setIsSearchFocused(false);
+            }}
+          >
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate">
+              {isPending ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+            </span>
+            <input
+              ref={inputRef}
+              type="search"
+              enterKeyHint="search"
+              maxLength={100}
+              placeholder="Drills suchen…"
+              aria-label="Drills durchsuchen"
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                setIsSearchFocused(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") addRecentSearch(text);
+              }}
+              className="w-full rounded-xl border border-neutral/80 bg-ice/50 py-3 pl-11 pr-11 text-base font-medium text-navy outline-none transition-colors placeholder:text-slate/70 hover:bg-ice focus:border-primary/50 focus:bg-white focus:ring-[3px] focus:ring-primary/20 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+            />
+            {text && (
               <button
                 type="button"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all duration-200 border text-[13px] font-semibold min-w-[140px] justify-between ${
-                  isDropdownOpen || activeLevel
-                    ? "bg-ice border-primary/30 text-primary"
-                    : "bg-ice/50 border-neutral/80 text-muted hover:text-slate hover:bg-ice"
-                }`}
-                aria-expanded={isDropdownOpen}
-                aria-haspopup="listbox"
+                onClick={() => {
+                  clearSearch();
+                  inputRef.current?.focus();
+                }}
+                aria-label="Suche löschen"
+                className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate transition-colors hover:text-navy ${FOCUS_RING}`}
               >
-                <span className="flex items-center gap-2">
-                  <SlidersHorizontal size={15} />
-                  {activeLevel ? LEVEL_LABELS[activeLevel] : "Level"}
-                </span>
-                <ChevronDown
-                  size={14}
-                  className={`transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
-                />
+                <X size={14} />
               </button>
-
-              <AnimatePresence>
-                {isDropdownOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="absolute right-0 top-full mt-2 w-56 bg-white border border-neutral/60 rounded-xl shadow-xl shadow-navy/10 z-50 p-2"
-                    role="listbox"
-                  >
-                    <div className="px-3 py-2 text-[10px] font-bold text-muted uppercase tracking-widest">
-                      Schwierigkeitsgrad
-                    </div>
-                    {ALL_LEVELS.map(({ value, label }) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => {
-                          updateFilter("level", value === "ALL" ? null : value);
-                          setIsDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors ${
-                          (activeLevel === value) || (!activeLevel && value === "ALL")
-                            ? "bg-ice text-primary"
-                            : "text-slate hover:bg-ice/50 hover:text-navy"
-                        }`}
-                        role="option"
-                        aria-selected={(activeLevel === value) || (!activeLevel && value === "ALL")}
-                      >
-                        {label}
-                        {((activeLevel === value) || (!activeLevel && value === "ALL")) && (
-                          <Check size={14} className="text-primary" />
-                        )}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Hauptkategorie Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
-            {ALL_CATEGORIES.map(({ value, label }) => {
-              const isActive = (activeCategory === value) || (!activeCategory && value === "ALL");
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => updateFilter("category", value === "ALL" ? null : value)}
-                  className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 border ${
-                    isActive
-                      ? "bg-navy text-white border-transparent shadow-md shadow-navy/15"
-                      : "bg-ice/50 border-neutral/80 text-muted hover:text-slate hover:bg-ice hover:border-primary/30"
-                  }`}
-                  aria-pressed={isActive}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Taktische Spielformen (Multi-Select) */}
-          <AnimatePresence>
-            {showSubcategories && (
-              <motion.div 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1 pt-2 border-t border-neutral/40">
-                  <span className="text-[10px] font-bold text-muted uppercase tracking-widest mr-1 pl-1 shrink-0">
-                    Spielform:
-                  </span>
-                  {ALL_SUBCATEGORIES.map(({ value, label }) => {
-                    // Prüft, ob der Wert im Array der aktiven Subkategorien ist
-                    const isActive = activeSubcategories.includes(value);
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => toggleSubcategory(value)}
-                        className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-200 border ${
-                          isActive
-                            ? "bg-cyan text-navy border-transparent shadow-sm shadow-cyan/20"
-                            : "bg-white border-neutral/80 text-slate hover:text-navy hover:border-primary/40 hover:bg-ice/50"
-                        }`}
-                        aria-pressed={isActive}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </motion.div>
             )}
-          </AnimatePresence>
+            {isSearchFocused && !text && (
+              <RecentSearches
+                onSelect={(search) => {
+                  setText(search);
+                  apply({ search });
+                  addRecentSearch(search);
+                  inputRef.current?.focus();
+                }}
+                onClear={() => inputRef.current?.focus()}
+              />
+            )}
+          </div>
 
+          <div className="hidden items-center gap-3 md:flex">
+            {favoritesToggle}
+            {selects}
+            {viewToggle}
+          </div>
+
+          <button
+            type="button"
+            onClick={openSheet}
+            aria-haspopup="dialog"
+            aria-expanded={isSheetOpen}
+            aria-controls="drill-filter-sheet"
+            className={`flex shrink-0 items-center gap-2 rounded-xl border border-neutral/80 bg-ice/50 px-3 py-3 text-sm font-semibold text-navy md:hidden ${FOCUS_RING}`}
+          >
+            <SlidersHorizontal size={16} />
+            Filter
+            {sheetFilterCount > 0 && (
+              <span className="rounded-full bg-navy px-1.5 text-[11px] font-bold leading-5 text-white">
+                {sheetFilterCount}
+                <span className="sr-only"> aktiv</span>
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div className="hidden flex-col gap-4 md:flex">
+          {categoryPills}
+          {subcategoryPills && <div className="border-t border-neutral/40 pt-4">{subcategoryPills}</div>}
         </div>
       </div>
 
-      {/* Active Filter Badges */}
-      <AnimatePresence>
-        {activeFiltersCount > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="flex items-center gap-2 mt-3 px-1 flex-wrap"
-          >
-            <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
-              Aktiv:
-            </span>
-            {activeCategory && (
-              <FilterBadge
-                label={CATEGORY_LABELS[activeCategory as Category]}
-                onRemove={() => updateFilter("category", null)}
-              />
-            )}
-            
-            {/* Rendert JEDEN aktiven Subfilter als eigenes Badge */}
-            {activeSubcategories.map((sub) => (
-              <FilterBadge
-                key={sub}
-                label={ALL_SUBCATEGORIES.find(s => s.value === sub)?.label || sub}
-                onRemove={() => toggleSubcategory(sub)}
-              />
-            ))}
+      <FilterPresets {...presets} filters={filters} onApply={applyPreset} onFocusLost={focusBar} />
 
-            {activeLevel && activeLevel !== "ALL" && (
+      {(sheetFilterCount > 0 || filters.search) && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate">Aktiv:</span>
+          {filters.category && (
+            <FilterBadge
+              label={CATEGORY_LABELS[filters.category]}
+              onRemove={() => {
+                setCategory();
+                focusBar();
+              }}
+            />
+          )}
+          {ALL_SUBCATEGORIES.filter(({ value }) => filters.subcategories.includes(value)).map(
+            ({ value, label }) => (
               <FilterBadge
-                label={LEVEL_LABELS[activeLevel]}
-                onRemove={() => updateFilter("level", null)}
-              />
-            )}
-            
-            {/* Suchbadage robust eingebaut */}
-            {searchQuery && (
-              <FilterBadge 
-                label={`„${searchQuery}“`} 
+                key={value}
+                label={label}
                 onRemove={() => {
-                  setLocalSearch("");
-                  updateFilter("search", null);
-                }} 
+                  toggleSubcategory(value);
+                  focusBar();
+                }}
               />
-            )}
-            
+            ),
+          )}
+          {filters.level && (
+            <FilterBadge
+              label={LEVEL_LABELS[filters.level]}
+              onRemove={() => {
+                apply({ level: undefined });
+                focusBar();
+              }}
+            />
+          )}
+          {filters.favorites && (
+            <FilterBadge
+              label="Favoriten"
+              onRemove={() => {
+                apply({ favorites: false });
+                focusBar();
+              }}
+            />
+          )}
+          {filters.search && (
+            <FilterBadge
+              label={`„${filters.search}“`}
+              onRemove={() => {
+                clearSearch();
+                focusBar();
+              }}
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              clearAll();
+              focusBar();
+            }}
+            className={`rounded-lg px-2 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-white hover:text-navy ${FOCUS_RING}`}
+          >
+            Alle löschen
+          </button>
+        </div>
+      )}
+
+      {/* Sagt Screenreadern nach jeder Änderung die neue Trefferzahl an */}
+      <p role="status" className="sr-only">
+        <Suspense fallback={null}>
+          <ResultCount counts={counts} category={filters.category} /> gefunden
+        </Suspense>
+      </p>
+
+      {/* Natives <dialog>: Focus-Trap, ESC und Rückgabe des Fokus übernimmt der Browser */}
+      <dialog
+        ref={sheetRef}
+        id="drill-filter-sheet"
+        aria-labelledby="drill-filter-sheet-title"
+        onClose={() => setIsSheetOpen(false)}
+        onClick={(event) => {
+          // Der Inhalt füllt den Dialog ganz aus, ein direkter Treffer ist also der Hintergrund
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl bg-white text-navy backdrop:bg-navy/50 open:animate-in open:slide-in-from-bottom open:duration-200 motion-reduce:animate-none"
+      >
+        <div className="flex flex-col gap-6 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between">
+            <h2 id="drill-filter-sheet-title" className="text-lg font-bold">
+              Filter
+            </h2>
             <button
-              onClick={clearAllFilters}
-              className="text-[11px] font-bold text-primary hover:text-navy transition-colors ml-1 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-ice"
+              type="button"
+              onClick={() => sheetRef.current?.close()}
+              aria-label="Filter schließen"
+              className={`rounded-lg p-2.5 text-slate hover:bg-ice hover:text-navy ${FOCUS_RING}`}
             >
-              <X size={12} />
+              <X size={18} />
+            </button>
+          </div>
+
+          {categoryPills}
+          {subcategoryPills}
+          <div className="flex flex-col gap-3">
+            {favoritesToggle}
+            {selects}
+            {viewToggle}
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={clearAll}
+              className={`rounded-xl border border-neutral/80 px-4 py-3 text-sm font-bold text-slate ${FOCUS_RING}`}
+            >
               Alle löschen
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <button
+              type="button"
+              onClick={() => sheetRef.current?.close()}
+              className={`flex-1 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white ${FOCUS_RING}`}
+            >
+              <Suspense fallback="Drills">
+                <ResultCount counts={counts} category={filters.category} />
+              </Suspense>{" "}
+              anzeigen
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </section>
+  );
+}
+
+/** Treffer einer Kategorie, ohne Kategorie die Summe. null, wenn das Laden fehlschlug. */
+function useCount(counts: CountsPromise, category?: Category): number | null {
+  const result = use(counts);
+  if (!result.success) return null;
+  if (category) return result.counts[category] ?? 0;
+  return Object.values(result.counts).reduce((sum, count) => sum + count, 0);
+}
+
+function CountBadge({
+  counts,
+  category,
+  isActive,
+}: {
+  counts: CountsPromise;
+  category?: Category;
+  isActive: boolean;
+}) {
+  const count = useCount(counts, category);
+  if (count === null) return null;
+  return (
+    <span
+      className={`ml-2 rounded-full px-1.5 text-[11px] leading-5 tabular-nums ${
+        isActive ? "bg-white/20" : "bg-white text-slate"
+      }`}
+    >
+      {count}
+      <span className="sr-only"> Drills</span>
+    </span>
+  );
+}
+
+function ResultCount({ counts, category }: { counts: CountsPromise; category?: Category }) {
+  const count = useCount(counts, category);
+  if (count === null) return "Drills";
+  return `${count} ${count === 1 ? "Drill" : "Drills"}`;
+}
+
+function Pill({
+  isActive,
+  small = false,
+  onClick,
+  children,
+}: {
+  isActive: boolean;
+  small?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const activeColor = small
+    ? "border-transparent bg-cyan text-navy"
+    : "border-transparent bg-navy text-white";
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isActive}
+      className={`inline-flex items-center rounded-xl border text-xs font-bold transition-colors ${FOCUS_RING} ${
+        small ? "px-3 py-1.5" : "px-4 py-2"
+      } ${isActive ? activeColor : "border-neutral/80 bg-ice/50 text-slate hover:border-primary/40 hover:bg-ice hover:text-navy"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Natives <select>: Tastatur, ESC und Auf/Zu-Ansage für Screenreader bringt der Browser mit */
+function FilterSelect({
+  label,
+  icon,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  icon: ReactNode;
+  value: string;
+  options: [value: string, label: string][];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="relative text-slate">
+      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">{icon}</span>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`w-full cursor-pointer appearance-none rounded-xl border border-neutral/80 bg-ice/50 py-3 pl-10 pr-9 text-base font-semibold transition-colors hover:bg-ice hover:text-navy md:text-[13px] ${FOCUS_RING}`}
+      >
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={14} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
     </div>
   );
 }
 
 function FilterBadge({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <motion.span
-      initial={{ scale: 0.8, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ scale: 0.8, opacity: 0 }}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ice border border-cyan/40 rounded-lg text-[11px] font-bold text-primary"
-    >
-      {label}
+    <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-cyan/40 bg-white py-1 pl-3 pr-1 text-xs font-bold text-primary">
+      <span className="truncate">{label}</span>
       <button
+        type="button"
         onClick={onRemove}
-        className="hover:text-navy transition-colors p-0.5"
         aria-label={`Filter ${label} entfernen`}
+        className={`rounded-md p-1.5 transition-colors hover:bg-ice hover:text-navy ${FOCUS_RING}`}
       >
-        <X size={11} />
+        <X size={12} />
       </button>
-    </motion.span>
+    </span>
   );
 }

@@ -1,112 +1,84 @@
 "use client";
 
-import { use } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { FileText, Clock, Trash2, Calendar, Users } from "lucide-react";
-import { deletePracticePlan } from "@/lib/actions/practice-plans";
-import { useRouter } from "next/navigation";
-import type { getPracticePlans } from "@/lib/actions/practice-plans";
+import { Calendar, Clock, FileText, Trash2 } from "lucide-react";
+import { deletePracticePlan, type PlanSummary } from "@/lib/actions/practice-plans";
+import { formatDay, formatMinutes } from "@/lib/training-plan";
+import { DuplicatePlanButton } from "./DuplicatePlanButton";
+import { FOCUS_RING, ICON_BUTTON, OFFLINE, PRIMARY } from "./styles";
 
-interface PracticePlanListProps {
-  data: ReturnType<typeof getPracticePlans>;
-}
+export function PracticePlanList({ plans }: { plans: PlanSummary[] }) {
+  const [isDeleting, startDeleting] = useTransition();
+  const [error, setError] = useState("");
 
-export function PracticePlanList({ data }: PracticePlanListProps) {
-  const router = useRouter();
-  const result = use(data);
-
-  if (!result.success) {
-    return (
-      <div className="py-20 text-center text-slate-500">
-        Fehler beim Laden der Trainingspläne.
-      </div>
-    );
+  function remove({ id, title }: PlanSummary) {
+    if (!confirm(`Trainingsplan „${title}“ wirklich löschen?`)) return;
+    setError("");
+    startDeleting(async () => {
+      const result = await deletePracticePlan(id).catch(() => OFFLINE);
+      if (!result.success) setError(result.error);
+    });
   }
-
-  const plans = result.plans;
 
   if (plans.length === 0) {
     return (
-      <div className="py-20 flex flex-col items-center justify-center text-center bg-white rounded-3xl border border-slate-200">
-        <FileText size={48} className="text-slate-200 mb-4" />
-        <p className="text-lg font-bold text-[#0B1F3A] mb-2">Noch keine Trainingspläne</p>
-        <p className="text-slate-500 text-sm mb-6 max-w-md">
-          Erstelle deinen ersten Trainingsplan aus einer Playlist.
+      <div className="flex flex-col items-center rounded-3xl border border-neutral/60 bg-white px-6 py-20 text-center">
+        <FileText size={40} className="mb-4 text-neutral" aria-hidden />
+        <h2 className="mb-2 text-lg font-bold">Noch keine Trainingspläne</h2>
+        <p className="mb-6 max-w-md text-sm text-slate">
+          Lege einen Plan an oder öffne eine Playlist und wähle „Als Trainingsplan verwenden“.
         </p>
-        <Link
-          href="/practice-plans/new"
-          className="px-6 py-2.5 bg-[#1E5AA8] text-white font-bold rounded-xl hover:bg-[#0B1F3A] transition-all"
-        >
+        <Link href="/practice-plans/new" className={PRIMARY}>
           Ersten Plan erstellen
         </Link>
       </div>
     );
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Trainingsplan wirklich löschen?")) return;
-    await deletePracticePlan(id);
-    router.refresh();
-  };
-
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {plans.map((plan) => (
-        <div
-          key={plan.id}
-          className="group bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-[#1E5AA8]/30 transition-all duration-300 overflow-hidden"
-        >
-          <Link href={`/practice-plans/${plan.id}`} className="block p-6">
-            <div className="flex items-start justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-[#EEF3F8] flex items-center justify-center text-[#1E5AA8]">
-                <FileText size={20} />
-              </div>
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                {plan._count.items} {plan._count.items === 1 ? "Item" : "Items"}
-              </span>
+    <>
+      {error && (
+        <p role="alert" className="mb-4 text-sm font-semibold text-red-700">
+          {error}
+        </p>
+      )}
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {plans.map((plan) => (
+          <li key={plan.id} className="flex flex-col rounded-2xl border border-neutral/60 bg-white transition-colors hover:border-primary/50">
+            <Link href={`/practice-plans/${plan.id}`} className={`flex-1 rounded-2xl p-5 ${FOCUS_RING}`}>
+              <h2 className="break-words text-[17px] font-bold leading-tight">{plan.title}</h2>
+              <p className="mt-1 line-clamp-1 text-[13px] text-slate">{[plan.team, plan.theme].filter(Boolean).join(" · ")}</p>
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar size={13} aria-hidden />
+                  {plan.date ? `${formatDay(plan.date)}, ${plan.startTime}` : "Ohne Datum"}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock size={13} aria-hidden />
+                  {formatMinutes(plan.minutes)}
+                </span>
+                <span>
+                  {plan.itemCount} {plan.itemCount === 1 ? "Übung" : "Übungen"}
+                </span>
+              </p>
+            </Link>
+            <div className="flex justify-end gap-1 border-t border-neutral/40 px-3 py-1.5">
+              <DuplicatePlanButton plan={plan} isIconOnly />
+              <button
+                type="button"
+                onClick={() => remove(plan)}
+                disabled={isDeleting}
+                aria-label={`${plan.title} löschen`}
+                title="Löschen"
+                className={ICON_BUTTON}
+              >
+                <Trash2 size={16} aria-hidden />
+              </button>
             </div>
-
-            <h3 className="font-bold text-[18px] text-[#0B1F3A] leading-tight mb-2 group-hover:text-[#1E5AA8] transition-colors">
-              {plan.title}
-            </h3>
-
-            {plan.theme && (
-              <p className="text-[13px] text-slate-500 mb-3 line-clamp-1">{plan.theme}</p>
-            )}
-
-            <div className="flex items-center gap-3 text-[12px] font-medium text-slate-400">
-              {plan.date && (
-                <span className="flex items-center gap-1">
-                  <Calendar size={12} />
-                  {new Date(plan.date).toLocaleDateString("de-DE")}
-                </span>
-              )}
-              {plan.playerCount && (
-                <span className="flex items-center gap-1">
-                  <Users size={12} /> {plan.playerCount}
-                </span>
-              )}
-              {plan.duration && (
-                <span className="flex items-center gap-1">
-                  <Clock size={12} /> {plan.duration}
-                </span>
-              )}
-            </div>
-          </Link>
-
-          <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-[11px] text-slate-400">
-              {new Date(plan.updatedAt).toLocaleDateString("de-DE")}
-            </span>
-            <button
-              onClick={() => handleDelete(plan.id)}
-              className="p-1.5 rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
-            >
-              <Trash2 size={14} />
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

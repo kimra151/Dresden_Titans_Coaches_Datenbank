@@ -1,4 +1,5 @@
 import type { Category, Level } from "@prisma/client";
+import type { DrillSort, Subcategory } from "@/lib/validations/drill";
 
 // ═══════════════════════════════════════════════════════════
 // ENUM → LABEL Mapping (für die UI-Anzeige)
@@ -23,6 +24,14 @@ export const LEVEL_LABELS: Record<Level, string> = {
   ALL: "Alle Level",
 };
 
+export const SORT_LABELS: Record<DrillSort, string> = {
+  relevance: "Relevanz",
+  newest: "Neueste",
+  oldest: "Älteste",
+  popular: "Beliebteste",
+  title: "Titel A–Z",
+};
+
 // Alle Kategorien für Filter (inkl. "ALL")
 export const ALL_CATEGORIES: Array<{ value: Category | "ALL"; label: string }> = [
   { value: "ALL", label: "Alle Übungen" },
@@ -32,17 +41,8 @@ export const ALL_CATEGORIES: Array<{ value: Category | "ALL"; label: string }> =
   })),
 ];
 
-// Alle Levels für Filter (inkl. "ALL")
-export const ALL_LEVELS: Array<{ value: Level | "ALL"; label: string }> = [
-  { value: "ALL", label: "Alle Level" },
-  ...Object.entries(LEVEL_LABELS).map(([value, label]) => ({
-    value: value as Level,
-    label,
-  })),
-];
-
 // NEU: Taktische Spielformen (Subcategories)
-export const ALL_SUBCATEGORIES: Array<{ value: string; label: string }> = [
+export const ALL_SUBCATEGORIES: Array<{ value: Subcategory; label: string }> = [
   { value: "1V1", label: "1 v 1" },
   { value: "1V2", label: "1 v 2" },
   { value: "2V2", label: "2 v 2" },
