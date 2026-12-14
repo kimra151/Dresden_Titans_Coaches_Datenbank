@@ -1,6 +1,31 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 3000 }
+    {
+      "name": "dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "test",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd \"$HOME/Library/Caches/dresden-titans-test-3100/app\" || { echo 'Erst ausführen: bash .claude/scripts/testumgebung.sh'; exit 1; }; exec bash testumgebung/serve.sh dev"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "test-prod",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd \"$HOME/Library/Caches/dresden-titans-test-3100/app\" || { echo 'Erst ausführen: bash .claude/scripts/testumgebung.sh'; exit 1; }; exec bash testumgebung/serve.sh prod"
+      ],
+      "port": 3100
+    }
   ]
 }

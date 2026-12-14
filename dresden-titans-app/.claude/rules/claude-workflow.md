@@ -5,6 +5,9 @@
 - Symbole über das LSP-Tool finden (Definition, Referenzen) statt per Textsuche ganze Dateien zu lesen.
 - `node_modules/next/dist/docs/` nur für die Next-API lesen, die gerade geändert wird, nicht auf Vorrat.
 
+- Neue Dateien nach dem Abschnitt „Ordnung halten“ in docs/ARCHITECTURE.md ablegen. Verschiebt oder löscht eine Änderung Module, die Karte im selben Zug anpassen.
+- `docs/archiv/` nicht durchsuchen, der Inhalt ist überholt.
+
 ## Zusammenarbeit der Modelle
 Der Nutzer wünscht ausdrücklich, dass Claude die folgenden Subagents von sich aus einsetzt. Eine Rückfrage ist nicht nötig.
 

@@ -44,8 +44,8 @@ Hinweis: LSP-Plugins laufen in Terminal- und VS-Code-Sitzungen, nicht in Cloud-S
 - **Monatlich:** `/usage` (Empfehlungen, Taste `f`), `/doctor prompt-audit`, Projektkarte aktualisieren.
 
 ## 6. Kontext-Wächter (automatisch aktiv)
-- **Statuszeile** unten zeigt die Kontextfüllung: grün < 70 %, gelb ab 70 %, rot ab 85 % (100 % = Claude Code kompaktiert).
-- **Ab 70 %** bekommt Claude einmalig die Anweisung, nach der aktuellen Aufgabe `handoff` auszuführen und dir `/clear` zu empfehlen. **Ab 85 %** sofort.
+- **Statuszeile** (nur im Terminal, nicht in der Desktop-App) zeigt die Kontextfüllung: grün < 70 %, gelb ab 70 %, rot ab 85 % (100 % = Claude Code kompaktiert).
+- **Ab 70 %** bekommt Claude einmal je Sitzungsstart oder Kompaktierung die Anweisung, nach der aktuellen Aufgabe `handoff` auszuführen und dir `/clear` zu empfehlen. **Ab 85 %** sofort. Gemessen wird bei jeder deiner Nachrichten, füllt sich der Kontext während eines langen Auftrags, kompaktiert Claude Code ohne Warnung.
 - **Nach `/clear`** (und bei jedem Start oder nach einer Kompaktierung) lädt ein Hook `docs/STATUS.md` automatisch – der neue Chat kennt den Überblick.
 - Schwellen ändern: in `.claude/settings.json` unter `"env"` z. B. `"CTX_WARN": "60"`, `"CTX_CRIT": "80"`.
 - `/clear` selbst musst du tippen: Hooks können keine Befehle auslösen. Vergisst du es, greift die eingebaute Auto-Kompaktierung, und der Hook lädt danach trotzdem den Stand.

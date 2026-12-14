@@ -1,4 +1,4 @@
-# Architektur (Stand: 2026-12-14, uncommittet auf b5343e4)
+# Architektur (Stand: 2026-12-14, nach 8800a28)
 
 Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. Next.js 16 (App Router), React 19, Prisma/PostgreSQL, Clerk, Cloudflare R2, Tailwind.
 
@@ -44,7 +44,16 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `lib/auth.ts` (`getCurre
 - Prüfregeln: `lib/validations/`; reine Logik: `lib/<thema>.ts` mit Test `lib/<thema>.test.ts` (nur dort sucht `pnpm test`)
 - Entscheidungen: `docs/decisions/`; Details je Karte: `docs/KARTEN.md`
 
+## Testumgebung
+`.claude/scripts/testumgebung.sh` kopiert das Projekt ohne `.env` nach `~/Library/Caches`, die Server `test` und `test-prod` aus `.claude/launch.json` starten dort mit Wegwerf-Datenbank und nachgestelltem Login. Attrappen und Beispieldaten liegen in `.claude/testumgebung/`. Nutzt die App eine neue Funktion von Clerk oder eine neue Pflichtspalte, dort nachziehen.
+
+## Ordnung halten
+- Ein Bereich heißt überall gleich: `app/playlists`, `components/playlists/`, `lib/actions/playlists.ts`. Nur bereichsübergreifende Komponenten liegen direkt in `components/`.
+- Der Dateiname sagt, was drin ist. Importe immer über `@/`.
+- Ab etwa 300 Zeilen beim nächsten Umbau teilen, nicht auf Vorrat. Kandidaten: `SubmitContentModal` (gehört nach `components/drills/`), `FilterBar`, `lib/actions/drills.ts`, `PlaylistDetailView`.
+- Keine Testseiten in `app/`, jede wird eine echte Adresse. Ersetzter Code wird gelöscht, Git bewahrt ihn auf.
+- Jede Information hat einen Ort: Struktur hier, Stand in `docs/STATUS.md`, Fehler in `docs/PROBLEME.md`, Gründe in `docs/decisions/`, Überholtes in `docs/archiv/`.
+
 ## Nicht als Vorlage nehmen
 - Entwürfe mit Beispieldaten: `app/toolbox/plans`
-- Nirgends verlinkt oder importiert: `app/testDasboard`, `app/testDetail`, `app/testDrillLibrary`, `app/testplay`, `components/TestDrillSection`, `TestMasterclass`, `TestResources`
 - Nicht eingebunden: `components/admin/AdminAnalytics`, `SeasonReportPdf`, `lib/actions/admin-analytics.ts`

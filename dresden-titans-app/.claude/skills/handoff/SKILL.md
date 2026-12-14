@@ -11,5 +11,8 @@ Aktualisiere docs/STATUS.md (ersetzen, nicht anhängen; max. ~40 Zeilen):
 - Was angefangen ist, wo genau (Datei:Zeile), nächster konkreter Schritt
 ## Offen / Entscheidungen nötig
 ## Bekannte Probleme
+- Nur der Verweis auf docs/PROBLEME.md. Neue Probleme dort eintragen, behobene dort löschen.
+
+Erledigtes nicht sammeln: Es steht in Git, Details je Karte in docs/KARTEN.md.
 
 Danach dem Nutzer in einem Satz sagen: „Stand gesichert – bitte jetzt /clear eingeben, die neue Sitzung lädt den Überblick automatisch.“

@@ -15,7 +15,7 @@
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
-# Lockfiles MÜSSEN in Git! (package-lock.json, yarn.lock, bun.lockb)
+# Lockfiles MÜSSEN in Git! (hier: pnpm-lock.yaml)
 
 # -------------------------------------------------
 # NEXT.JS BUILD OUTPUT

@@ -19,15 +19,23 @@ state=$(git ls-files -zco --exclude-standard -- \
 stamp=node_modules/.cache/claude-check
 if [ "$force" = 0 ] && [ "$(cat "$stamp" 2>/dev/null)" = "$state" ]; then exit 0; fi
 
-# Alte Lint-Fehler stehen in eslint-suppressions.json, nur neue schlagen an. Warnungen zählen nicht.
+# Bei einem Fehler landen nur die ersten 40 Zeilen im Kontext, ohne die bestandenen Tests. Der Rest steht im Protokoll.
 fail=0
+mkdir -p "$(dirname "$stamp")"
 step() {
-  local name=$1 out; shift
-  if out=$("$@" 2>&1); then echo "ok     $name"; else fail=1; printf 'FEHLER %s\n%s\n' "$name" "$out"; fi
+  local name=$1 log="$stamp-$1.log" short; shift
+  if "$@" >"$log" 2>&1; then echo "ok     $name"; return; fi
+  fail=1
+  short=$(grep -vE '^ *(✔|▶) ' "$log")
+  printf 'FEHLER %s\n%s\n' "$name" "$(sed -n 1,40p <<<"$short")"
+  if [ "$(wc -l <<<"$short")" -gt 40 ]; then echo "… gekürzt, alles in $log"; fi
 }
+# Alte Lint-Fehler stehen in eslint-suppressions.json, nur neue schlagen an. Warnungen zählen nicht.
 step type-check pnpm -s type-check
 step lint pnpm exec eslint . --quiet --cache --cache-location node_modules/.cache/eslint/ --pass-on-unpruned-suppressions
-step test pnpm -s test
+# Format fest vorgeben: Node 20 schreibt ohne Terminal TAP (gemessen, Node 24 nicht). Dann greift der Filter oben nicht
+# und ein später Fehler fehlt in der Kurzfassung.
+step test env NODE_OPTIONS="${NODE_OPTIONS:-} --test-reporter=spec" pnpm -s test
 
-mkdir -p "$(dirname "$stamp")" && echo "$state" > "$stamp"
+echo "$state" > "$stamp"
 exit "$fail"
