@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ClipboardCheck, Clock, Eye, FolderOpen, Settings, UserPlus, Users, Video } from "lucide-react";
+import { ChartColumn, ClipboardCheck, Clock, Eye, FolderOpen, Settings, UserPlus, Users, Video } from "lucide-react";
 import { DASHBOARD_RANGES, dashboardUrlSchema, getAdminDashboard, type Activity } from "@/lib/admin-dashboard";
 import { formatDay } from "@/lib/training-plan";
 import { ViewsChart } from "@/components/admin/ViewsChart";
@@ -19,6 +19,7 @@ const timeFormat = new Intl.DateTimeFormat("de-DE", {
 const AREAS = [
   { href: "/admin/reviews", label: "Drills prüfen", icon: ClipboardCheck },
   { href: "/admin/content", label: "Inhalte", icon: FolderOpen },
+  { href: "/admin/analytics", label: "Auswertung", icon: ChartColumn },
   { href: "/admin/users", label: "Coaches", icon: Users },
   { href: "/admin/settings", label: "Einstellungen", icon: Settings },
 ];

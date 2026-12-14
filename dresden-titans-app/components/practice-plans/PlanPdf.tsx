@@ -1,16 +1,6 @@
-import { Document, Font, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { BOLD, downloadPdf, NAVY, PRIMARY, SLATE } from "@/components/pdf";
 import { formatDay, formatMinutes } from "@/lib/training-plan";
-
-// Helvetica steckt in jedem PDF-Programm, kennt aber nur westeuropäische Zeichen.
-// Was ihr fehlt (→, ř, ł), kommt aus Geist (SIL Open Font License, Hinweis in der Datei).
-Font.register({ family: "Geist", src: "/fonts/Geist-Regular.ttf" });
-// Die eingebaute Silbentrennung ist englisch. Getrennt wird nur, was sonst aus der Spalte liefe.
-Font.registerHyphenationCallback((word) => word.match(/.{1,24}/gu) ?? [word]);
-
-const NAVY = "#122657";
-const PRIMARY = "#3075a5";
-const SLATE = "#3d5179";
-const BOLD = ["Helvetica-Bold", "Geist"];
 
 const styles = StyleSheet.create({
   page: { padding: 36, paddingBottom: 52, fontFamily: ["Helvetica", "Geist"], fontSize: 9, lineHeight: 1.4, color: NAVY },
@@ -111,12 +101,5 @@ export function PlanPdf({ plan }: { plan: PlanPdfData }) {
 /** Grob geschätzt: eine Spalte fasst rund 35 Zeichen je Zeile und 50 Zeilen je Seite */
 const isLong = (text: string) => text.split("\n").reduce((lines, line) => lines + 1 + Math.floor(line.length / 35), 0) > 40;
 
-export async function downloadPlanPdf(plan: PlanPdfData) {
-  const url = URL.createObjectURL(await pdf(<PlanPdf plan={plan} />).toBlob());
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${[plan.date, plan.title || "Trainingsplan"].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g, "-")}.pdf`;
-  link.click();
-  // Safari liest die Datei erst nach dem Klick, sofortiges Freigeben bricht den Download ab
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
+export const downloadPlanPdf = (plan: PlanPdfData) =>
+  downloadPdf(<PlanPdf plan={plan} />, [plan.date, plan.title || "Trainingsplan"].filter(Boolean).join(" "));

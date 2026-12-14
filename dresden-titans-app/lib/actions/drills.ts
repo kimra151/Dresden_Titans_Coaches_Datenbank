@@ -1,11 +1,14 @@
 "use server";
 
 import { refresh, revalidatePath, updateTag, unstable_cache } from "next/cache";
+import { after } from "next/server";
 import { cache as reactCache } from "react";
-import { requireUser } from "@/lib/auth";
+import { actionError, authErrorMessage, requireUser } from "@/lib/auth";
 import { parseRole, roleHas } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
+import { getSystemSettings } from "@/lib/system-settings";
 import { isOwnUpload } from "@/lib/r2";
+import { notifyAdmins } from "@/lib/review-mails";
 import type { Prisma, DrillStatus } from "@prisma/client";
 import {
   createDrillSchema,
@@ -33,13 +36,7 @@ import { findSnippet, highlightTerms } from "@/lib/highlight";
 // HELFER
 // ═══════════════════════════════════════════════════════════
 
-/** Verständliche Meldung, wenn requireUser() den Zugriff verweigert hat */
-function authErrorMessage(error: unknown): string | null {
-  if (!(error instanceof Error)) return null;
-  if (error.message === "UNAUTHORIZED") return "Nicht authentifiziert.";
-  if (error.message === "FORBIDDEN") return "Dafür fehlt dir die Berechtigung.";
-  return null;
-}
+const CATEGORY_OFF = "Diese Kategorie ist gerade abgeschaltet. Bitte wähle eine andere.";
 
 function failure(code: DrillErrorCode, error: string): DrillFailure {
   return { success: false, code, error };
@@ -48,7 +45,7 @@ function failure(code: DrillErrorCode, error: string): DrillFailure {
 /** Macht aus einer Exception eine typisierte Antwort; Unerwartetes landet im Server-Log */
 function toFailure(action: string, error: unknown, fallback: string): DrillFailure {
   const authError = authErrorMessage(error);
-  if (authError) return failure((error as Error).message as "UNAUTHORIZED" | "FORBIDDEN", authError);
+  if (authError) return failure((error as Error).message as "UNAUTHORIZED" | "MAINTENANCE" | "FORBIDDEN", authError);
   console.error(`[${action}] Fehler:`, error);
   return failure("INTERNAL", fallback);
 }
@@ -73,6 +70,7 @@ export async function createDrill(rawData: CreateDrillInput): Promise<CreateDril
     if (!validation.success) return failure("INVALID_INPUT", validation.error.issues[0].message);
 
     const { mistakes, ...data } = validation.data;
+    if ((await getSystemSettings()).inactiveCategories.includes(data.category)) return failure("INVALID_INPUT", CATEGORY_OFF);
     // Nur selbst hochgeladene Dateien, keine Links auf fremde Server oder Videos anderer User
     if (
       !isOwnUpload(data.videoUrl, "videos", user.id) ||
@@ -90,6 +88,7 @@ export async function createDrill(rawData: CreateDrillInput): Promise<CreateDril
       select: { id: true },
     });
 
+    after(() => notifyAdmins(id, false));
     revalidatePath("/profile"); // Meine Einreichungen
     return { success: true, id };
   } catch (error) {
@@ -111,8 +110,12 @@ export async function resubmitDrill(id: string, rawData: CreateDrillInput): Prom
     const { mistakes, ...data } = validation.data;
 
     const where = { id, authorId: user.id, status: "REVISION_REQUESTED", deletedAt: null } as const;
-    const current = await prisma.drill.findFirst({ where, select: { videoUrl: true, posterImage: true } });
+    const current = await prisma.drill.findFirst({ where, select: { videoUrl: true, posterImage: true, category: true } });
     if (!current) return failure("NOT_FOUND", "Dieser Drill lässt sich nicht mehr überarbeiten.");
+    // Die bisherige Kategorie darf bleiben, auch wenn sie inzwischen abgeschaltet ist
+    if (data.category !== current.category && (await getSystemSettings()).inactiveCategories.includes(data.category)) {
+      return failure("INVALID_INPUT", CATEGORY_OFF);
+    }
     // Das bisherige Video darf bleiben, ein neues muss selbst hochgeladen sein
     if (
       (data.videoUrl !== current.videoUrl && !isOwnUpload(data.videoUrl, "videos", user.id)) ||
@@ -130,7 +133,9 @@ export async function resubmitDrill(id: string, rawData: CreateDrillInput): Prom
       await tx.drillReview.create({ data: { drillId: id, authorId: user.id, status: "PENDING" } });
       return true;
     });
-    return isSaved ? { success: true, id } : failure("NOT_FOUND", "Dieser Drill lässt sich nicht mehr überarbeiten.");
+    if (!isSaved) return failure("NOT_FOUND", "Dieser Drill lässt sich nicht mehr überarbeiten.");
+    after(() => notifyAdmins(id, true));
+    return { success: true, id };
   } catch (error) {
     return toFailure("resubmitDrill", error, "Drill konnte nicht gespeichert werden.");
   }
@@ -462,8 +467,7 @@ export const getMyDrills = reactCache(async (): Promise<{
       data: drills.map(serializeDrill),
     };
   } catch (error) {
-    console.error("[getMyDrills] Fehler:", error);
-    return { success: false, error: "Eigene Drills konnten nicht geladen werden." };
+    return { success: false, error: actionError("getMyDrills", error, "Eigene Drills konnten nicht geladen werden.") };
   }
 });
 
@@ -501,9 +505,6 @@ export async function deleteDrill(id: string): Promise<DeleteDrillResult> {
 
     return { success: true };
   } catch (error) {
-    console.error("[deleteDrill] Fehler:", error);
-    const authError = authErrorMessage(error);
-    if (authError) return { success: false, error: authError };
-    return { success: false, error: "Löschen fehlgeschlagen." };
+    return { success: false, error: actionError("deleteDrill", error, "Löschen fehlgeschlagen.") };
   }
 }

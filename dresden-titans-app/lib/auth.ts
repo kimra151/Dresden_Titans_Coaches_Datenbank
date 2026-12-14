@@ -5,6 +5,8 @@ import { auth, clerkClient } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
 import { roleHas, parseRole, type Permission } from '@/lib/roles';
 import { parseTeam } from '@/lib/profile';
+import { getSystemSettings } from '@/lib/system-settings';
+import { MAINTENANCE_MESSAGE } from '@/lib/types/drill';
 import type { User } from '@prisma/client';
 
 /** Angemeldeter, nicht gesperrter User – sonst null. */
@@ -59,8 +61,13 @@ async function createFromClerk(clerkId: string): Promise<User | null> {
   }
 }
 
+/** Im Wartungsmodus kommen nur Admins durch */
+export async function isLockedOut(user: User): Promise<boolean> {
+  return parseRole(user.role) !== 'ADMIN' && (await getSystemSettings()).maintenanceMode;
+}
+
 /**
- * Guard für Server Actions: wirft UNAUTHORIZED bzw. FORBIDDEN.
+ * Guard für Server Actions: wirft UNAUTHORIZED, FORBIDDEN bzw. MAINTENANCE.
  * Jede Action braucht ihn selbst – proxy.ts allein schützt Actions nicht,
  * weil sie sich auch über öffentliche Seiten aufrufen lassen.
  */
@@ -70,5 +77,22 @@ export async function requireUser(permission?: Permission): Promise<User> {
   if (permission && !roleHas(parseRole(user.role), permission)) {
     throw new Error('FORBIDDEN');
   }
+  if (await isLockedOut(user)) throw new Error('MAINTENANCE');
   return user;
+}
+
+/** Verständliche Meldung, wenn requireUser() den Zugriff verweigert hat, sonst null */
+export function authErrorMessage(error: unknown): string | null {
+  if (!(error instanceof Error)) return null;
+  if (error.message === 'UNAUTHORIZED') return 'Nicht authentifiziert.';
+  if (error.message === 'MAINTENANCE') return MAINTENANCE_MESSAGE;
+  if (error.message === 'FORBIDDEN') return 'Dafür fehlt dir die Berechtigung.';
+  return null;
+}
+
+/** Fehlertext für die Antwort einer Action; nur Unerwartetes landet im Server-Log */
+export function actionError(action: string, error: unknown, fallback: string): string {
+  const authError = authErrorMessage(error);
+  if (!authError) console.error(`[${action}] Fehler:`, error);
+  return authError ?? fallback;
 }

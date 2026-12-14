@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { clerkClient } from "@clerk/nextjs/server";
-import { requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { avatarError, NOTIFICATIONS, parseTeam, profileSchema, type NotificationKey } from "@/lib/profile";
 
@@ -35,8 +35,7 @@ export async function updateProfile(formData: FormData): Promise<ProfileResult> 
     revalidateProfile();
     return { success: true };
   } catch (error) {
-    console.error("[updateProfile] Fehler:", error);
-    return { success: false, error: "Profil konnte nicht gespeichert werden." };
+    return { success: false, error: actionError("updateProfile", error, "Profil konnte nicht gespeichert werden.") };
   }
 }
 
@@ -54,8 +53,7 @@ export async function updateAvatar(formData: FormData): Promise<ProfileResult> {
     revalidateProfile();
     return { success: true };
   } catch (error) {
-    console.error("[updateAvatar] Fehler:", error);
-    return { success: false, error: "Bild konnte nicht hochgeladen werden." };
+    return { success: false, error: actionError("updateAvatar", error, "Bild konnte nicht hochgeladen werden.") };
   }
 }
 
@@ -75,7 +73,6 @@ export async function updateNotification(key: NotificationKey, enabled: boolean)
     revalidatePath("/profile");
     return { success: true };
   } catch (error) {
-    console.error("[updateNotification] Fehler:", error);
-    return { success: false, error: "Einstellung konnte nicht gespeichert werden." };
+    return { success: false, error: actionError("updateNotification", error, "Einstellung konnte nicht gespeichert werden.") };
   }
 }

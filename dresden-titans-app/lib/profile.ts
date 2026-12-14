@@ -7,7 +7,7 @@ export function parseTeam(value: unknown): string | null {
   return TEAMS.find((team) => team === value) ?? null;
 }
 
-/** E-Mail-Benachrichtigungen, die ein Coach abschalten kann. Ohne Angabe sind sie an. */
+/** E-Mail-Benachrichtigungen, die jeder für sich abschalten kann. Ohne Angabe sind sie an. */
 export const NOTIFICATIONS = {
   drillApproved: {
     label: 'Drill freigegeben',
@@ -16,6 +16,11 @@ export const NOTIFICATIONS = {
   drillFeedback: {
     label: 'Rückmeldung zu einem Drill',
     description: 'Wenn du einen Drill überarbeiten sollst oder er abgelehnt wurde.',
+  },
+  drillSubmitted: {
+    label: 'Neue Einreichung',
+    description: 'Wenn ein Coach einen Drill einreicht oder überarbeitet hat.',
+    adminOnly: true,
   },
 } as const;
 
@@ -45,5 +50,6 @@ export function parseNotifications(value: unknown): Record<NotificationKey, bool
   return {
     drillApproved: stored.drillApproved !== false,
     drillFeedback: stored.drillFeedback !== false,
+    drillSubmitted: stored.drillSubmitted !== false,
   };
 }

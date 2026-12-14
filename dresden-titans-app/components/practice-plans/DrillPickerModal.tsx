@@ -7,6 +7,7 @@ import { getDrills } from "@/lib/actions/drills";
 import { defaultSort } from "@/lib/validations/drill";
 import { getPlaylistWithDrills, getSharedPlaylists, getUserPlaylists } from "@/lib/actions/playlists";
 import { ALL_CATEGORIES, CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { useAppSettings } from "@/components/AppSettingsContext";
 import { FIELD, FOCUS_RING, ICON_BUTTON, SECONDARY } from "./styles";
 
 interface PickerDrill {
@@ -38,6 +39,7 @@ export function DrillPickerModal({ onClose, onAdd, existingDrillIds }: DrillPick
   const [playlists, setPlaylists] = useState<{ own: PickerPlaylist[]; shared: PickerPlaylist[] }>({ own: [], shared: [] });
   const [playlistId, setPlaylistId] = useState(""); // leer: Bibliothek
   const [search, setSearch] = useState("");
+  const { inactiveCategories } = useAppSettings();
   const [category, setCategory] = useState<Category | "ALL">("ALL");
   const [level, setLevel] = useState<Level | "ALL">("ALL");
   const [drills, setDrills] = useState<PickerDrill[]>([]);
@@ -158,7 +160,7 @@ export function DrillPickerModal({ onClose, onAdd, existingDrillIds }: DrillPick
                 onChange={(event) => setCategory(event.target.value as Category | "ALL")}
                 className={FIELD}
               >
-                {ALL_CATEGORIES.map(({ value, label }) => (
+                {ALL_CATEGORIES.filter(({ value }) => value === "ALL" || value === category || !inactiveCategories.includes(value)).map(({ value, label }) => (
                   <option key={value} value={value}>
                     {label}
                   </option>

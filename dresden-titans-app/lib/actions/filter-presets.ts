@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/lib/auth";
 import { filterPresetSchema, MAX_PRESETS, type FilterPreset } from "@/lib/filter-presets";
 import { prisma } from "@/lib/prisma";
 import { parseRole, roleHas } from "@/lib/roles";
@@ -18,11 +18,7 @@ export interface SharedPresets {
 type PresetResult = ({ success: true } & Pick<SharedPresets, "shared" | "loadedAt">) | { success: false; error: string };
 
 function toFailure(action: string, error: unknown, fallback: string): PresetResult {
-  const code = error instanceof Error ? error.message : "";
-  if (code === "UNAUTHORIZED") return { success: false, error: "Nicht authentifiziert." };
-  if (code === "FORBIDDEN") return { success: false, error: "Dafür fehlt dir die Berechtigung." };
-  console.error(`[${action}] Fehler:`, error);
-  return { success: false, error: fallback };
+  return { success: false, error: actionError(action, error, fallback) };
 }
 
 async function loadPresets(): Promise<Pick<SharedPresets, "shared" | "loadedAt">> {

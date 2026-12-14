@@ -1,155 +1,196 @@
 "use client";
 
-import { useTransition, useEffect, useState, type FormEvent } from "react";
-import { Save, Loader2, Power, Megaphone, UploadCloud, Mail, Tags } from "lucide-react";
-import { getAdminSettingsData, updateSystemSettings, toggleCategoryStatus } from "@/lib/actions/admin-settings";
+import { useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { Loader2, Save } from "lucide-react";
+import { useUnsavedWarning } from "@/components/useUnsavedWarning";
+import { updateSystemSettings } from "@/lib/actions/admin-settings";
 import { CATEGORIES } from "@/lib/validations/drill";
+import { CATEGORY_LABELS } from "@/lib/utils/labels";
+import { MAX_ANNOUNCEMENT, MAX_TEMPLATE, MAX_UPLOAD_MB, MIN_UPLOAD_MB, TEMPLATE_PLACEHOLDERS, type SystemSettingsInput } from "@/lib/validations/settings";
+import { FIELD, FOCUS } from "./styles";
 
-export function AdminSystemSettings() {
+export type SettingsValues = SystemSettingsInput;
+
+// Reihenfolge im Formular: Der Fokus geht an das erste fehlerhafte Feld
+const FIELD_ORDER = ["announcementText", "maxUploadSizeMB", "activeCategories", "emailTemplateApproved", "emailTemplateRejected", "emailTemplateRevision"];
+
+const CHECKBOX = `mt-0.5 h-5 w-5 shrink-0 accent-primary ${FOCUS}`;
+const SECTION = "rounded-2xl border border-neutral/60 bg-white p-6 shadow-sm";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={`${SECTION} space-y-4`}>
+      <h2 className="text-lg font-bold text-navy">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function FieldError({ id, error }: { id: string; error?: string }) {
+  return error ? <p id={id} className="mt-1.5 text-sm font-semibold text-red-600">{error}</p> : null;
+}
+
+export function AdminSystemSettings({ initial, initialSeenAt }: { initial: SettingsValues; initialSeenAt: string }) {
+  const [values, setValues] = useState({ ...initial, maxUploadSizeMB: String(initial.maxUploadSizeMB) });
+  const [saved, setSaved] = useState(values);
+  const [seenAt, setSeenAt] = useState(initialSeenAt);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [data, setData] = useState<any>(null);
-  const [message, setMessage] = useState("");
-  const [activeTab, setActiveTab] = useState("general");
+  const formRef = useRef<HTMLFormElement>(null);
+  const isDirty = JSON.stringify(values) !== JSON.stringify(saved);
+  useUnsavedWarning(isDirty);
+  // Wer während des Speicherns weitertippt, hat schon wieder offene Änderungen
+  const shown = message?.ok && isDirty ? null : message;
 
-  useEffect(() => {
-    getAdminSettingsData().then(res => {
-      if (res.success) setData(res);
-    });
-  }, []);
+  function set<K extends keyof typeof values>(key: K, value: (typeof values)[K]) {
+    setMessage(null); // „Gespeichert.“ gilt nicht mehr
+    setValues((current) => ({ ...current, [key]: value }));
+  }
 
-  if (!data) return <div className="flex justify-center p-20"><Loader2 className="animate-spin text-primary" size={32} /></div>;
+  function toggleCategory(key: (typeof CATEGORIES)[number], checked: boolean) {
+    set("activeCategories", checked ? CATEGORIES.filter((c) => c === key || values.activeCategories.includes(c)) : values.activeCategories.filter((c) => c !== key));
+  }
 
   // onSubmit statt action: React setzt ein Formular mit action danach auf die alten Werte zurück
-  function save(event: FormEvent<HTMLFormElement>) {
+  function save(event: FormEvent) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    setMessage(null);
     startTransition(async () => {
-      const result = await updateSystemSettings(formData).catch(() => null);
-      setMessage(result?.success ? "Gespeichert." : "Speichern fehlgeschlagen. Bitte versuche es noch einmal.");
+      const result = await updateSystemSettings({ ...values, maxUploadSizeMB: values.maxUploadSizeMB.trim() === "" ? NaN : Number(values.maxUploadSizeMB) }, seenAt).catch(() => null);
+      if (result?.success) {
+        setErrors({});
+        setSaved(values);
+        setSeenAt(result.savedAt);
+        setMessage({ ok: true, text: "Gespeichert." });
+        return;
+      }
+      const fieldErrors = result && !result.success ? (result.fieldErrors ?? {}) : {};
+      setErrors(fieldErrors);
+      setMessage({ ok: false, text: result?.error ?? "Speichern fehlgeschlagen. Bitte versuche es noch einmal." });
+      const first = FIELD_ORDER.find((name) => fieldErrors[name]);
+      if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
     });
   }
 
-  const tabs = [
-    { id: "general", label: "Allgemein", icon: Power },
-    { id: "uploads", label: "Upload Limits", icon: UploadCloud },
-    { id: "categories", label: "Kategorien", icon: Tags },
-    { id: "emails", label: "Email Templates", icon: Mail },
-  ];
+  const text = (name: keyof typeof values, label: string, rows = 4) => (
+    <div key={name}>
+      <label htmlFor={name} className="block text-sm font-bold text-navy">{label}</label>
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        value={values[name] as string}
+        onChange={(e) => set(name, e.target.value as never)}
+        maxLength={MAX_TEMPLATE + 500}
+        aria-invalid={!!errors[name]}
+        aria-describedby={errors[name] ? `${name}-error` : undefined}
+        className={`${FIELD} font-mono`}
+      />
+      <FieldError id={`${name}-error`} error={errors[name]} />
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-neutral/60 overflow-x-auto">
-        {tabs.map(tab => (
-          <button 
-            key={tab.id} 
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-bold transition-all ${activeTab === tab.id ? "text-primary border-b-2 border-primary" : "text-muted hover:text-navy"}`}
-          >
-            <tab.icon size={16} /> {tab.label}
-          </button>
-        ))}
-      </div>
+    <form ref={formRef} onSubmit={save} noValidate className="space-y-6">
+      <Section title="Wartungsmodus">
+        <div>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="maintenanceMode" checked={values.maintenanceMode} onChange={(e) => set("maintenanceMode", e.target.checked)} aria-describedby="maintenance-hint" className={CHECKBOX} />
+            <span>
+              <span className="block text-sm font-bold text-navy">Wartungsmodus einschalten</span>
+              <span id="maintenance-hint" className="block text-sm text-slate">Sperrt alle außer Admins.</span>
+            </span>
+          </label>
+          <p role="status" className="text-sm font-semibold text-red-600">
+            {values.maintenanceMode && !saved.maintenanceMode && "Beim Speichern werden alle Coaches sofort ausgesperrt."}
+          </p>
+        </div>
+      </Section>
 
-      <form hidden={activeTab === "categories"} onSubmit={save} className="bg-white p-6 rounded-2xl border border-neutral/60 shadow-sm space-y-6">
-        
-        {/* ALLGEMEIN (Wartung & Announcements) */}
-        <div hidden={activeTab !== "general"} className="space-y-6 animate-fade">
-          <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Power size={18} className="text-red-600" />
-              <div>
-                <p className="font-bold text-red-700">Wartungs-Modus</p>
-                <p className="text-xs text-red-600/80">Sperrt die App für alle Nicht-Admins.</p>
-              </div>
-            </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" name="maintenanceMode" defaultChecked={data.settings.maintenanceMode} className="sr-only peer" />
-              <div className="w-11 h-6 bg-neutral peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-500"></div>
-            </label>
-          </div>
+      <Section title="Ankündigung">
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="announcementActive" checked={values.announcementActive} onChange={(e) => set("announcementActive", e.target.checked)} className={CHECKBOX} />
+          <span className="text-sm font-bold text-navy">Ankündigung anzeigen</span>
+        </label>
+        <div>
+          <label htmlFor="announcementText" className="block text-sm font-bold text-navy">Text</label>
+          <input
+            id="announcementText"
+            name="announcementText"
+            type="text"
+            value={values.announcementText}
+            onChange={(e) => set("announcementText", e.target.value)}
+            maxLength={MAX_ANNOUNCEMENT + 100}
+            aria-invalid={!!errors.announcementText}
+            aria-describedby={`announcementText-hint${errors.announcementText ? " announcementText-error" : ""}`}
+            className={FIELD}
+          />
+          <p id="announcementText-hint" className="mt-1.5 text-sm text-slate">Erscheint für alle angemeldeten User unter der Kopfzeile, im Wartungsmodus auch auf der Wartungsseite. Höchstens {MAX_ANNOUNCEMENT} Zeichen, nur Text.</p>
+          <FieldError id="announcementText-error" error={errors.announcementText} />
+        </div>
+      </Section>
 
-          <div className="p-4 bg-ice/50 border border-cyan/30 rounded-xl">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <Megaphone size={18} className="text-primary" />
-                <div>
-                  <p className="font-bold text-navy">Announcement Banner</p>
-                  <p className="text-xs text-muted">Wird oben auf der Startseite angezeigt.</p>
-                </div>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" name="announcementActive" defaultChecked={data.settings.announcementActive} className="sr-only peer" />
-                <div className="w-11 h-6 bg-neutral peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+      <Section title="Einreichen">
+        <div>
+          <label htmlFor="maxUploadSizeMB" className="block text-sm font-bold text-navy">Upload-Limit für Videos (MB)</label>
+          <input
+            id="maxUploadSizeMB"
+            name="maxUploadSizeMB"
+            type="number"
+            inputMode="numeric"
+            min={MIN_UPLOAD_MB}
+            max={MAX_UPLOAD_MB}
+            step={1}
+            value={values.maxUploadSizeMB}
+            onChange={(e) => set("maxUploadSizeMB", e.target.value)}
+            aria-invalid={!!errors.maxUploadSizeMB}
+            aria-describedby={`maxUploadSizeMB-hint${errors.maxUploadSizeMB ? " maxUploadSizeMB-error" : ""}`}
+            className={`${FIELD} max-w-40`}
+          />
+          <p id="maxUploadSizeMB-hint" className="mt-1.5 text-sm text-slate">{MIN_UPLOAD_MB} bis {MAX_UPLOAD_MB} MB.</p>
+          <FieldError id="maxUploadSizeMB-error" error={errors.maxUploadSizeMB} />
+        </div>
+
+        <fieldset aria-describedby={`activeCategories-hint${errors.activeCategories ? " activeCategories-error" : ""}`}>
+          <legend className="text-sm font-bold text-navy">Aktive Kategorien</legend>
+          <p id="activeCategories-hint" className="mt-1 text-sm text-slate">Abgeschaltete stehen beim Einreichen und in den Filtern nicht zur Auswahl, vorhandene Drills bleiben sichtbar.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {CATEGORIES.map((key) => (
+              <label key={key} className="flex items-center gap-3 text-sm text-navy">
+                <input
+                  type="checkbox"
+                  name="activeCategories"
+                  value={key}
+                  checked={values.activeCategories.includes(key)}
+                  onChange={(e) => toggleCategory(key, e.target.checked)}
+                  aria-invalid={!!errors.activeCategories}
+                  className={CHECKBOX}
+                />
+                {CATEGORY_LABELS[key]}
               </label>
-            </div>
-            <input type="text" name="announcementText" defaultValue={data.settings.announcementText || ""} placeholder="z.B. Neue Masterclass 'Pick & Roll' verfügbar!" className="w-full px-4 py-2.5 bg-white border border-neutral rounded-xl text-sm outline-none focus:border-primary" />
+            ))}
           </div>
-        </div>
+          <FieldError id="activeCategories-error" error={errors.activeCategories} />
+        </fieldset>
+      </Section>
 
-        {/* UPLOAD LIMITS */}
-        <div hidden={activeTab !== "uploads"} className="space-y-4 animate-fade">
-          <div>
-            <label className="block text-[11px] font-bold text-slate uppercase mb-2">Max Dateigröße (MB)</label>
-            <input type="number" name="maxUploadSizeMB" defaultValue={data.settings.maxUploadSizeMB} className="w-full px-4 py-2.5 bg-ice/50 border border-neutral rounded-xl text-sm outline-none focus:border-primary" />
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold text-slate uppercase mb-2">Erlaubte Formate (Komma getrennt)</label>
-            <input type="text" name="allowedUploadFormats" defaultValue={data.settings.allowedUploadFormats.join(", ")} className="w-full px-4 py-2.5 bg-ice/50 border border-neutral rounded-xl text-sm outline-none focus:border-primary font-mono" />
-          </div>
-        </div>
+      <Section title="E-Mail-Vorlagen">
+        <p className="text-sm text-slate">
+          Platzhalter: <code className="text-primary">{TEMPLATE_PLACEHOLDERS.map((key) => `{{${key}}}`).join(", ")}</code>. Höchstens {MAX_TEMPLATE} Zeichen je Vorlage.
+        </p>
+        {text("emailTemplateApproved", "Freigabe")}
+        {text("emailTemplateRejected", "Ablehnung")}
+        {text("emailTemplateRevision", "Überarbeitung")}
+      </Section>
 
-        {/* EMAIL TEMPLATES */}
-        <div hidden={activeTab !== "emails"} className="space-y-4 animate-fade">
-          <p className="text-xs text-muted bg-ice/30 p-3 rounded-lg border border-neutral/60">Variablen: <code className="text-primary">{`{{name}}, {{title}}, {{comment}}, {{link}}, {{role}}`}</code></p>
-          
-          <div>
-            <label className="block text-[11px] font-bold text-slate uppercase mb-2">Freigabe Email</label>
-            <textarea name="emailTemplateApproved" rows={3} defaultValue={data.settings.emailTemplateApproved} className="w-full px-4 py-2.5 bg-ice/50 border border-neutral rounded-xl text-sm outline-none focus:border-primary font-mono"></textarea>
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold text-slate uppercase mb-2">Ablehnungs Email</label>
-            <textarea name="emailTemplateRejected" rows={3} defaultValue={data.settings.emailTemplateRejected} className="w-full px-4 py-2.5 bg-ice/50 border border-neutral rounded-xl text-sm outline-none focus:border-primary font-mono"></textarea>
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold text-slate uppercase mb-2">Überarbeitungs Email</label>
-            <textarea name="emailTemplateRevision" rows={3} defaultValue={data.settings.emailTemplateRevision} className="w-full px-4 py-2.5 bg-ice/50 border border-neutral rounded-xl text-sm outline-none focus:border-primary font-mono"></textarea>
-          </div>
-          <div>
-            <label className="block text-[11px] font-bold text-slate uppercase mb-2">Einladungs Email</label>
-            <textarea name="emailTemplateInvite" rows={3} defaultValue={data.settings.emailTemplateInvite} className="w-full px-4 py-2.5 bg-ice/50 border border-neutral rounded-xl text-sm outline-none focus:border-primary font-mono"></textarea>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-4 pt-4 border-t border-neutral/60">
-          <p role="status" className="text-sm font-semibold text-navy">{message}</p>
-          <button type="submit" disabled={isPending} className="px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-navy flex items-center gap-2 disabled:opacity-50">
-            {isPending ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Speichern
-          </button>
-        </div>
-      </form>
-
-      {/* KATEGORIEN (Außerhalb des Forms, da eigene Actions) */}
-      {activeTab === "categories" && (
-        <div className="space-y-3 animate-fade">
-          {CATEGORIES.map(cat => {
-            const config = data.categories.find((c: any) => c.key === cat);
-            const isActive = config ? config.isActive : true;
-            
-            return (
-              <div key={cat} className="flex items-center justify-between p-4 bg-white border border-neutral/60 rounded-xl">
-                <span className="font-bold text-navy">{cat.replace(/_/g, " ")}</span>
-                <button 
-                  onClick={() => startTransition(async () => { await toggleCategoryStatus(cat, isActive); })} 
-                  className={`px-3 py-1.5 text-xs font-bold rounded-lg ${isActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}
-                >
-                  {isActive ? "Aktiv" : "Deaktiviert"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+      <div className="flex items-center justify-end gap-4">
+        {/* Immer im Baum, sonst sagen Screenreader den neuen Text oft nicht an */}
+        <p role="status" className={`text-sm font-semibold ${shown?.ok ? "text-navy" : "text-red-600"}`}>{shown?.text ?? (isDirty && <span className="text-slate">Nicht gespeicherte Änderungen</span>)}</p>
+        <button type="submit" disabled={isPending} className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-navy disabled:opacity-50 ${FOCUS}`}>
+          {isPending ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Speichern
+        </button>
+      </div>
+    </form>
   );
 }

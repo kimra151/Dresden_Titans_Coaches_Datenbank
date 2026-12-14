@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ComponentProps, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { ArrowLeft, FileDown, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { deletePracticePlan, getPlanDrills, updatePracticePlan, type PlanDetail } from "@/lib/actions/practice-plans";
 import { addMinutes, formatMinutes, planItemText, withTimes } from "@/lib/training-plan";
+import { useUnsavedWarning } from "@/components/useUnsavedWarning";
 import { DrillPickerModal } from "./DrillPickerModal";
 import { DuplicatePlanButton } from "./DuplicatePlanButton";
 import { PlanItemCard, type PlanItem } from "./PlanItemCard";
@@ -253,29 +254,6 @@ export function PracticePlanBuilder({ plan }: { plan: PlanDetail }) {
       )}
     </div>
   );
-}
-
-/** Fragt nach, bevor ungespeicherte Änderungen verloren gehen */
-function useUnsavedWarning(isDirty: boolean) {
-  useEffect(() => {
-    if (!isDirty) return;
-    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    // Links innerhalb der App (auch im Menü) laden die Seite nicht neu und lösen kein beforeunload aus.
-    // ponytail: Die Zurück-Taste des Browsers fragt nicht nach, dafür bietet Next keinen Haken
-    const onClick = (event: MouseEvent) => {
-      const link = event.target instanceof Element && event.target.closest("a[href]");
-      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || link.getAttribute("target") === "_blank") return;
-      if (confirm("Nicht gespeicherte Änderungen verwerfen?")) return;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    window.addEventListener("beforeunload", onUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [isDirty]);
 }
 
 function SortableItems({

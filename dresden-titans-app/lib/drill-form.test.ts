@@ -44,12 +44,13 @@ test("Korrektur ohne Fehler und krumme Dauer werden abgelehnt", () => {
 
 test("nur abspielbare Videos bis zur Obergrenze", () => {
   const limit = MAX_VIDEO_MB * 1024 * 1024;
-  assert.equal(videoFileError({ type: "video/mp4", size: limit }), null);
-  assert.ok(videoFileError({ type: "video/mp4", size: limit + 1 }));
-  assert.ok(videoFileError({ type: "video/mp4", size: 0 }));
-  assert.ok(videoFileError({ type: "video/mp4", size: undefined as unknown as number }));
-  assert.ok(videoFileError({ type: "video/x-matroska", size: 5 }));
-  assert.ok(videoFileError({ type: "text/html", size: 5 }));
+  assert.equal(videoFileError({ type: "video/mp4", size: limit }, MAX_VIDEO_MB), null);
+  assert.ok(videoFileError({ type: "video/mp4", size: limit + 1 }, MAX_VIDEO_MB));
+  assert.ok(videoFileError({ type: "video/mp4", size: 0 }, MAX_VIDEO_MB));
+  assert.ok(videoFileError({ type: "video/mp4", size: undefined as unknown as number }, MAX_VIDEO_MB));
+  assert.ok(videoFileError({ type: "video/x-matroska", size: 5 }, MAX_VIDEO_MB));
+  assert.ok(videoFileError({ type: "text/html", size: 5 }, MAX_VIDEO_MB));
+  assert.ok(videoFileError({ type: "video/mp4", size: 2 * 1024 * 1024 }, 1), "eigenes Limit");
 });
 
 test("Vorschaubild nur als kleines JPEG", () => {

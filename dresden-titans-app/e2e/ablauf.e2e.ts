@@ -40,9 +40,10 @@ const ACCESS = [
 for (const { user, admin, profile } of ACCESS) {
   test(`Zugriff als ${user || "abgemeldet"}`, async () => {
     const page = await openAs(user);
-    for (const [path, expected] of [["/admin", admin], ["/admin/reviews", admin], ["/admin/users", admin], ["/profile", profile]] as const) {
+    for (const [path, expected] of [["/admin", admin], ["/admin/reviews", admin], ["/admin/users", admin], ["/admin/analytics", admin], ["/admin/settings", admin], ["/profile", profile]] as const) {
       assert.equal((await page.goto(path))?.status(), expected, path);
     }
+    assert.equal((await page.request.get("/admin/analytics/export")).status(), admin === 200 ? 200 : 403, "CSV-Export");
     await page.context().close();
   });
 }
@@ -86,4 +87,103 @@ test("Review: Ablehnen braucht einen Kommentar, Freigeben macht den Drill sichtb
   await heading.first().waitFor();
   await admin.context().close();
   await viewer.context().close();
+});
+
+test("Review: Änderungen anfordern, überarbeiten, erneut einreichen", async () => {
+  const admin = await openAs("admin");
+  await admin.goto("/admin/reviews");
+  // Einen Drill von Kim nehmen, denn überarbeiten darf nur der Autor
+  const card = admin.getByRole("region", { name: "Warteschlange" }).getByRole("listitem").filter({ hasText: "Kim Coach" }).first();
+  const link = card.locator('a[href^="/admin/reviews/"]');
+  const id = (await link.getAttribute("href"))!.split("/").pop()!;
+  const title = (await link.innerText()).trim();
+
+  await link.click();
+  await admin.waitForURL(`**/admin/reviews/${id}`);
+  const feedback = `Bitte den Ton prüfen ${Date.now()}`;
+  await admin.getByLabel("Kommentar an den Coach").fill(feedback);
+  await admin.getByRole("button", { name: "Änderungen anfordern" }).click();
+  await admin.waitForURL(`${url}/admin/reviews`);
+  await admin.goto("/profile");
+  await admin.getByLabel("Neue Einreichung").first().waitFor();
+
+  const coach = await openAs("coach");
+  await coach.goto("/profile");
+  await coach.getByText(feedback).first().waitFor();
+  assert.equal(await coach.getByLabel("Neue Einreichung").count(), 0, "Diese Mail bekommen nur Admins");
+  await coach.getByRole("button", { name: `${title} überarbeiten`, exact: true }).click();
+  const dialog = coach.getByRole("dialog");
+  const resubmit = dialog.getByRole("button", { name: "Erneut einreichen" });
+  while (!(await resubmit.isVisible())) {
+    const before = await dialog.textContent();
+    await dialog.getByRole("button", { name: "Weiter", exact: true }).click();
+    await coach.waitForFunction((text) => document.querySelector("dialog[open]")?.textContent !== text, before);
+  }
+  await coach.waitForTimeout(1000); // der Knopf ignoriert Doppelklicks auf „Weiter“
+  await resubmit.click();
+  await dialog.getByRole("button", { name: "Fertig", exact: true }).waitFor(); // erst nach dem Speichern
+
+  await admin.goto(`/admin/reviews/${id}`);
+  await admin.getByText("Noch prüft ihn niemand.").waitFor();
+  await admin.getByText(feedback).first().waitFor();
+  await admin.context().close();
+  await coach.context().close();
+});
+
+test("System-Einstellungen: Wartung sperrt Coaches, Ankündigung und Kategorien wirken", async () => {
+  const admin = await openAs("admin");
+  const coach = await openAs("coach");
+  const announcement = `Hallenwechsel ${Date.now()}`;
+  const save = async () => {
+    await admin.getByRole("button", { name: "Speichern" }).click();
+    await admin.getByRole("status").filter({ hasText: "Gespeichert." }).waitFor();
+  };
+  try {
+    await admin.goto("/admin/settings");
+    await admin.getByLabel("Ankündigung anzeigen").check();
+    await admin.getByLabel("Text", { exact: true }).fill(announcement);
+    await admin.getByLabel("Wartungsmodus einschalten").check();
+    await admin.getByLabel("Defense", { exact: true }).uncheck();
+    await admin.getByText("Beim Speichern werden alle Coaches sofort ausgesperrt.").waitFor();
+    await coach.goto("/profile");
+    const oldTab = await admin.context().newPage();
+    await oldTab.goto("/admin/settings");
+    await save();
+
+    // Ein Tab mit altem Stand darf die Wartung nicht unbemerkt zurücknehmen
+    await oldTab.getByRole("button", { name: "Speichern" }).click();
+    await oldTab.getByRole("status").filter({ hasText: "inzwischen geändert" }).waitFor();
+    await oldTab.close();
+
+    // Offener Tab: Die Action sagt, warum nichts gespeichert wird
+    await coach.locator("section", { has: coach.locator("#notifications-heading") }).getByRole("checkbox").first().click();
+    await coach.getByRole("alert").filter({ hasText: "Wartung" }).waitFor();
+
+    await coach.goto("/drills");
+    await coach.getByRole("heading", { name: "Wartungsarbeiten" }).waitFor();
+    await coach.getByText(announcement).waitFor();
+    assert.equal(await coach.getByRole("link", { name: "Zu den Einstellungen" }).count(), 0);
+
+    await admin.goto("/drills");
+    await admin.getByText("Der Wartungsmodus ist an").waitFor();
+    await admin.getByRole("link", { name: "Zu den Einstellungen" }).click();
+    await admin.waitForURL("**/admin/settings");
+
+    await admin.getByLabel("Wartungsmodus einschalten").uncheck();
+    await save();
+
+    await coach.goto("/drills");
+    await coach.getByRole("complementary", { name: "Ankündigung" }).getByText(announcement).waitFor();
+    await coach.getByRole("group", { name: "Kategorie" }).first().waitFor();
+    assert.equal(await coach.getByRole("group", { name: "Kategorie" }).first().getByRole("button", { name: /^Defense/ }).count(), 0);
+  } finally {
+    await admin.goto("/admin/settings");
+    await admin.getByLabel("Wartungsmodus einschalten").uncheck();
+    await admin.getByLabel("Ankündigung anzeigen").uncheck();
+    await admin.getByLabel("Text", { exact: true }).fill("");
+    await admin.getByLabel("Defense", { exact: true }).check();
+    await save();
+    await admin.context().close();
+    await coach.context().close();
+  }
 });

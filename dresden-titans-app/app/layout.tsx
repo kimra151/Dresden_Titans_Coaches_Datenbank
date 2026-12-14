@@ -2,6 +2,11 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import { deDE } from '@clerk/localizations';
 import { Inter, Montserrat } from 'next/font/google';
+import { unstable_rethrow } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth';
+import { getSystemSettings } from '@/lib/system-settings';
+import { MAX_VIDEO_MB } from '@/lib/validations/drill';
+import { parseRole } from '@/lib/roles';
 import AppShell from '../components/AppShell'; // Import der neuen Shell
 import "./globals.css";
 
@@ -13,11 +18,36 @@ export const metadata = {
   description: 'Interne Video Datenbank & Trainingsplaner',
 };
 
-export default function RootLayout({
+const SIGNED_OUT = { isLockedOut: false, isMaintenanceForAdmin: false, announcement: null, maxVideoMB: MAX_VIDEO_MB, inactiveCategories: [] };
+
+/** Einstellungen für die Shell, nur für Angemeldete. Ohne Datenbank bleibt der Login erreichbar. */
+async function loadShellData() {
+  try {
+    // Nacheinander: auth() macht die Seite dynamisch, so fragt `next build` die Datenbank nicht
+    const user = await getCurrentUser();
+    if (!user) return SIGNED_OUT;
+    const settings = await getSystemSettings();
+    const isAdmin = parseRole(user.role) === 'ADMIN';
+    return {
+      isLockedOut: !isAdmin && settings.maintenanceMode,
+      isMaintenanceForAdmin: isAdmin && settings.maintenanceMode,
+      announcement: settings.announcementActive ? settings.announcementText : null,
+      maxVideoMB: settings.maxUploadSizeMB,
+      inactiveCategories: settings.inactiveCategories,
+    };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error('[layout] Einstellungen nicht ladbar:', error);
+    return SIGNED_OUT;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const shell = await loadShellData();
   return (
     <html lang="de" className={`${inter.variable} ${montserrat.variable}`}>
       <body className="font-sans antialiased bg-ice text-navy min-h-screen">
@@ -29,7 +59,7 @@ export default function RootLayout({
           // Layer, damit Tailwind-Klassen die Clerk-Styles überschreiben (siehe globals.css)
           appearance={{ cssLayerName: 'clerk' }}
         >
-          <AppShell>
+          <AppShell {...shell}>
             {children}
           </AppShell>
         </ClerkProvider>

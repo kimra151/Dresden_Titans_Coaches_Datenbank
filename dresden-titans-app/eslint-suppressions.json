@@ -17,24 +17,6 @@
       "count": 14
     }
   },
-  "components/admin/AdminAnalytics.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "components/admin/AdminSystemSettings.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
-  "components/admin/SeasonReportPdf.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 3
-    }
-  },
   "lib/actions/playlists.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1

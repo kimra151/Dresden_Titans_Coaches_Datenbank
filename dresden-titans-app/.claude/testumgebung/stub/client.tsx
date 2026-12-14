@@ -28,8 +28,10 @@ export const useClerk = () => ({
 });
 
 function UserSelect() {
+  const id = useId();
+  // Bis React übernommen hat, ginge eine Auswahl verloren. Gesperrt wartet auch Playwright.
   return (
-    <select aria-label="Testuser" value={useId() ?? ""} onChange={(e) => signInAs(e.target.value)}>
+    <select aria-label="Testuser" disabled={id === null} value={id ?? ""} onChange={(e) => signInAs(e.target.value)}>
       <option value="">abgemeldet</option>
       {Object.keys(USERS).map((id) => <option key={id}>{id}</option>)}
     </select>

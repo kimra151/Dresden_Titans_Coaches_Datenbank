@@ -1,85 +1,56 @@
 "use server";
 
-import { revalidatePath, updateTag, unstable_cache } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { actionError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { CATEGORIES } from "@/lib/validations/drill";
+import { systemSettingsSchema } from "@/lib/validations/settings";
+import { CATEGORY_LABELS } from "@/lib/utils/labels";
 
-// App-weites Caching der Settings (greift in <1ms)
-const getSystemSettings = unstable_cache(
-  async () => {
-    let settings = await prisma.systemSetting.findUnique({
-      where: { id: "singleton" },
-    });
-    if (!settings) {
-      settings = await prisma.systemSetting.create({ data: { id: "singleton" } });
+export type UpdateSettingsResult =
+  | { success: true; savedAt: string }
+  | { success: false; error: string; fieldErrors?: Record<string, string> };
+
+/** `seenAt`: Stand, den der Admin vor sich hatte. Sonst schaltet ein alter Tab z. B. die Wartung unbemerkt wieder aus. */
+export async function updateSystemSettings(input: unknown, seenAt: string): Promise<UpdateSettingsResult> {
+  try {
+    await requireUser("CAN_ADMIN");
+
+    const parsed = systemSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0] ?? "")] ??= issue.message;
+      return { success: false, error: "Bitte prüfe die markierten Felder.", fieldErrors };
     }
-    return settings;
-  },
-  ["system-settings"],
-  { revalidate: 10, tags: ["system-settings"] }
-);
 
-export async function getAdminSettingsData() {
-  try {
-    await requireUser("CAN_ADMIN");
-    const [settings, categories] = await Promise.all([
-      getSystemSettings(),
-      prisma.categoryConfig.findMany()
-    ]);
-    return { success: true, settings, categories };
-  } catch (error) {
-    return { success: false, error: "Fehler beim Laden." };
-  }
-}
-
-export async function updateSystemSettings(formData: FormData) {
-  try {
-    await requireUser("CAN_ADMIN");
-    
-    const data = {
-      maintenanceMode: formData.get("maintenanceMode") === "on",
-      announcementActive: formData.get("announcementActive") === "on",
-      announcementText: formData.get("announcementText") as string,
-      maxUploadSizeMB: parseInt(formData.get("maxUploadSizeMB") as string),
-      allowedUploadFormats: (formData.get("allowedUploadFormats") as string).split(",").map(s => s.trim()),
-      emailTemplateApproved: formData.get("emailTemplateApproved") as string,
-      emailTemplateRejected: formData.get("emailTemplateRejected") as string,
-      emailTemplateRevision: formData.get("emailTemplateRevision") as string,
-      emailTemplateInvite: formData.get("emailTemplateInvite") as string,
-    };
-
-    await prisma.systemSetting.upsert({
-      where: { id: "singleton" },
-      update: data,
-      create: { id: "singleton", ...data },
+    const { activeCategories, announcementText, ...settings } = parsed.data;
+    const data = { ...settings, announcementText: announcementText || null };
+    const savedAt = new Date();
+    const isSaved = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.systemSetting.updateMany({
+        where: { id: "singleton", updatedAt: z.iso.datetime().parse(seenAt) },
+        data: { ...data, updatedAt: savedAt },
+      });
+      if (count === 0) return false;
+      for (const key of CATEGORIES) {
+        const isActive = activeCategories.includes(key);
+        await tx.categoryConfig.upsert({
+          where: { key },
+          update: { isActive },
+          create: { key, isActive, label: CATEGORY_LABELS[key] },
+        });
+      }
+      return true;
     });
+    if (!isSaved) {
+      return { success: false, error: "Die Einstellungen wurden inzwischen geändert. Bitte lade die Seite neu und trage deine Änderungen noch einmal ein." };
+    }
 
-    // Cache app-weit sofort zerstören!
-    updateTag("system-settings");
-    revalidatePath("/admin/settings");
-    revalidatePath("/"); // Startseite aktualisieren (Wartungsmodus/Banner)
-
-    return { success: true };
+    // Layout und alle Seiten lesen die Einstellungen
+    revalidatePath("/", "layout");
+    return { success: true, savedAt: savedAt.toISOString() };
   } catch (error) {
-    return { success: false, error: "Speichern fehlgeschlagen." };
-  }
-}
-
-export async function toggleCategoryStatus(key: string, currentlyActive: boolean) {
-  try {
-    await requireUser("CAN_ADMIN");
-    await prisma.categoryConfig.upsert({
-      where: { key },
-      update: { isActive: !currentlyActive },
-      create: { key, isActive: false, label: key },
-    });
-    
-    updateTag("drills"); // Drill Cache neu laden, damit Filter verschwinden
-    revalidatePath("/drills");
-    revalidatePath("/admin/settings");
-    
-    return { success: true };
-  } catch (error) {
-    return { success: false, error: "Kategorie konnte nicht geändert werden." };
+    return { success: false, error: actionError("updateSystemSettings", error, "Speichern fehlgeschlagen. Bitte versuche es noch einmal.") };
   }
 }

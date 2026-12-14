@@ -2,9 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
-import { clerkClient } from "@clerk/nextjs/server";
-import { requireUser } from "@/lib/auth";
-import { parseNotifications, type NotificationKey } from "@/lib/profile";
+import { actionError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   CONTENT_PER_PAGE,
@@ -15,9 +13,8 @@ import {
   type ContentSort,
   type StatusChangeInput,
 } from "@/lib/admin-content";
-import { sendMails } from "@/lib/mail";
+import { notifyAuthors } from "@/lib/review-mails";
 import {
-  fillTemplate,
   REVIEW_COLUMNS,
   reviewNoteSchema,
   reviewSchema,
@@ -76,7 +73,7 @@ export async function getAdminDrills(rawQuery: Record<string, string | string[] 
 
     return { success: true as const, drills, total, trashCount, page, totalPages };
   } catch (error) {
-    return { success: false as const, error: reviewError("getAdminDrills", error, "Drills konnten nicht geladen werden.") };
+    return { success: false as const, error: actionError("getAdminDrills", error, "Drills konnten nicht geladen werden.") };
   }
 }
 
@@ -102,7 +99,7 @@ export async function updateDrillBasics(input: z.input<typeof drillEditSchema>):
     const { count } = await prisma.drill.updateMany({ where: { id, deletedAt: null }, data });
     return contentChanged(count);
   } catch (error) {
-    return { success: false, error: reviewError("updateDrillBasics", error, "Änderung konnte nicht gespeichert werden.") };
+    return { success: false, error: actionError("updateDrillBasics", error, "Änderung konnte nicht gespeichert werden.") };
   }
 }
 
@@ -142,7 +139,7 @@ export async function batchUpdateDrillStatus(input: StatusChangeInput): Promise<
     const where = { id: { in: ids }, ...(comment ? {} : { status: { not: status } }) };
     return contentChanged(await changeStatus(admin.id, where, status, comment));
   } catch (error) {
-    return { success: false, error: reviewError("batchUpdateDrillStatus", error, "Status konnte nicht geändert werden.") };
+    return { success: false, error: actionError("batchUpdateDrillStatus", error, "Status konnte nicht geändert werden.") };
   }
 }
 
@@ -157,7 +154,7 @@ async function setTrashed(action: string, ids: string[], trashed: boolean): Prom
     return contentChanged(count);
   } catch (error) {
     const fallback = trashed ? "Löschen fehlgeschlagen." : "Wiederherstellen fehlgeschlagen.";
-    return { success: false, error: reviewError(action, error, fallback) };
+    return { success: false, error: actionError(action, error, fallback) };
   }
 }
 
@@ -175,13 +172,6 @@ export async function restoreDrills(ids: string[]): Promise<ContentResult> {
 
 /** So viele Karten zeigt eine Spalte, alle weiteren stehen in /admin/content */
 const CARDS_PER_COLUMN = 30;
-
-function reviewError(action: string, error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message === "UNAUTHORIZED") return "Nicht authentifiziert.";
-  if (error instanceof Error && error.message === "FORBIDDEN") return "Dafür fehlt dir die Berechtigung.";
-  console.error(`[${action}] Fehler:`, error);
-  return fallback;
-}
 
 async function loadColumn(column: ReviewColumn) {
   const where = {
@@ -224,7 +214,7 @@ export async function getReviewBoard() {
     ]);
     return { success: true as const, board: { pending, inReview, decided } };
   } catch (error) {
-    return { success: false as const, error: reviewError("getReviewBoard", error, "Drills konnten nicht geladen werden.") };
+    return { success: false as const, error: actionError("getReviewBoard", error, "Drills konnten nicht geladen werden.") };
   }
 }
 
@@ -240,62 +230,7 @@ export async function getReviewHistory(drillId: string) {
     });
     return { success: true as const, history };
   } catch (error) {
-    return { success: false as const, error: reviewError("getReviewHistory", error, "Verlauf konnte nicht geladen werden.") };
-  }
-}
-
-// Der neue Status ist da schon gespeichert: Ist Clerk nicht erreichbar, entfällt nur die Mail
-async function wantsNotification(clerkId: string, key: NotificationKey): Promise<boolean> {
-  try {
-    const client = await clerkClient();
-    const { privateMetadata } = await client.users.getUser(clerkId);
-    return parseNotifications(privateMetadata.notifications)[key];
-  } catch (error) {
-    console.error("[wantsNotification] Fehler:", error);
-    return false;
-  }
-}
-
-const REVIEW_MAILS = {
-  APPROVED: { setting: "drillApproved", template: "emailTemplateApproved", subject: "Freigegeben" },
-  REVISION_REQUESTED: { setting: "drillFeedback", template: "emailTemplateRevision", subject: "Bitte überarbeiten" },
-  REJECTED: { setting: "drillFeedback", template: "emailTemplateRejected", subject: "Abgelehnt" },
-} as const;
-
-/** Läuft nach der Antwort: Scheitert der Versand, steht es nur im Server-Log */
-async function notifyAuthors(drillIds: string[], status: DrillStatus, comment: string) {
-  if (!(status in REVIEW_MAILS)) return;
-  const { setting, template, subject } = REVIEW_MAILS[status as keyof typeof REVIEW_MAILS];
-  try {
-    const [settings, drills] = await Promise.all([
-      prisma.systemSetting.upsert({ where: { id: "singleton" }, create: {}, update: {} }),
-      prisma.drill.findMany({
-        where: { id: { in: drillIds }, author: { email: { not: null }, status: "ACTIVE" } },
-        select: { id: true, title: true, author: { select: { name: true, email: true, clerkId: true } } },
-      }),
-    ]);
-    const clerkIds = [...new Set(drills.map(({ author }) => author.clerkId))];
-    const wanted = new Map(
-      await Promise.all(clerkIds.map(async (id) => [id, await wantsNotification(id, setting)] as const)),
-    );
-
-    const baseUrl = process.env.NEXT_PUBLIC_URL;
-    await sendMails(
-      drills
-        .filter(({ author }) => wanted.get(author.clerkId))
-        .map(({ id, title, author }) => {
-          // Überarbeitet wird im Profil
-          const link = baseUrl ? new URL(status === "APPROVED" ? `/drills/${id}` : "/profile", baseUrl).href : "";
-          const text = fillTemplate(settings[template], { name: author.name, title, comment, link });
-          return {
-            to: author.email!,
-            subject: `${subject}: ${title}`,
-            text: link && !text.includes(link) ? `${text}\n\n${link}` : text,
-          };
-        }),
-    );
-  } catch (error) {
-    console.error("[notifyAuthors] Fehler:", error);
+    return { success: false as const, error: actionError("getReviewHistory", error, "Verlauf konnte nicht geladen werden.") };
   }
 }
 
@@ -316,7 +251,7 @@ export async function reviewDrill(input: ReviewInput): Promise<ReviewResult> {
       ? { success: true }
       : { success: false, error: "Der Drill wurde inzwischen geändert oder gelöscht. Hier siehst du den neuen Stand." };
   } catch (error) {
-    return { success: false, error: reviewError("reviewDrill", error, "Das konnte nicht gespeichert werden.") };
+    return { success: false, error: actionError("reviewDrill", error, "Das konnte nicht gespeichert werden.") };
   }
 }
 
@@ -331,6 +266,6 @@ export async function addReviewNote(input: z.input<typeof reviewNoteSchema>): Pr
     revalidatePath(`/admin/reviews/${drillId}`);
     return { success: true };
   } catch (error) {
-    return { success: false, error: reviewError("addReviewNote", error, "Notiz konnte nicht gespeichert werden.") };
+    return { success: false, error: actionError("addReviewNote", error, "Notiz konnte nicht gespeichert werden.") };
   }
 }

@@ -318,12 +318,10 @@ model SystemSetting {
   maintenanceMode       Boolean  @default(false)
   announcementText      String?
   announcementActive    Boolean  @default(false)
-  maxUploadSizeMB       Int      @default(500)
-  allowedUploadFormats  String[] @default(["video/mp4", "video/quicktime", "video/webm"])
+  maxUploadSizeMB       Int      @default(50)
   emailTemplateApproved String   @default("Hallo {{name}}, dein Drill '{{title}}' wurde freigegeben!")
   emailTemplateRejected String   @default("Hallo {{name}}, dein Drill '{{title}}' wurde abgelehnt. Grund: {{comment}}")
   emailTemplateRevision String   @default("Hallo {{name}}, bitte überarbeite deinen Drill '{{title}}'. Das soll sich ändern: {{comment}}")
-  emailTemplateInvite   String   @default("Hallo, du wurdest als {{role}} für die Dresden Titans eingeladen. Klicke hier: {{link}}")
   
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

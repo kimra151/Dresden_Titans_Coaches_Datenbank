@@ -10,7 +10,8 @@ import type { Drill } from "@/lib/types/drill";
 import { checkDrillForm, drillToForm, EMPTY_DRILL_FORM, type DrillForm, type DrillFormData, type DrillFormErrors } from "@/lib/drill-form";
 import { createPoster } from "@/lib/video-poster";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
-import { DRILL_LIMITS, MAX_VIDEO_MB, VIDEO_TYPES, videoFileError } from "@/lib/validations/drill";
+import { DRILL_LIMITS, VIDEO_TYPES, videoFileError } from "@/lib/validations/drill";
+import { useAppSettings } from "@/components/AppSettingsContext";
 import { LevelBadge } from "@/components/drills/DrillCardParts";
 import { DrillTabs, InfoBox, MetaBadge } from "@/components/drills/DrillDetailModal";
 import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
@@ -69,6 +70,7 @@ export default function SubmitContentModal({ isOpen, onClose, revision, onResubm
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const upload = useRef<AbortController>(null);
+  const { maxVideoMB } = useAppSettings();
   const formId = useId();
   const titleId = useId();
 
@@ -135,7 +137,7 @@ export default function SubmitContentModal({ isOpen, onClose, revision, onResubm
 
   function selectFile(file: File | undefined) {
     if (!file) return;
-    const error = videoFileError(file) ?? undefined;
+    const error = videoFileError(file, maxVideoMB) ?? undefined;
     setErrors((current) => ({ ...current, video: error }));
     if (error) return;
     if (video) URL.revokeObjectURL(video.previewUrl);
@@ -388,6 +390,7 @@ interface StepProps {
 }
 
 function BasicsStep({ form, errors, set, ...video }: StepProps & Omit<VideoFieldProps, "error">) {
+  const { inactiveCategories } = useAppSettings();
   return (
     <>
       <VideoField {...video} error={errors.video} />
@@ -411,7 +414,10 @@ function BasicsStep({ form, errors, set, ...video }: StepProps & Omit<VideoField
           {(props) => (
             <select {...props} value={form.category} onChange={(event) => set("category", event.target.value)} className={INPUT}>
               <option value="">Bitte wählen</option>
-              {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              {Object.entries(CATEGORY_LABELS)
+                // Eine abgeschaltete Kategorie bleibt wählbar, solange sie gewählt ist (Überarbeiten, alter Link)
+                .filter(([value]) => value === form.category || !inactiveCategories.includes(value))
+                .map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -780,6 +786,7 @@ interface VideoFieldProps {
 }
 
 function VideoField({ file, isSaved, error, onFile }: VideoFieldProps) {
+  const { maxVideoMB } = useAppSettings();
   const id = useId();
   const [isDragging, setIsDragging] = useState(false);
 
@@ -840,7 +847,7 @@ function VideoField({ file, isSaved, error, onFile }: VideoFieldProps) {
               <span className="block font-bold">
                 {isSaved ? "Das bisherige Video bleibt. Zum Ersetzen klicken." : "Video auswählen oder hierher ziehen"}
               </span>
-              <span className="text-slate">MP4, MOV oder WebM, höchstens {MAX_VIDEO_MB}&nbsp;MB</span>
+              <span className="text-slate">MP4, MOV oder WebM, höchstens {maxVideoMB}&nbsp;MB</span>
             </>
           )}
         </span>

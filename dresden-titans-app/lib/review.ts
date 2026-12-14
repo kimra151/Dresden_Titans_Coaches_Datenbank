@@ -56,3 +56,18 @@ export const reviewNoteSchema = z.object({ drillId, text: reviewText.min(1, "Bit
 export function fillTemplate(template: string, values: Record<string, string>): string {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (placeholder, key) => values[key] ?? placeholder);
 }
+
+/**
+ * Mail nach einer Entscheidung. Fehlen Rückmeldung oder Link in der Vorlage, stehen sie am Ende:
+ * Was der Admin dem Coach schreibt, darf nicht verloren gehen.
+ */
+export function decisionMailText(
+  template: string,
+  values: { name: string; title: string; comment: string; link: string },
+): string {
+  const { comment, link } = values;
+  const parts = [fillTemplate(template, values)];
+  if (comment && !/\{\{\s*comment\s*\}\}/.test(template)) parts.push(`Rückmeldung: ${comment}`);
+  if (link && !parts[0].includes(link)) parts.push(link);
+  return parts.join("\n\n");
+}

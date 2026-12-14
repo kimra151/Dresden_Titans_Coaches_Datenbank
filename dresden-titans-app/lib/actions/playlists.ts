@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath, updateTag, unstable_cache } from "next/cache";
 import { cache as reactCache } from "react";
@@ -61,8 +61,7 @@ export const getUserPlaylists = reactCache(async () => {
 
     return { success: true as const, playlists: await cachedFetch() };
   } catch (error) {
-    console.error("getUserPlaylists error:", error);
-    return { success: false as const, error: "Fehler beim Laden der Playlists." };
+    return { success: false as const, error: actionError("getUserPlaylists", error, "Fehler beim Laden der Playlists.") };
   }
 });
 
@@ -80,8 +79,7 @@ export const getSharedPlaylists = reactCache(async () => {
     );
     return { success: true as const, playlists };
   } catch (error) {
-    console.error("getSharedPlaylists error:", error);
-    return { success: false as const, error: "Fehler beim Laden der Playlists." };
+    return { success: false as const, error: actionError("getSharedPlaylists", error, "Fehler beim Laden der Playlists.") };
   }
 });
 
@@ -128,8 +126,7 @@ export const getPlaylistWithDrills = reactCache(async (playlistId: string) => {
       },
     };
   } catch (error) {
-    console.error("getPlaylistWithDrills error:", error);
-    return { success: false as const, error: "Fehler beim Laden der Playlist." };
+    return { success: false as const, error: actionError("getPlaylistWithDrills", error, "Fehler beim Laden der Playlist.") };
   }
 });
 
@@ -160,8 +157,7 @@ export async function createPlaylist(
 
     return { success: true as const, playlist };
   } catch (error) {
-    console.error("createPlaylist error:", error);
-    return { success: false as const, error: "Fehler beim Erstellen der Playlist." };
+    return { success: false as const, error: actionError("createPlaylist", error, "Fehler beim Erstellen der Playlist.") };
   }
 }
 
@@ -186,8 +182,7 @@ export async function setPlaylistVisibility(rawPlaylistId: string, rawVisibility
     updateTag(`playlists-${user.id}`);
     return { success: true as const };
   } catch (error) {
-    console.error("setPlaylistVisibility error:", error);
-    return { success: false as const, error: "Sichtbarkeit konnte nicht geändert werden." };
+    return { success: false as const, error: actionError("setPlaylistVisibility", error, "Sichtbarkeit konnte nicht geändert werden.") };
   }
 }
 
@@ -212,8 +207,7 @@ export async function updatePlaylist(rawPlaylistId: string, rawData: UpdatePlayl
     updateTag(`playlists-${user.id}`);
     return { success: true as const };
   } catch (error) {
-    console.error("updatePlaylist error:", error);
-    return { success: false as const, error: "Änderungen konnten nicht gespeichert werden." };
+    return { success: false as const, error: actionError("updatePlaylist", error, "Änderungen konnten nicht gespeichert werden.") };
   }
 }
 
@@ -244,8 +238,7 @@ export async function reorderPlaylist(rawPlaylistId: string, rawDrillIds: string
     updateTag(`playlists-${user.id}`);
     return { success: true as const };
   } catch (error) {
-    console.error("reorderPlaylist error:", error);
-    return { success: false as const, error: "Reihenfolge konnte nicht gespeichert werden." };
+    return { success: false as const, error: actionError("reorderPlaylist", error, "Reihenfolge konnte nicht gespeichert werden.") };
   }
 }
 
@@ -301,8 +294,7 @@ export async function addDrillToPlaylist(rawPlaylistId: string, rawDrillId: stri
     if (error?.code === "P2002") {
       return { success: false as const, error: "Drill bereits in Playlist." };
     }
-    console.error("addDrillToPlaylist error:", error);
-    return { success: false as const, error: "Fehler beim Hinzufügen." };
+    return { success: false as const, error: actionError("addDrillToPlaylist", error, "Fehler beim Hinzufügen.") };
   }
 }
 
@@ -354,8 +346,7 @@ export async function removeDrillFromPlaylist(rawPlaylistId: string, rawDrillId:
 
     return { success: true as const };
   } catch (error) {
-    console.error("removeDrillFromPlaylist error:", error);
-    return { success: false as const, error: "Fehler beim Entfernen." };
+    return { success: false as const, error: actionError("removeDrillFromPlaylist", error, "Fehler beim Entfernen.") };
   }
 }
 
@@ -375,8 +366,7 @@ export async function getPlaylistIdsWithDrill(rawDrillId: string) {
 
     return { success: true as const, playlistIds: entries.map((entry) => entry.playlistId) };
   } catch (error) {
-    console.error("getPlaylistIdsWithDrill error:", error);
-    return { success: false as const, error: "Fehler beim Laden der Playlists." };
+    return { success: false as const, error: actionError("getPlaylistIdsWithDrill", error, "Fehler beim Laden der Playlists.") };
   }
 }
 
@@ -402,7 +392,6 @@ export async function deletePlaylist(rawPlaylistId: string) {
 
     return { success: true as const };
   } catch (error) {
-    console.error("deletePlaylist error:", error);
-    return { success: false as const, error: "Fehler beim Löschen." };
+    return { success: false as const, error: actionError("deletePlaylist", error, "Fehler beim Löschen.") };
   }
 }

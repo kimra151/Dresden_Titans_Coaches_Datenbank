@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
@@ -57,8 +57,7 @@ export async function getPracticePlans() {
       })),
     };
   } catch (error) {
-    console.error("getPracticePlans error:", error);
-    return { success: false as const, error: "Trainingspläne konnten nicht geladen werden." };
+    return { success: false as const, error: actionError("getPracticePlans", error, "Trainingspläne konnten nicht geladen werden.") };
   }
 }
 
@@ -85,8 +84,7 @@ export async function getPracticePlan(id: string) {
     if (!plan) return { success: false as const, error: "Nicht gefunden." };
     return { success: true as const, plan: { ...plan, date: plan.date && toDay(plan.date) } };
   } catch (error) {
-    console.error("getPracticePlan error:", error);
-    return { success: false as const, error: "Fehler beim Laden." };
+    return { success: false as const, error: actionError("getPracticePlan", error, "Fehler beim Laden.") };
   }
 }
 
@@ -105,8 +103,7 @@ export async function getPlanDrills(rawIds: string[]) {
     const byId = new Map(drills.map((drill) => [drill.id, drill]));
     return { success: true as const, drills: validation.data.flatMap((id) => byId.get(id) ?? []) };
   } catch (error) {
-    console.error("getPlanDrills error:", error);
-    return { success: false as const, error: "Drills konnten nicht geladen werden." };
+    return { success: false as const, error: actionError("getPlanDrills", error, "Drills konnten nicht geladen werden.") };
   }
 }
 
@@ -127,8 +124,7 @@ export async function createPracticePlan(rawData: CreatePracticePlanInput) {
     revalidatePath("/practice-plans");
     return { success: true as const, planId: plan.id };
   } catch (error) {
-    console.error("createPracticePlan error:", error);
-    return { success: false as const, error: "Fehler beim Erstellen." };
+    return { success: false as const, error: actionError("createPracticePlan", error, "Fehler beim Erstellen.") };
   }
 }
 
@@ -175,8 +171,7 @@ export async function createPracticePlanFromPlaylist(rawPlaylistId: string) {
     revalidatePath("/practice-plans");
     return { success: true as const, planId: plan.id };
   } catch (error) {
-    console.error("createPracticePlanFromPlaylist error:", error);
-    return { success: false as const, error: "Trainingsplan konnte nicht erstellt werden." };
+    return { success: false as const, error: actionError("createPracticePlanFromPlaylist", error, "Trainingsplan konnte nicht erstellt werden.") };
   }
 }
 
@@ -240,8 +235,7 @@ export async function updatePracticePlan(rawId: string, rawData: UpdatePracticeP
     revalidatePath(`/practice-plans/${id}`);
     return { success: true as const };
   } catch (error) {
-    console.error("updatePracticePlan error:", error);
-    return { success: false as const, error: "Fehler beim Speichern." };
+    return { success: false as const, error: actionError("updatePracticePlan", error, "Fehler beim Speichern.") };
   }
 }
 
@@ -275,8 +269,7 @@ export async function duplicatePracticePlan(rawId: string, rawDate: string) {
     revalidatePath("/practice-plans");
     return { success: true as const, planId: copy.id };
   } catch (error) {
-    console.error("duplicatePracticePlan error:", error);
-    return { success: false as const, error: "Trainingsplan konnte nicht dupliziert werden." };
+    return { success: false as const, error: actionError("duplicatePracticePlan", error, "Trainingsplan konnte nicht dupliziert werden.") };
   }
 }
 
@@ -290,7 +283,6 @@ export async function deletePracticePlan(id: string) {
     revalidatePath("/practice-plans");
     return { success: true as const };
   } catch (error) {
-    console.error("deletePracticePlan error:", error);
-    return { success: false as const, error: "Fehler beim Löschen." };
+    return { success: false as const, error: actionError("deletePracticePlan", error, "Fehler beim Löschen.") };
   }
 }

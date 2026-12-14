@@ -1,5 +1,6 @@
 "use client";
 
+import { useAppSettings } from "@/components/AppSettingsContext";
 import {
   Suspense,
   use,
@@ -57,6 +58,7 @@ interface FilterBarProps {
 }
 
 export function FilterBar({ active, counts, presets }: FilterBarProps) {
+  const { inactiveCategories } = useAppSettings();
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -155,7 +157,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
   // Wird zweimal gebraucht: in der Leiste (ab md) und im Bottom Sheet
   const categoryPills = (
     <div role="group" aria-label="Kategorie" className="flex flex-wrap gap-2">
-      {ALL_CATEGORIES.map(({ value, label }) => {
+      {ALL_CATEGORIES.filter(({ value }) => value === "ALL" || value === filters.category || !inactiveCategories.includes(value)).map(({ value, label }) => {
         const category = value === "ALL" ? undefined : value;
         const isActive = filters.category === category;
         return (

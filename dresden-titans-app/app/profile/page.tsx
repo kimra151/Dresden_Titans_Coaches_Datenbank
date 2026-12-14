@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { clerkClient } from "@clerk/nextjs/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isLockedOut } from "@/lib/auth";
 import { parseNotifications } from "@/lib/profile";
 import { parseRole, ROLE_LABELS } from "@/lib/roles";
 import { MySubmissions } from "@/components/profile/MySubmissions";
@@ -11,7 +11,8 @@ export const metadata = { title: "Mein Profil | Coaches Vault" };
 
 export default async function ProfilePage() {
   const user = await getCurrentUser();
-  if (!user) return notFound();
+  // Im Wartungsmodus sind auch die Profildaten gesperrt (die Seite wird trotzdem auf dem Server gebaut)
+  if (!user || (await isLockedOut(user))) return notFound();
 
   const client = await clerkClient();
   const clerkUser = await client.users.getUser(user.clerkId);
@@ -28,7 +29,10 @@ export default async function ProfilePage() {
         roleLabel={ROLE_LABELS[parseRole(user.role)]}
         team={typeof team === "string" ? team : ""}
       />
-      <NotificationSettings settings={parseNotifications(clerkUser.privateMetadata.notifications)} />
+      <NotificationSettings
+        settings={parseNotifications(clerkUser.privateMetadata.notifications)}
+        isAdmin={parseRole(user.role) === "ADMIN"}
+      />
       <MySubmissions />
     </div>
   );

@@ -70,8 +70,12 @@ export interface PaginatedDrills {
 // TypeScript entweder die Daten oder `code` und `error`.
 // ═══════════════════════════════════════════════════════════
 
+/** Meldung, wenn der Wartungsmodus einen Coach aussperrt */
+export const MAINTENANCE_MESSAGE = "Die App ist gerade in Wartung. Bitte versuche es später noch einmal.";
+
 export type DrillErrorCode =
   | "UNAUTHORIZED"
+  | "MAINTENANCE"
   | "FORBIDDEN"
   | "INVALID_INPUT"
   | "NOT_FOUND"

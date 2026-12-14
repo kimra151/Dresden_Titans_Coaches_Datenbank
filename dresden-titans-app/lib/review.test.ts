@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DrillStatus } from "@prisma/client";
-import { fillTemplate, reviewColumnOf, reviewNoteSchema, reviewSchema } from "./review";
+import { decisionMailText, fillTemplate, reviewColumnOf, reviewNoteSchema, reviewSchema } from "./review";
 
 const decision = { drillId: "d1", seenStatus: "PENDING", status: "APPROVED", comment: "" };
 const isValid = (changes: object) => reviewSchema.safeParse({ ...decision, ...changes }).success;
@@ -42,4 +42,14 @@ test("Vorlage: Werte werden wörtlich und nur einmal eingesetzt", () => {
     fillTemplate("Hallo {{name}}, '{{ title }}': {{comment}} {{unbekannt}}", values),
     "Hallo Kim, '{{comment}} $& 1': Ton {{unbekannt}}",
   );
+});
+
+test("Mail: Rückmeldung und Link kommen immer an, aber nur einmal", () => {
+  const values = { name: "Kim", title: "Euro Step", comment: "Ton fehlt", link: "https://example.com/profile" };
+  assert.equal(
+    decisionMailText("'{{title}}' ist frei!", values),
+    "'Euro Step' ist frei!\n\nRückmeldung: Ton fehlt\n\nhttps://example.com/profile",
+  );
+  assert.equal(decisionMailText("{{ comment }}: {{link}}", values), "Ton fehlt: https://example.com/profile");
+  assert.equal(decisionMailText("Hallo {{name}}", { ...values, comment: "", link: "" }), "Hallo Kim");
 });

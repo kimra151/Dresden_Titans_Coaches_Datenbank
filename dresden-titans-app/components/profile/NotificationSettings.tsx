@@ -4,7 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { updateNotification } from "@/lib/actions/profile";
 import { NOTIFICATIONS, type NotificationKey } from "@/lib/profile";
 
-export function NotificationSettings({ settings }: { settings: Record<NotificationKey, boolean> }) {
+export function NotificationSettings({ settings, isAdmin }: { settings: Record<NotificationKey, boolean>; isAdmin: boolean }) {
   // Fällt bei einem Fehler von selbst auf den gespeicherten Stand zurück
   const [optimistic, setOptimistic] = useOptimistic(settings);
   const [, startTransition] = useTransition();
@@ -27,7 +27,7 @@ export function NotificationSettings({ settings }: { settings: Record<Notificati
       <p className="text-sm text-slate mt-1 mb-4">Wann möchtest du eine E-Mail bekommen?</p>
 
       <div className="space-y-4">
-        {(Object.keys(NOTIFICATIONS) as NotificationKey[]).map((key) => (
+        {(Object.keys(NOTIFICATIONS) as NotificationKey[]).filter((key) => isAdmin || !("adminOnly" in NOTIFICATIONS[key])).map((key) => (
           <label key={key} className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"

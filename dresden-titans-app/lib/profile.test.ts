@@ -20,6 +20,6 @@ test('Avatar: nur Bilder bis 5 MB', () => {
 });
 
 test('Benachrichtigungen sind an, bis sie abgeschaltet werden', () => {
-  assert.deepEqual(parseNotifications(undefined), { drillApproved: true, drillFeedback: true });
-  assert.deepEqual(parseNotifications({ drillFeedback: false }), { drillApproved: true, drillFeedback: false });
+  assert.deepEqual(parseNotifications(undefined), { drillApproved: true, drillFeedback: true, drillSubmitted: true });
+  assert.deepEqual(parseNotifications({ drillFeedback: false }), { drillApproved: true, drillFeedback: false, drillSubmitted: true });
 });

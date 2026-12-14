@@ -1,9 +1,11 @@
 "use server";
 
 import { createUploadTarget, type UploadTarget } from "@/lib/r2";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isLockedOut } from "@/lib/auth";
+import { getSystemSettings } from "@/lib/system-settings";
 import { parseRole, roleHas } from "@/lib/roles";
 import { posterFileError, videoFileError } from "@/lib/validations/drill";
+import { MAINTENANCE_MESSAGE } from "@/lib/types/drill";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -38,11 +40,12 @@ export async function getUploadTargets(video: FileInfo, poster: FileInfo | null)
   try {
     const user = await getCurrentUser();
     if (!user) return { success: false, error: "Nicht authentifiziert. Bitte melde dich an." };
+    if (await isLockedOut(user)) return { success: false, error: MAINTENANCE_MESSAGE };
     if (!roleHas(parseRole(user.role), "CAN_UPLOAD")) {
       return { success: false, error: "Deine Rolle darf keine Videos hochladen." };
     }
 
-    const fileError = videoFileError(video) ?? (poster && posterFileError(poster));
+    const fileError = videoFileError(video, (await getSystemSettings()).maxUploadSizeMB) ?? (poster && posterFileError(poster));
     if (fileError) return { success: false, error: fileError };
 
     const wait = secondsToWait(user.id);

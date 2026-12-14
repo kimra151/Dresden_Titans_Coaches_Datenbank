@@ -119,13 +119,14 @@ export type CreateDrillInput = z.infer<typeof createDrillSchema>;
 
 // Nur Formate, die Browser auch abspielen. MKV und AVI gehören nicht dazu.
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+/** Vorgabe, solange nichts anderes eingestellt ist (System-Einstellungen) */
 export const MAX_VIDEO_MB = 50;
 
 /** Prüft Format und Größe, im Formular und noch einmal auf dem Server */
-export function videoFileError({ type, size }: { type: string; size: number }): string | null {
+export function videoFileError({ type, size }: { type: string; size: number }, maxMB: number): string | null {
   if (!VIDEO_TYPES.includes(type)) return "Bitte wähle ein Video als MP4, MOV oder WebM.";
   if (!(size > 0)) return "Die Datei ist leer.";
-  if (size > MAX_VIDEO_MB * 1024 * 1024) return `Das Video ist zu groß (max. ${MAX_VIDEO_MB} MB).`;
+  if (size > maxMB * 1024 * 1024) return `Das Video ist zu groß (max. ${maxMB} MB).`;
   return null;
 }
 
