@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Kontext-Wächter für Claude Code. Drei Modi:
+"""Kontext-Wächter für Claude Code. Vier Modi:
 
   statusline  Zeigt die Kontextfüllung farbig an (nur im Terminal, die Desktop-App hat keine Statuszeile).
   prompt      UserPromptSubmit-Hook: ab CTX_WARN % (Standard 70) bzw. CTX_CRIT % (85)
               bekommt Claude die Anweisung, den Stand per handoff zu sichern und dir /clear
               zu empfehlen, je Stufe einmal pro Sitzungsstart oder Kompaktierung.
+  tool        PostToolUse-Hook: dieselbe Prüfung nach jedem Werkzeugaufruf, also auch mitten in einem
+              langen Auftrag. Lässt Claude sichern und weiterarbeiten. Gleiche Merker wie `prompt`.
   session     SessionStart-Hook: lädt docs/STATUS.md in jede neue Sitzung
               (Start, nach /clear, nach Kompaktierung).
 
-`prompt` rechnet aus dem Sitzungsprotokoll, 100 % = Claude Code kompaktiert. Er läuft nur bei einer
-Nachricht des Nutzers: Füllt sich der Kontext innerhalb eines langen Auftrags, kommt keine Warnung.
+`prompt` und `tool` rechnen aus dem Sitzungsprotokoll, 100 % = Claude Code kompaktiert.
 """
 import json
 import os
@@ -106,7 +107,10 @@ def used_percent(transcript):
     return None
 
 
-def prompt(data):
+def warn(data, event):
+    # Werkzeugaufrufe eines Subagents tragen agent_id. Er soll nicht die Warnung der Hauptsitzung verbrauchen.
+    if data.get("agent_id"):
+        return
     sid = data.get("session_id", "unknown")
     pct = used_percent(data["transcript_path"])
     if pct is None:
@@ -114,11 +118,18 @@ def prompt(data):
     level = "crit" if pct >= CRIT else "warn" if pct >= WARN else None
     if not level:
         return
-    flag = state_file(sid, f"told-{level}")
-    if flag.exists():
+    try:  # Parallele Werkzeugaufrufe: nur der erste legt den Merker an
+        state_file(sid, f"told-{level}").touch(exist_ok=False)
+    except FileExistsError:
         return
-    flag.write_text("1")
-    if level == "crit":
+    if event == "PostToolUse":
+        when = "JETZT, vor dem nächsten Arbeitsschritt," if level == "crit" else "beim nächsten sinnvollen Zwischenstand"
+        msg = (
+            f"[Kontext-Wächter] Der Kontext ist zu {pct}% gefüllt, bei 100% wird er kompaktiert. "
+            f"Sichere {when} den Stand mit dem Skill `handoff` (docs/STATUS.md) und arbeite danach am "
+            "laufenden Auftrag weiter. Empfiehl dem Nutzer erst in deiner Abschlussantwort /clear."
+        )
+    elif level == "crit":
         msg = (
             f"[Kontext-Wächter] Der Kontext ist zu {pct}% gefüllt, Kompaktierung steht kurz bevor. "
             "Beantworte die aktuelle Anfrage nur, wenn sie klein ist. Führe danach SOFORT den Skill "
@@ -131,7 +142,15 @@ def prompt(data):
             "Wenn danach ein sinnvoller Zwischenstand erreicht ist, führe den Skill `handoff` aus und "
             "empfiehl dem Nutzer in einem Satz /clear. Beginne keine neue große Teilaufgabe mehr."
         )
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": msg}}))
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": msg}}))
+
+
+def prompt(data):
+    warn(data, "UserPromptSubmit")
+
+
+def tool(data):
+    warn(data, "PostToolUse")
 
 
 def session(data):
@@ -156,7 +175,7 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     data = read_input()
     try:
-        modes = {"statusline": statusline, "prompt": prompt, "session": session}
+        modes = {"statusline": statusline, "prompt": prompt, "tool": tool, "session": session}
         if mode not in modes:
             raise ValueError(f"unbekannter Modus: {mode}")
         modes[mode](data)

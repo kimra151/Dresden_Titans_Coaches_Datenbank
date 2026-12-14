@@ -45,9 +45,32 @@ Hinweis: LSP-Plugins laufen in Terminal- und VS-Code-Sitzungen, nicht in Cloud-S
 
 ## 6. Kontext-Wächter (automatisch aktiv)
 - **Statuszeile** (nur im Terminal, nicht in der Desktop-App) zeigt die Kontextfüllung: grün < 70 %, gelb ab 70 %, rot ab 85 % (100 % = Claude Code kompaktiert).
-- **Ab 70 %** bekommt Claude einmal je Sitzungsstart oder Kompaktierung die Anweisung, nach der aktuellen Aufgabe `handoff` auszuführen und dir `/clear` zu empfehlen. **Ab 85 %** sofort. Gemessen wird bei jeder deiner Nachrichten, füllt sich der Kontext während eines langen Auftrags, kompaktiert Claude Code ohne Warnung.
+- **Ab 70 %** bekommt Claude einmal je Sitzungsstart oder Kompaktierung die Anweisung, nach der aktuellen Aufgabe `handoff` auszuführen und dir `/clear` zu empfehlen. **Ab 85 %** sofort. Gemessen wird bei jeder deiner Nachrichten. Mit dem Hook aus Abschnitt 7 auch nach jedem Werkzeugaufruf: Dann sichert Claude mitten im Auftrag und arbeitet weiter.
 - **Nach `/clear`** (und bei jedem Start oder nach einer Kompaktierung) lädt ein Hook `docs/STATUS.md` automatisch – der neue Chat kennt den Überblick.
 - Schwellen ändern: in `.claude/settings.json` unter `"env"` z. B. `"CTX_WARN": "60"`, `"CTX_CRIT": "80"`.
 - `/clear` selbst musst du tippen: Hooks können keine Befehle auslösen. Vergisst du es, greift die eingebaute Auto-Kompaktierung, und der Hook lädt danach trotzdem den Stand.
 - Die Projekt-Statuszeile ersetzt die von Plugins.
 - Braucht `python3` (unter Windows ggf. `python` – dann in `.claude/settings.json` anpassen).
+
+## 7. Von Hand in `.claude/settings.json` eintragen
+In diesem Projekt erledigt. Für neue Projekte: Claude darf diese Datei nicht ändern. Beides ergänzen, nichts ersetzen:
+
+1. Unter `hooks.PostToolUse` einen zweiten Eintrag, damit der Wächter auch in langen Aufträgen warnt:
+```json
+{ "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/context_guard.py\" tool" }] }
+```
+2. Unter `permissions.ask`, weil `git diff` und `git log` mit `--output` Dateien überschreiben und `git diff --no-index` jede Datei ausgibt, auch `.env`:
+```json
+"Bash(git *--output*)",
+"Bash(git *--no-index*)"
+```
+
+Danach neue Sitzung starten und mit `/hooks` in einem Terminal prüfen.
+
+**Was bleibt:** Regeln für Bash sind keine feste Grenze. Ein Skript, das `.env` selbst öffnet, hält nur die Sandbox auf (`"sandbox": { "enabled": true }`). Sie übernimmt die `Read`-Verbote, kann aber Netzwerk, Datenbank und `pnpm` stören. Deshalb erst ausprobieren.
+
+## 8. Prüfung auf GitHub und Updates
+- `.github/workflows/check.yml` (im Ordner über der App) führt bei jedem Push auf `main` und jedem Pull Request `check.sh --force` aus.
+- `.github/dependabot.yml` schlägt einmal im Monat Updates als Pull Request vor.
+- Updates von Next oder Prisma: im Branch des Updates `pnpm install`, dann die Browser-Tests (`.claude/rules/tests.md`), vor dem Übernehmen.
+- Updates von Clerk: Login, Abmelden und eine geschützte Seite von Hand prüfen. Die Testumgebung ersetzt Clerk und `proxy.ts`, die Browser-Tests bleiben also auch bei kaputtem Login grün.

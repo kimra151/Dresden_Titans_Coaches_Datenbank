@@ -16,3 +16,5 @@ Aktualisiere docs/STATUS.md (ersetzen, nicht anhängen; max. ~40 Zeilen):
 Erledigtes nicht sammeln: Es steht in Git, Details je Karte in docs/KARTEN.md.
 
 Danach dem Nutzer in einem Satz sagen: „Stand gesichert – bitte jetzt /clear eingeben, die neue Sitzung lädt den Überblick automatisch.“
+
+Ausnahme: Hat der Kontext-Wächter mitten in einem Auftrag zum Sichern aufgefordert, diesen Satz weglassen und am Auftrag weiterarbeiten. /clear erst in der Abschlussantwort empfehlen.

@@ -16,7 +16,9 @@
     "ask": [
       "Bash(git push *)",
       "Bash(git reset --hard *)",
-      "Bash(rm -rf *)"
+      "Bash(rm -rf *)",
+      "Bash(git *--output*)",
+      "Bash(git *--no-index*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -35,6 +37,14 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/format-file.sh\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/context_guard.py\" tool"
           }
         ]
       }

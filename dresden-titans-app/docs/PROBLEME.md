@@ -10,4 +10,5 @@ Vor jeder Fehlersuche hier nachsehen. Behobenes löschen, Neues ergänzen.
 - Löschen eines Users in Clerk löscht per Webhook auch seine Drills, Playlists und Pläne.
 - Noch ohne Oberfläche: Beschreibung, Tags, Entwürfe.
 - Die Menüpunkte `/movement` und `/workouts` in `components/Sidebar.tsx` haben keine Seite. Der Healthcheck im `Dockerfile` ruft `/api/health` auf, das es nicht gibt.
+- `app/page.tsx` begrüßt jeden Nutzer fest mit „Steve“ (Zeile 57) und verlinkt dreimal auf `/plans` (Zeile 71, 116, 167). Die Seite gibt es nicht, gemeint ist `/practice-plans`.
 - Lint: 31 alte Fehler stehen in `eslint-suppressions.json`. Der Stop-Hook prüft wieder (ADR 0007). Gepflegt ist nur `pnpm-lock.yaml`. `docs/archiv/` ist überholt, nicht als Quelle nehmen.

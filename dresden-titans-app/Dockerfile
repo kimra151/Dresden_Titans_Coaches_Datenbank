@@ -6,14 +6,14 @@
 # -------------------------------------------------
 # 1. BASE IMAGE
 # -------------------------------------------------
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 
 # Alpine braucht libc6-compat für Prisma's native Binaries
 # openssl ist zwingend für die Prisma Query Engine
 RUN apk add --no-cache libc6-compat openssl
 
 # WICHTIG: pnpm über Corepack aktivieren (wird ab Node 16 mitgeliefert)
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable && corepack prepare pnpm@9.15.2 --activate
 
 # -------------------------------------------------
 # 2. DEPENDENCIES (maximiert Docker-Cache)

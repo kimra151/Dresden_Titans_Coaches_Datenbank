@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@9.15.2",
   "engines": {
-    "node": ">=22.0.0 <23.0.0",
+    "node": ">=24.0.0 <25.0.0",
     "pnpm": ">=9.0.0"
   },
   "scripts": {
@@ -17,6 +17,7 @@
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "test": "tsx --test lib/*.test.ts",
+    "test:e2e": "tsx --test e2e/*.e2e.ts",
     "analyze": "cross-env ANALYZE=true next build",
     "clean": "rm -rf .next node_modules/.cache",
     "db:generate": "prisma generate",
@@ -52,12 +53,13 @@
     "@clerk/shared": "^4.31.0",
     "@next/bundle-analyzer": "16.2.10",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^22",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "cross-env": "^7.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "playwright-core": "^1.66.0",
     "prettier": "^3.5.0",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "prisma": "^6.19.3",
