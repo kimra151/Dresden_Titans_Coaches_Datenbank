@@ -221,8 +221,10 @@ test("Öffnen eines Drills und die Suche verschieben die Seite nicht", async () 
       }),
     );
     assert.ok(index >= 0);
+    const id = (await links.nth(index).getAttribute("href"))!.slice("/drills/d".length);
     await links.nth(index).click();
-    await page.locator("dialog[open]").waitFor();
+    // Der richtige Drill, nicht „Drill nicht gefunden“
+    await page.locator("dialog[open]").getByRole("heading", { name: `Testdrill ${id}`, exact: true }).waitFor({ timeout: 10_000 });
     await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => scrollY), 500, `Dialog bei ${width}`);
     await page.context().close();

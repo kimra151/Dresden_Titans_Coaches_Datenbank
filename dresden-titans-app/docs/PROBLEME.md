@@ -10,6 +10,7 @@ Vor jeder Fehlersuche hier nachsehen. Behobenes löschen, Neues ergänzen.
 - Löschen eines Users in Clerk löscht per Webhook auch seine Drills, Playlists und Pläne.
 - Noch ohne Oberfläche: Beschreibung, Tags, Entwürfe.
 - Die Menüpunkte `/movement` und `/workouts` sind aus `components/Sidebar.tsx` entfernt, bis es die Seiten gibt. Im Produktions-Build endete ihr Vorladen nie, deshalb scheiterte ein Browser-Test (`networkidle`) nur auf `test-prod`. Seitdem laufen alle Browser-Tests auch im Produktions-Build durch.
+- Next 16.5.1 liefert in der abgefangenen Route `app/drills/@modal/(.)[id]/page.tsx` den Parameter mit Routenmarker (`(.)(.)d1` statt `d1`). Die Seite entfernt ihn, `e2e/navigation.e2e.ts` prüft es. Nach einem Update von Next prüfen, ob das wegfallen kann. Weitere abgefangene Routen brauchen dasselbe.
 - Der Healthcheck im `Dockerfile` ruft `/api/health` auf, das es nicht gibt.
 - Auf der Startseite (`app/page.tsx`) sind „Weiterlernen“, „Meine Playlisten“ und „Neue Übungen“ noch Beispieldaten ohne Ziel, auch der Knopf „Jetzt starten“ tut nichts. Begrüßung und Trainingspläne sind echt.
 - Lint: 4 alte Fehler stehen in `eslint-suppressions.json`. Der Stop-Hook prüft wieder (ADR 0007). Gepflegt ist nur `pnpm-lock.yaml`. `docs/archiv/` ist überholt, nicht als Quelle nehmen.
