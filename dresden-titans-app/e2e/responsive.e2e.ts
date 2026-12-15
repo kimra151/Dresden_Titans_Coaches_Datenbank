@@ -1,6 +1,6 @@
 // Epic 7: misst jede Seite in allen Größen gegen die Testumgebung, nie gegen die echte App. Start: siehe .claude/rules/tests.md
 // Mit SHOTS=<name> entstehen zusätzlich Bilder und Messwerte (messung.json) in docs/responsive/shots/<name>/.
-// Hart geprüft wird nur, was schon gilt. Touch-Ziele, axe und Konsole werden gemessen und in der Phase
+// Hart geprüft wird nur, was schon gilt, bei axe alles außer Kontrast. Touch-Ziele, Kontrast und Konsole werden gemessen und in der Phase
 // scharf geschaltet, die sie behebt (docs/responsive/PROMPT.md, Abschnitt 6).
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -334,17 +334,12 @@ function coveredAtEnd() {
     : null;
 }
 
-// axe-core kommt bisher nur über eslint-config-next mit. Ohne das Paket entfällt die Messung.
-let axeSource: string | null = null;
-try {
-  axeSource = readFileSync(
-    createRequire(import.meta.url).resolve("axe-core/axe.min.js"),
-    "utf8",
-  );
-} catch {}
+const axeSource = readFileSync(
+  createRequire(import.meta.url).resolve("axe-core/axe.min.js"),
+  "utf8",
+);
 
 async function axe(page: Page): Promise<string[]> {
-  if (!axeSource) return [];
   await page.evaluate(axeSource);
   return page.evaluate(async () => {
     const runner = (
@@ -421,6 +416,11 @@ for (const [width, height] of SIZES) {
           const violations = AXE_WIDTHS.includes(width)
             ? await axe(page)
             : undefined;
+          const newViolations = violations?.filter(
+            (v) => !v.startsWith("color-contrast "),
+          );
+          if (newViolations?.length)
+            problems.push(`${user} ${path}: axe ${newViolations.join(", ")}`);
           results.push({
             user,
             path,

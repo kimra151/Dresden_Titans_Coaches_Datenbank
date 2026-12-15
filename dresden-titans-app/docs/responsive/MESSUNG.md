@@ -121,4 +121,4 @@ Gegenprobe: Eine eingeschleuste feste Leiste am unteren Rand hat der Test auf 18
 
 ## Nicht gemessen
 
-Safari, echtes Handy, echter Login mit Clerk (samt Konto-Menü), echte Uploads, Screenreader. axe steht nur über `eslint-config-next` bereit. Fällt es dort weg, entfällt die Messung ohne Fehlermeldung, bis `axe-core` als eigene Dev-Abhängigkeit eingetragen ist.
+Safari, echtes Handy, echter Login mit Clerk (samt Konto-Menü), echte Uploads, Screenreader. `axe-core` ist seit dem 15.12.2026 eine eigene Dev-Abhängigkeit. Schwere und kritische Verstöße außer Kontrast lassen den Browser-Test fehlschlagen.
