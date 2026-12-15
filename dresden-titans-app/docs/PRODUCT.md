@@ -35,7 +35,7 @@ Was es heute gibt, aus dem Code gelesen am 15.12.2026. Bei neuen Funktionen mit�
 - Nur Admins: Übersicht, Inhalte, Prüfung, Coaches und Einladungen, Auswertung mit CSV und PDF, Einstellungen mit Wartungsmodus, Pflege von Resources und Fortbildungen
 
 **Fehlt noch oder ist nur Entwurf**
-- Ablauf B: Ein Plan öffnet sich immer im Editor, eine Leseansicht für die Halle gibt es nicht.
+- Ablauf B: Ein Plan öffnet sich noch immer im Editor. Beschlossen ist ein Umschalter: „Ablauf“ zum Lesen in der Halle, „Bearbeiten“ für den Editor (Epic 7, Phase 3b).
 - Ablauf C: Aus der Drill-Ansicht geht es nur in eine Playlist. In einen Plan kommt ein Drill nur über den Plan-Editor.
 - Drucken ohne Umweg über die PDF-Datei, Pläne mit anderen Coaches teilen, Nutzung ohne Netz
 - Startseite: „Weiterlernen“, „Meine Playlisten“ und „Neue Übungen“ zeigen Beispieldaten.

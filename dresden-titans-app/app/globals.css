@@ -44,6 +44,10 @@
   --font-inter: var(--font-inter), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
 
+  /* Höhe der Leisten am Handy samt Safe Area, für h-, top-, pb- und scroll-pt-. Benutzt ab Phase 3a (Epic 7). */
+  --spacing-topbar: calc(3.5rem + env(safe-area-inset-top));
+  --spacing-bottomnav: calc(3.625rem + env(safe-area-inset-bottom));
+
   /* Animationen */
   --animate-fade: fade 0.3s ease-in-out forwards;
 
@@ -65,10 +69,72 @@
   padding-bottom: 4rem;
 }
 
+/* Kleiner Dialog: am Handy Blatt von unten, ab md zentriert. Nur für <dialog>, Breite ab md mit md:max-w-*. */
+@utility sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  background-color: white;
+  color: var(--color-navy);
+
+  &::backdrop {
+    background-color: --alpha(var(--color-navy) / 50%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sheet-in 200ms ease-out;
+  }
+
+  @variant md {
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: var(--container-md);
+    border-radius: var(--radius-2xl);
+    animation: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 /* Basis Styles */
 body {
   background-color: var(--color-ice);
   color: var(--color-navy);
+  /* viewport-fit=cover zeichnet im Querformat bis unter die Kamera */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+/* Kein Zoom durch Doppeltippen, Zoomen mit zwei Fingern bleibt */
+a,
+button,
+input,
+select,
+textarea,
+summary,
+label {
+  touch-action: manipulation;
+}
+
+/* Als installierte App kein versehentliches Neuladen durch Ziehen */
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+/* muted ist für kleinen Text zu schwach (3,4 statt 4,5). Am Handy überall slate, der Desktop bleibt vorerst. */
+@media (width < 48rem) {
+  :root {
+    --color-muted: var(--color-slate);
+  }
 }
 
 /* Seite hinter einem offenen <dialog> nicht mitscrollen */

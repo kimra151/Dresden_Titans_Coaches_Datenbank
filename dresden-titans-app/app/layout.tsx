@@ -1,4 +1,5 @@
 // app/layout.tsx
+import type { Metadata, Viewport } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { deDE } from '@clerk/localizations';
 import { Inter, Montserrat } from 'next/font/google';
@@ -13,9 +14,18 @@ import "./globals.css";
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Coaches Vault | Dresden Titans',
   description: 'Interne Video Datenbank & Trainingsplaner',
+  // Manifest (app/manifest.ts) und favicon.ico verlinkt Next selbst
+  icons: { apple: '/icon-apple-180.png' },
+  appleWebApp: { title: 'Coaches Vault', statusBarStyle: 'default' },
+};
+
+// Ohne maximumScale und userScalable: Zoomen bleibt erlaubt
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: '#ffffff', // wie die Kopfzeile
 };
 
 const SIGNED_OUT = { isLockedOut: false, isMaintenanceForAdmin: false, announcement: null, maxVideoMB: MAX_VIDEO_MB, inactiveCategories: [] };

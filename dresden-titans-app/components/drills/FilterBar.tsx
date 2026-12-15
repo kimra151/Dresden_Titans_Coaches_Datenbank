@@ -442,7 +442,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
           // Der Inhalt füllt den Dialog ganz aus, ein direkter Treffer ist also der Hintergrund
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
-        className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl bg-white text-navy backdrop:bg-navy/50 open:animate-in open:slide-in-from-bottom open:duration-200 motion-reduce:animate-none"
+        className="sheet"
       >
         <div className="flex flex-col gap-6 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">

@@ -82,7 +82,7 @@ export default function Sidebar({
       {isMobileOpen && <div className="lg:hidden fixed inset-0 bg-navy/40 backdrop-blur-sm z-40 touch-none animate-fade motion-reduce:animate-none" onClick={() => setIsMobileOpen(false)} />}
 
       {/* Geschlossen unsichtbar, damit es am Handy niemand mit Tab oder Screenreader erreicht. Beim Öffnen sofort sichtbar, sonst nimmt es den Fokus nicht an. */}
-      <aside id="hauptmenue" aria-label="Menü" onClick={(event) => { if ((event.target as Element).closest("a")) setIsMobileOpen(false); }} className={`fixed inset-y-0 left-0 bg-white flex flex-col z-50 border-r border-neutral/60 shadow-lg duration-300 ease-in-out motion-reduce:transition-none ${isCollapsed ? "w-[80px]" : "w-[260px]"} ${isMobileOpen ? "transition-[width,translate]" : "transition-[width,translate,visibility] invisible -translate-x-full lg:visible lg:translate-x-0"}`}>
+      <aside id="hauptmenue" aria-label="Menü" onClick={(event) => { if ((event.target as Element).closest("a")) setIsMobileOpen(false); }} className={`fixed inset-y-0 left-0 bg-white flex flex-col z-50 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] border-r border-neutral/60 shadow-lg duration-300 ease-in-out motion-reduce:transition-none ${isCollapsed ? "w-[80px]" : "w-[260px]"} ${isMobileOpen ? "transition-[width,translate]" : "transition-[width,translate,visibility] invisible -translate-x-full lg:visible lg:translate-x-0"}`}>
         
         <div className={`h-[72px] flex items-center border-b border-neutral/40 ${isCollapsed ? "justify-center" : "px-5"}`}>
           <Link href="/" aria-label="Coaches Vault, zum Dashboard" className={`flex min-h-11 items-center gap-3 rounded-lg group ${FOCUS_RING}`}>

@@ -2,7 +2,7 @@
 
 Quelle der Werte ist `app/globals.css` (`@theme`, Tailwind v4). Hier steht nur, wie sie zu benutzen sind. Farben nie als Hex-Wert in Komponenten schreiben, sondern als Klasse (`bg-navy`, `shadow-navy/10`) oder `var(--color-navy)`.
 
-Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `components/pdf.ts`, `components/practice-plans/PlanPdf.tsx`, `components/admin/AnalyticsPdf.tsx` (PDF kennt kein CSS), `components/auth/titansAppearance.ts` (Login) und `components/admin/ViewsChart.tsx` (Diagramm).
+Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `components/pdf.ts`, `components/practice-plans/PlanPdf.tsx`, `components/admin/AnalyticsPdf.tsx` (PDF kennt kein CSS), `components/auth/titansAppearance.ts` (Login), `components/admin/ViewsChart.tsx` (Diagramm) sowie `app/manifest.ts` und `viewport` in `app/layout.tsx` (Farben der installierten App). Ändert sich `navy`, auch `public/icon-*.png` und `app/favicon.ico` neu erzeugen: Pokal von lucide in Weiß auf Navy.
 
 ## Farben
 
@@ -17,6 +17,8 @@ Kontrast nach WCAG, gemessen auf Weiß und auf dem Seitenhintergrund Ice. Normal
 | `slate` | `#3d5179` | 7,92 | 7,05 | Fließtext, Nebentext |
 | `muted` | `#838ba1` | 3,40 | 3,03 | Symbole, Platzhalter. Für kleinen Text zu schwach, dort `slate` |
 | `neutral` | `#d2d1d2` | 1,52 | 1,35 | Linien und Rahmen, nie Text |
+
+Unter 768 px zeigt `muted` automatisch auf `slate` (`app/globals.css`). Am Desktop bleibt der schwache Wert vorerst, neuer Text nimmt überall `slate`.
 
 `cat-orange` und `cat-orange-light` gehören nur zum Hinweis „noch leer“ auf der Startseite. Farben für Level und Status kommen aus der Tailwind-Palette.
 
@@ -33,7 +35,11 @@ Alles Tailwind-Standard, keine eigenen Werte.
 ## Seitenaufbau
 - `AppShell` setzt Ice-Hintergrund und Außenrand. Seiten setzen keinen eigenen Rand.
 - `page-container` (in `app/globals.css`): höchstens 1400 px breit, zentriert. Für Listen und Übersichten. Formulare bleiben schmaler.
-- Ebenen: Kopfzeile `z-30`, Abdunklung `z-40`, Menü `z-50`, Sprunglink `z-[60]`. Dialoge als natives `<dialog>` liegen immer darüber.
+- Ebenen: Kopfzeile `z-30`, Abdunklung `z-40`, Menü `z-50`, Sprunglink `z-[60]`. Dialoge als natives `<dialog>` liegen immer darüber. Ab Phase 3a von Epic 7: Bottom Navigation und Tablet-Leiste `z-30`, `z-40` entfällt mit der Schublade.
+- Höhe der mobilen Leisten: `topbar` (56 px) und `bottomnav` (58 px), beide samt Safe Area, als `h-topbar`, `pb-bottomnav` und so weiter. Ab Phase 3a in Gebrauch, bis dahin ist die Kopfzeile überall 72 px hoch.
+- Safe Area: Die Seite reicht bis an den Bildschirmrand (`viewport-fit=cover`). Links und rechts gleicht `body` aus. Was fest am Rand klebt, rechnet `env(safe-area-inset-*)` selbst ein.
+- Kleine Dialoge: Klasse `sheet` auf dem `<dialog>`. Unter 768 px Blatt von unten, darüber zentriert, Breite mit `md:max-w-*`. Der Inhalt braucht unten `pb-[max(1.25rem,env(safe-area-inset-bottom))]`. Vorbild: `components/drills/FilterBar.tsx`.
+- Fehlerseiten (`app/error.tsx`, `app/not-found.tsx`): eine Überschrift, ein Satz, eine Aktion, keine technische Meldung.
 - Ab 1024 px (`lg`) steht das Menü fest und lässt sich einklappen, darunter ist es eine Schublade.
 
 ## Bedienbarkeit

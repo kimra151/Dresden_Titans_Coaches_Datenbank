@@ -443,7 +443,7 @@ for (const [width, height] of SIZES) {
   });
 }
 
-test("Manifest, Icons und Viewport (nur gemessen)", async () => {
+test("Manifest, Icons und Viewport", async () => {
   const page = await openPage("coach", 390, 844);
   await visit(page, "/");
   const head = await page.evaluate(() =>
@@ -464,6 +464,30 @@ test("Manifest, Icons und Viewport (nur gemessen)", async () => {
     ),
   );
   results.push({ user: "coach", path: "/ › Kopfdaten", size: "390x844", head });
+  const viewport = head['meta[name="viewport"]'] ?? "";
+  assert.match(viewport, /viewport-fit=cover/);
+  assert.doesNotMatch(viewport, /user-scalable|maximum-scale/);
+  const manifest = await page.request.get(head['link[rel="manifest"]']!);
+  assert.equal(manifest.status(), 200);
+  const { icons } = (await manifest.json()) as { icons: { src: string }[] };
+  for (const src of [
+    ...icons.map((icon) => icon.src),
+    head['link[rel="apple-touch-icon"]']!,
+  ]) {
+    const icon = await page.request.get(src);
+    assert.equal(icon.status(), 200, src);
+    assert.equal(icon.headers()["content-type"], "image/png", src);
+  }
+  await page.context().close();
+});
+
+test("Unbekannte Adresse zeigt die eigene Seite mit Weg zurück", async () => {
+  const page = await openPage("coach", 390, 844);
+  const response = await page.goto("/gibt-es-nicht");
+  assert.equal(response?.status(), 404);
+  await page.getByRole("heading", { name: "Seite nicht gefunden" }).waitFor();
+  await page.getByRole("link", { name: "Zur Startseite" }).click();
+  await page.waitForURL(`${url}/`);
   await page.context().close();
 });
 
