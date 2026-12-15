@@ -65,7 +65,7 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "tsx": "^4.19.0",
-    "typescript": "^5"
+    "typescript": "^6"
   },
   "overrides": {
     "react": "$react",
