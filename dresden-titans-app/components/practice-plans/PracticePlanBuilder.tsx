@@ -224,7 +224,7 @@ export function PracticePlanBuilder({ plan }: { plan: PlanDetail }) {
         </SortableItems>
       )}
 
-      <div className="sticky bottom-3 z-20 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-neutral bg-white p-3 pl-5 shadow-lg">
+      <div className="sticky bottom-[calc(0.75rem+var(--spacing-bottomnav))] z-20 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-neutral bg-white p-3 pl-5 shadow-lg">
         <p className="text-[13px] font-semibold text-slate">
           <span className="font-bold text-navy">{formatMinutes(totalMinutes)}</span> · {startTime} – {addMinutes(startTime, totalMinutes)} ·{" "}
           {items.length} {items.length === 1 ? "Übung" : "Übungen"}

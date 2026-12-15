@@ -4,7 +4,7 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 
 ## Einstiegspunkte
 - `proxy.ts` – schützt alle Seiten, öffentlich sind nur Login, Registrierung und Clerk-Webhook
-- `app/layout.tsx` + `components/AppShell.tsx` – Rahmen mit `Sidebar`, `Header` und dem Formular zum Einreichen
+- `app/layout.tsx` + `components/AppShell.tsx` – Rahmen mit `Sidebar` (ab 768 px), `BottomNav` (Handy), `Header` und dem Formular zum Einreichen. Alle Menüpunkte stehen in `lib/navigation.ts`
 - `app/error.tsx`, `app/not-found.tsx` – Fehlerseiten im Rahmen; `app/manifest.ts` + `public/icon-*.png` – installierbare App
 - `app/api/webhooks/clerk/route.ts` – gleicht User aus Clerk ab, Löschen dort löscht auch die Inhalte des Users
 - `prisma/schema.prisma` – Datenmodell, Änderungen nur über `pnpm db:migrate`

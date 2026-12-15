@@ -150,8 +150,8 @@ async function visit(page: Page, path: string) {
     200,
     `${path} liefert ${response?.status()}`,
   );
-  // Der Testlogin ist bis zur Hydration gesperrt
-  await page.locator('[aria-label="Testuser"]:enabled').first().waitFor();
+  // Der Testlogin ist bis zur Hydration gesperrt. Am Handy ist er ausgeblendet, es genügt der Eintrag im DOM.
+  await page.locator('[aria-label="Testuser"]:enabled').first().waitFor({ state: "attached" });
   // Platzhalter weg und Inhalt da: Die Drill-Ansicht öffnet ihr <dialog> erst nach der Hydration
   await page.waitForFunction(() => {
     const main = document.querySelector("main");

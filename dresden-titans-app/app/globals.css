@@ -44,7 +44,7 @@
   --font-inter: var(--font-inter), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
 
-  /* Höhe der Leisten am Handy samt Safe Area, für h-, top-, pb- und scroll-pt-. Benutzt ab Phase 3a (Epic 7). */
+  /* Höhe der Leisten samt Safe Area, für h-, top-, bottom-, pb- und scroll-pt-. Werte fürs Handy, ab md und im Querformat siehe :root unten. */
   --spacing-topbar: calc(3.5rem + env(safe-area-inset-top));
   --spacing-bottomnav: calc(3.625rem + env(safe-area-inset-bottom));
 
@@ -101,6 +101,54 @@
 @keyframes sheet-in {
   from {
     transform: translateY(100%);
+  }
+}
+
+/* Großer Dialog: am Handy ganzer Bildschirm, ab md zentriert. Nur für <dialog>, Breite und Höhe ab md mit md:-Klassen. Die Safe Area setzen Kopf und Fuß im Dialog. */
+@utility dialog-full {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background-color: white;
+  color: var(--color-navy);
+
+  &::backdrop {
+    background-color: --alpha(var(--color-navy) / 50%);
+  }
+
+  @variant md {
+    margin: auto;
+    border-radius: var(--radius-3xl);
+  }
+}
+
+/* Handy quer, schmaler als md: niedrigere Leiste unten */
+@media (max-height: 500px) {
+  :root {
+    --spacing-bottomnav: calc(2.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Ab md steht das Menü links, unten bleibt nur die Safe Area */
+@media (min-width: 48rem) {
+  :root {
+    --spacing-topbar: calc(4.5rem + env(safe-area-inset-top));
+    --spacing-bottomnav: env(safe-area-inset-bottom);
+  }
+}
+
+/* Sprungziele und fokussierte Felder landen nicht unter den Leisten.
+   Oben als Abstand am Ziel: Als scroll-padding verschiebt der Wert die Seite beim Tippen in der
+   Kopfzeile, und Next springt beim Öffnen eines Dialogs nach oben. */
+html {
+  scroll-padding-bottom: var(--spacing-bottomnav);
+}
+@layer base {
+  main, main :is(a, button, input, select, textarea, summary, [id], [tabindex]) {
+    scroll-margin-top: var(--spacing-topbar);
   }
 }
 

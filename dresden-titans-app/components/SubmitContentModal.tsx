@@ -225,10 +225,10 @@ export default function SubmitContentModal({ isOpen, onClose, revision, onResubm
       // Neben dem Feld losgelassen, würde der Browser das Video öffnen und die App verlassen
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => event.preventDefault()}
-      className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-3xl bg-white text-navy shadow-2xl backdrop:bg-navy/60 backdrop:backdrop-blur-sm"
+      className="dialog-full md:h-fit md:max-h-[90dvh] md:w-[calc(100%-1.5rem)] md:max-w-2xl md:shadow-2xl"
     >
-      <div className="flex max-h-[90dvh] flex-col">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral/60 py-3 pl-5 pr-3 sm:pl-8">
+      <div className="flex h-full flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:h-auto md:max-h-[90dvh] md:px-0">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral/60 pb-3 pl-5 pr-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pl-8 md:pt-3">
           <h2 id={titleId} className="font-montserrat text-lg font-bold">
             {revision ? "Drill überarbeiten" : "Drill einreichen"}
           </h2>
@@ -237,14 +237,14 @@ export default function SubmitContentModal({ isOpen, onClose, revision, onResubm
             onClick={close}
             disabled={isSending}
             aria-label="Schließen"
-            className={`rounded-full p-2.5 text-slate transition-colors hover:bg-ice hover:text-navy disabled:invisible ${FOCUS_RING}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-slate transition-colors hover:bg-ice hover:text-navy disabled:invisible ${FOCUS_RING}`}
           >
             <X size={20} aria-hidden />
           </button>
         </header>
 
         {isDone ? (
-          <div className="flex flex-col items-center gap-4 overflow-y-auto px-5 py-12 text-center sm:px-8">
+          <div className="flex flex-col items-center gap-4 overflow-y-auto px-5 py-12 pb-[calc(3rem+env(safe-area-inset-bottom))] text-center sm:px-8 md:pb-12">
             <CheckCircle2 size={48} className="text-emerald-600" aria-hidden />
             <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
               Danke, dein Drill ist {revision && "erneut "}eingereicht
@@ -303,7 +303,7 @@ export default function SubmitContentModal({ isOpen, onClose, revision, onResubm
               {preview && video && <Preview drill={preview} videoUrl={video.previewUrl} />}
             </div>
 
-            <footer className="shrink-0 border-t border-neutral/60 bg-slate-50 px-5 py-4 sm:px-8">
+            <footer className="shrink-0 border-t border-neutral/60 bg-slate-50 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-8 md:pb-4">
               {submitError && (
                 <p role="alert" className="mb-3 flex items-start gap-2 text-sm font-semibold text-red-700">
                   <AlertCircle size={18} className="shrink-0" aria-hidden />

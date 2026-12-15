@@ -52,7 +52,7 @@ export function DuplicatePlanButton({ plan, isIconOnly = false, onBefore }: Dupl
         ref={dialogRef}
         aria-label="Trainingsplan duplizieren"
         onClose={() => setError("")}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-5 text-navy shadow-2xl backdrop:bg-navy/60"
+        className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-sm md:shadow-2xl"
       >
         <form onSubmit={duplicate} className="space-y-4">
           <h2 className="break-words font-montserrat text-lg font-bold">„{plan.title}“ duplizieren</h2>
@@ -73,10 +73,10 @@ export function DuplicatePlanButton({ plan, isIconOnly = false, onBefore }: Dupl
             </p>
           )}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => dialogRef.current?.close()} className={SECONDARY}>
+            <button type="button" onClick={() => dialogRef.current?.close()} className={`${SECONDARY} min-h-11`}>
               Abbrechen
             </button>
-            <button type="submit" disabled={isCopying} className={PRIMARY}>
+            <button type="submit" disabled={isCopying} className={`${PRIMARY} min-h-11`}>
               {isCopying && <Loader2 size={16} className="animate-spin" aria-hidden />}
               Kopie anlegen
             </button>

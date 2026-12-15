@@ -1,40 +1,49 @@
 "use client";
 
-import { useState, useEffect, useRef, type FormEvent, type RefObject } from "react";
+import { useState, useEffect, useRef, type FormEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { useRole } from "@/app/hooks/useRole";
 import { addRecentSearch } from "@/lib/recent-searches";
-import { breadcrumbs } from "@/lib/breadcrumbs";
-import { Search, Menu, Command, ChevronRight, PlusCircle, CircleUser } from "lucide-react";
+import { breadcrumbs, topBar } from "@/lib/breadcrumbs";
+import { Search, Command, ChevronRight, ChevronLeft, Plus, X, CircleUser } from "lucide-react";
 
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
 
-export default function Header({
-  onMenuClick,
-  isMenuOpen,
-  menuButtonRef,
-  onSubmitClick,
-}: {
-  onMenuClick: () => void;
-  isMenuOpen: boolean;
-  menuButtonRef: RefObject<HTMLButtonElement | null>;
-  onSubmitClick: () => void;
-}) {
+export default function Header({ onSubmitClick }: { onSubmitClick: () => void }) {
   const pathname = usePathname();
   const { user } = useUser();
   const { can } = useRole();
   const [isScrolled, setIsScrolled] = useState(false);
+  // Unter md klappt die Suche das Formular in der Top-Bar auf
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setSearchOpen(false);
+  }
   const router = useRouter();
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // Fokus ins Feld beim Öffnen, beim Schließen zurück aufs Symbol
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus();
+    else if (wasOpen.current) searchButtonRef.current?.focus();
+    wasOpen.current = searchOpen;
+  }, [searchOpen]);
 
   // ⌘K oder Strg+K springt ins Suchfeld
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
       event.preventDefault();
-      searchRef.current?.select();
+      // Unter md ist das Feld ausgeblendet, bis die Suche offen ist. Die Bibliothek hat dort ihr eigenes.
+      if (searchRef.current?.offsetParent) searchRef.current.select();
+      else if (searchButtonRef.current) setSearchOpen(true);
+      else document.querySelector<HTMLInputElement>('main input[type="search"]')?.select();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -49,6 +58,20 @@ export default function Header({
     // In der Bibliothek steht der Begriff im Suchfeld der Filterleiste
     event.currentTarget.reset();
     searchRef.current?.blur();
+    setSearchOpen(false);
+  }
+
+  // Kam man von genau diesem Pfad, geht Zurück im Verlauf: Filter und Scrollposition bleiben
+  function handleBack(event: MouseEvent, back: string) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const { navigation } = window as Window & { navigation?: { currentEntry: { index: number } | null; entries(): { url: string | null }[] } };
+    const index = navigation?.currentEntry?.index ?? -1;
+    const previous = index > 0 ? navigation?.entries()[index - 1]?.url : null;
+    if (!previous) return;
+    const url = new URL(previous);
+    if (url.origin !== location.origin || url.pathname !== back) return;
+    event.preventDefault();
+    router.back();
   }
 
   // Erkennt, ob der User gescrollt hat (für subtilen Schatten)
@@ -59,25 +82,23 @@ export default function Header({
   }, []);
 
   const crumbs = breadcrumbs(pathname);
+  const { title, back } = topBar(pathname);
 
   return (
     <header
-      className={`sticky top-0 z-30 h-[72px] flex items-center gap-4 px-4 md:px-8 
+      className={`sticky top-0 z-30 h-topbar flex items-center gap-2 md:gap-4 pt-[env(safe-area-inset-top)] px-4 md:px-8
       bg-white border-b transition-all duration-300
-      ${isScrolled ? "border-neutral/60 shadow-sm" : "border-neutral/40"}`}
+      ${isScrolled ? "border-neutral/60 shadow-sm" : "border-neutral md:border-neutral/40"}`}
     >
-      {/* Mobile Menu Trigger */}
-      <button
-        ref={menuButtonRef}
-        type="button"
-        onClick={onMenuClick}
-        aria-expanded={isMenuOpen}
-        aria-controls="hauptmenue"
-        className={`lg:hidden flex size-11 shrink-0 items-center justify-center -ml-2 rounded-lg hover:bg-ice text-slate transition-colors ${FOCUS_RING}`}
-        aria-label="Menü öffnen"
-      >
-        <Menu size={22} />
-      </button>
+      {/* Titel unter md, Zurück zum Bereich bis lg: erst dort gibt es die Brotkrumen */}
+      <div className={`flex min-w-0 items-center max-md:flex-1 ${searchOpen ? "max-md:hidden" : ""} ${back ? "lg:hidden" : "md:hidden"}`}>
+        {back && (
+          <Link href={back} onClick={(event) => handleBack(event, back)} aria-label={`Zurück zu ${title}`} className={`-ml-3 flex size-11 shrink-0 items-center justify-center rounded-xl text-navy active:bg-ice ${FOCUS_RING}`}>
+            <ChevronLeft size={22} aria-hidden />
+          </Link>
+        )}
+        <span className="md:hidden truncate font-montserrat text-xl font-bold text-navy">{title}</span>
+      </div>
 
       {/* Breadcrumbs (Orientierung) */}
       <nav aria-label="Brotkrumen" className="hidden lg:block">
@@ -100,8 +121,8 @@ export default function Header({
       </nav>
 
       {/* Drill-Suche, führt in die Bibliothek */}
-      <div className="flex-1 flex justify-center min-w-0">
-        <form role="search" aria-label="Drill-Suche" onSubmit={handleSearch} className="relative w-full max-w-md group">
+      <div className={`flex-1 flex items-center justify-center min-w-0 ${searchOpen ? "" : "max-md:hidden"}`}>
+        <form role="search" aria-label="Drill-Suche" onSubmit={handleSearch} onKeyDown={(event) => { if (event.key === "Escape" && searchOpen) setSearchOpen(false); }} className="relative w-full max-w-md group">
           <Search
             size={16}
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-primary transition-colors"
@@ -124,24 +145,28 @@ export default function Header({
             <Command size={10} /> K
           </kbd>
         </form>
+        <button type="button" onClick={() => setSearchOpen(false)} aria-label="Suche schließen" className={`md:hidden -mr-3 flex size-11 shrink-0 items-center justify-center rounded-xl text-navy active:bg-ice ${FOCUS_RING}`}>
+          <X size={22} aria-hidden />
+        </button>
       </div>
 
-      {/* Action Buttons (Rechts) */}
-      <div className="flex items-center gap-2 md:gap-3">
-        {/* Quick Add Button (Mobile) */}
-        {can("CAN_UPLOAD") && (
-          <button
-            type="button"
-            onClick={onSubmitClick}
-            className={`lg:hidden flex size-11 items-center justify-center rounded-lg bg-primary text-white shadow-sm hover:bg-navy transition-colors ${FOCUS_RING}`}
-            aria-label="Drill einreichen"
-          >
-            <PlusCircle size={20} />
+      {/* Symbole unter md */}
+      <div className={`${searchOpen ? "hidden" : "flex"} md:hidden items-center`}>
+        {pathname !== "/drills" && (
+          <button ref={searchButtonRef} type="button" onClick={() => setSearchOpen(true)} aria-label="Suche öffnen" className={`flex size-11 items-center justify-center rounded-xl text-navy active:bg-ice ${FOCUS_RING}`}>
+            <Search size={22} aria-hidden />
           </button>
         )}
+        {can("CAN_UPLOAD") && (
+          <button type="button" onClick={onSubmitClick} aria-label="Drill einreichen" className={`-mr-3 flex size-11 items-center justify-center rounded-xl text-navy active:bg-ice ${FOCUS_RING}`}>
+            <Plus size={22} aria-hidden />
+          </button>
+        )}
+      </div>
 
+      <div className="flex items-center gap-2 md:gap-3">
         {/* User Avatar */}
-        <div className="flex items-center gap-2 p-1 pr-2">
+        <div className="max-md:hidden flex items-center gap-2 p-1 pr-2">
           <UserButton>
             <UserButton.MenuItems>
               <UserButton.Link label="Mein Profil" labelIcon={<CircleUser size={16} />} href="/profile" />

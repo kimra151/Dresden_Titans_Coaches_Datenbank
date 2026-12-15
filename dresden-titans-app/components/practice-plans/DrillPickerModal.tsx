@@ -122,12 +122,12 @@ export function DrillPickerModal({ onClose, onAdd, existingDrillIds }: DrillPick
         // Das Aufräumen des Effekts schließt auch, im Strict Mode gleich nach dem Öffnen
         if (dialogRef.current?.open === false) onClose();
       }}
-      className="m-auto h-[85dvh] max-h-none w-[calc(100%-1.5rem)] max-w-3xl overflow-hidden rounded-3xl bg-white text-navy shadow-2xl backdrop:bg-navy/60"
+      className="dialog-full md:h-[85dvh] md:w-[calc(100%-1.5rem)] md:max-w-3xl md:shadow-2xl"
     >
-      <div className="flex h-full flex-col">
-        <header className="flex shrink-0 items-center justify-between border-b border-neutral/60 py-2 pl-5 pr-3">
+      <div className="flex h-full flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:px-0">
+        <header className="flex shrink-0 items-center justify-between border-b border-neutral/60 pb-2 pl-5 pr-3 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pt-2">
           <h2 className="font-montserrat text-lg font-bold">Drills hinzufügen</h2>
-          <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Schließen" className={ICON_BUTTON}>
+          <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Schließen" className={`${ICON_BUTTON} flex h-11 w-11 items-center justify-center`}>
             <X size={20} aria-hidden />
           </button>
         </header>
@@ -205,7 +205,7 @@ export function DrillPickerModal({ onClose, onAdd, existingDrillIds }: DrillPick
           </p>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-4">
           {isLoading ? (
             <Loader2 size={24} className="mx-auto mt-12 animate-spin text-slate" aria-hidden />
           ) : (

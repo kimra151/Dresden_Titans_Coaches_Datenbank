@@ -33,12 +33,14 @@ Alles Tailwind-Standard, keine eigenen Werte.
 ## Seitenaufbau
 - `AppShell` setzt Ice-Hintergrund und Außenrand. Seiten setzen keinen eigenen Rand.
 - `page-container` (in `app/globals.css`): höchstens 1400 px breit, zentriert. Für Listen und Übersichten. Formulare bleiben schmaler.
-- Ebenen: Kopfzeile `z-30`, Abdunklung `z-40`, Menü `z-50`, Sprunglink `z-[60]`. Dialoge als natives `<dialog>` liegen immer darüber. Ab Phase 3a von Epic 7: Bottom Navigation und Tablet-Leiste `z-30`, `z-40` entfällt mit der Schublade.
-- Höhe der mobilen Leisten: `topbar` (56 px) und `bottomnav` (58 px), beide samt Safe Area, als `h-topbar`, `pb-bottomnav` und so weiter. Ab Phase 3a in Gebrauch, bis dahin ist die Kopfzeile überall 72 px hoch.
+- Ebenen: Kopfzeile, Bottom Navigation und Tablet-Leiste `z-30`, Menü am Desktop und Popups aus `components/ui/` `z-50`, Sprunglink `z-[60]`. Dialoge als natives `<dialog>` liegen immer darüber.
+- Höhe der Leisten: `topbar` (56 px, ab `md` 72 px) und `bottomnav` (58 px, am Handy quer 44 px, ab `md` 0), beide samt Safe Area, als `h-topbar`, `top-topbar`, `pb-bottomnav` und so weiter. Was oben klebt, nimmt `top-topbar`. Was unten klebt oder fixiert ist, rechnet `var(--spacing-bottomnav)` zu seinem Abstand dazu. Feste Pixelwerte liegen sonst unter einer Leiste.
+- Kein `scroll-padding-top` auf `html`: Die Seite rutscht sonst beim Tippen in der Kopfzeile, und Next springt beim Öffnen eines Dialogs nach oben. Ziele in `main` haben stattdessen `scroll-margin-top` (`app/globals.css`).
 - Safe Area: Die Seite reicht bis an den Bildschirmrand (`viewport-fit=cover`). Links und rechts gleicht `body` aus. Was fest am Rand klebt, rechnet `env(safe-area-inset-*)` selbst ein.
 - Kleine Dialoge: Klasse `sheet` auf dem `<dialog>`. Unter 768 px Blatt von unten, darüber zentriert, Breite mit `md:max-w-*`. Der Inhalt braucht unten `pb-[max(1.25rem,env(safe-area-inset-bottom))]`. Vorbild: `components/drills/FilterBar.tsx`.
+- Große Dialoge: Klasse `dialog-full`. Unter 768 px ganzer Bildschirm, darüber zentriert mit `md:`-Klassen für Breite und Höhe. Kopf und Fuß setzen die Safe Area selbst. Vorbild: `components/drills/DrillDialog.tsx`.
 - Fehlerseiten (`app/error.tsx`, `app/not-found.tsx`): eine Überschrift, ein Satz, eine Aktion, keine technische Meldung.
-- Ab 1024 px (`lg`) steht das Menü fest und lässt sich einklappen, darunter ist es eine Schublade.
+- Navigation: unter 768 px Top-Bar und Bottom Navigation, der Rest steht unter „Mehr“. Ab 768 px (`md`) Leiste links mit 80 px und Kurznamen, ab 1024 px (`lg`) das ganze Menü, einklappbar und bei Touch anfangs eingeklappt. Alle lesen `lib/navigation.ts`, neue Bereiche nur dort eintragen.
 
 ## Bedienbarkeit
 - Fokusring: `outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40`.

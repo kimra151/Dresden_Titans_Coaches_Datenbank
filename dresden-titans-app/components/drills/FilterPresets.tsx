@@ -127,7 +127,7 @@ export function FilterPresets({ canManage, filters, onApply, onFocusLost, ...loa
       <dialog
         ref={dialogRef}
         aria-labelledby="save-search-title"
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-5 text-navy shadow-2xl backdrop:bg-navy/60"
+        className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-sm md:shadow-2xl"
       >
         {openCount > 0 && (
           <SaveForm
@@ -277,10 +277,10 @@ function SaveForm({
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className={SECONDARY}>
+        <button type="button" onClick={onCancel} className={`${SECONDARY} min-h-11`}>
           Abbrechen
         </button>
-        <button type="submit" disabled={isSaving} className={PRIMARY}>
+        <button type="submit" disabled={isSaving} className={`${PRIMARY} min-h-11`}>
           {isSaving && <Loader2 size={16} className="animate-spin" aria-hidden />}
           Speichern
         </button>

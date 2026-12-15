@@ -105,8 +105,8 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
 
   return (
     <section aria-label="Drills" aria-busy={isPending} className="rounded-2xl border border-neutral/60 bg-white shadow-sm">
-      {/* Immer sichtbar, damit die Tabelle beim ersten Haken nicht springt. 72px ist die Höhe der Kopfzeile. */}
-      <div className="sticky top-[72px] z-10 flex min-h-14 flex-wrap items-center gap-2 rounded-t-2xl border-b border-neutral/60 bg-white p-3">
+      {/* Immer sichtbar, damit die Tabelle beim ersten Haken nicht springt. top-topbar ist die Höhe der Kopfzeile. */}
+      <div className="sticky top-topbar z-10 flex min-h-14 flex-wrap items-center gap-2 rounded-t-2xl border-b border-neutral/60 bg-white p-3">
         <span className="mr-auto text-sm font-bold text-navy tabular-nums">{selected.length} ausgewählt</span>
         {filters.trash ? (
           <button

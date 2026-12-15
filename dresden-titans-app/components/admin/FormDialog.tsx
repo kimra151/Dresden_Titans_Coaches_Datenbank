@@ -28,7 +28,7 @@ export function FormDialog({ title, submitLabel, onSubmit, onClosed, children }:
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClosed}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-navy shadow-2xl backdrop:bg-navy/60 sm:p-6"
+      className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-md md:p-6 md:shadow-2xl"
     >
       <form
         onSubmit={(event) => {
@@ -53,14 +53,14 @@ export function FormDialog({ title, submitLabel, onSubmit, onClosed, children }:
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-xl border border-neutral px-4 py-2.5 text-sm font-bold text-slate outline-none hover:bg-ice focus-visible:ring-[3px] focus-visible:ring-primary/40"
+            className="min-h-11 rounded-xl border border-neutral px-4 py-2.5 text-sm font-bold text-slate outline-none hover:bg-ice focus-visible:ring-[3px] focus-visible:ring-primary/40"
           >
             Abbrechen
           </button>
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-navy px-4 py-2.5 text-sm font-bold text-white outline-none hover:bg-primary focus-visible:ring-[3px] focus-visible:ring-primary/40 disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-navy px-4 py-2.5 text-sm font-bold text-white outline-none hover:bg-primary focus-visible:ring-[3px] focus-visible:ring-primary/40 disabled:opacity-60"
           >
             {isPending ? "Speichert…" : submitLabel}
           </button>

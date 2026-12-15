@@ -89,7 +89,7 @@ export function ReviewBoard({ board: savedBoard }: { board: Board }) {
       {/* Liegt immer im Dokument, sonst lesen Screenreader die erste Meldung nicht vor. Schwebt, damit das Board nicht springt. */}
       <p
         role="status"
-        className={`fixed inset-x-4 bottom-4 z-20 mx-auto w-fit break-words rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg empty:p-0 ${
+        className={`fixed inset-x-4 bottom-[calc(1rem+var(--spacing-bottomnav))] z-20 mx-auto w-fit break-words rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg empty:p-0 ${
           message?.isError ? "bg-red-700" : "bg-navy"
         }`}
       >

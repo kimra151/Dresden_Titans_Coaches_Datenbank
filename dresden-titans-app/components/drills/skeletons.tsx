@@ -126,15 +126,15 @@ export function FilterBarSkeleton() {
 /** Geöffneter Drill, siehe DrillDialog und DrillDetailModal. Blendet ein, der Dialog danach nicht mehr. */
 export function DrillDetailSkeleton() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 animate-in fade-in duration-200 motion-reduce:animate-none">
       <p role="status" className="sr-only">
         Drill wird geladen…
       </p>
       <div
         aria-hidden
-        className="flex h-[90dvh] w-[calc(100%-1.5rem)] max-w-6xl flex-col overflow-hidden rounded-3xl bg-slate-50 shadow-2xl sm:w-[calc(100%-3rem)]"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-white md:h-[90dvh] md:w-[calc(100%-3rem)] md:max-w-6xl md:rounded-3xl md:bg-slate-50 md:shadow-2xl"
       >
-        <div className="flex h-[57px] shrink-0 items-center gap-2 border-b border-neutral/60 bg-white px-5 sm:px-6">
+        <div className="flex h-[calc(61px+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-neutral/60 bg-white px-5 pt-[env(safe-area-inset-top)] md:h-[61px] md:px-6 md:pt-0">
           <Bone className="h-[26px] w-24 rounded-lg" />
           <Bone className="h-[26px] w-20 rounded-lg" />
         </div>

@@ -253,7 +253,7 @@ function Toast({ message, onDone }: { message: { text: string } | null; onDone: 
         ref={ref}
         popover="manual"
         aria-hidden
-        className="pointer-events-none inset-x-0 top-auto bottom-6 mx-auto max-w-[calc(100vw-2rem)] rounded-xl bg-navy px-4 py-3 text-[13px] font-semibold break-words text-white shadow-xl"
+        className="pointer-events-none inset-x-0 top-auto bottom-[calc(1.5rem+var(--spacing-bottomnav))] mx-auto max-w-[calc(100vw-2rem)] rounded-xl bg-navy px-4 py-3 text-[13px] font-semibold break-words text-white shadow-xl"
       >
         <span className="flex items-center gap-2">
           <Check size={16} className="shrink-0" />
