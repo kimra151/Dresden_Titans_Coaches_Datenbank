@@ -51,3 +51,14 @@ INSERT INTO "PracticePlan"("id","title","team","date","authorId","updatedAt") VA
 ('tp1','Training U14','U14',current_date+1,'u2',now()),('tp2','Vorlage ohne Datum',NULL,NULL,'u2',now());
 INSERT INTO "PracticePlanItem"("id","planId","drillId","customTitle","duration","order") VALUES
 ('ti1','tp1',NULL,'Aufwärmen',10,0),('ti2','tp1','d1','Testdrill 1',20,1),('ti3','tp2','d3','Testdrill 3',15,0);
+
+-- Resources und Fortbildungen: je Art ein bis zwei, Kims Fortbildung c1 ist schon gesehen
+INSERT INTO "Resource"("id","kind","category","title","description","source","duration","url","updatedAt","createdAt") VALUES
+('r_tool1','TOOL','CLUB','Trainingsplan-Vorlage','Vorlage für 90 Minuten.',NULL,NULL,'https://example.com/plan',now(),now()-interval '1 day'),
+('r_tool2','TOOL','CLUB','Spielregeln Jugend',NULL,'DBB',NULL,'https://example.com/regeln.pdf',now(),now()-interval '2 days'),
+('r_vid1','VIDEO','TACTICS','Transition Offense erklärt','Kurzes Lehrvideo.','Beispielkanal',12,'https://www.youtube.com/watch?v=dQw4w9WgXcQ',now(),now()-interval '3 days'),
+('r_pap1','PAPER','LEARNING','Constraints-Led Approach im Nachwuchs',NULL,'Beispiel-Journal 2025',NULL,'https://example.com/studie',now(),now()-interval '4 days'),
+('r_book1','BOOK','LEARNING','Wie wir Bewegung lernen','Einführung ohne Link.','Beispiel Autor',NULL,NULL,now(),now()-interval '5 days'),
+('c1','CLINIC','TACTICS','Fortbildung Pick and Roll','Gesehen von Kim.','Beispiel Referent',45,'https://vimeo.com/12345678',now(),now()-interval '6 days'),
+('c2','CLINIC','ATHLETICS','Fortbildung Belastungssteuerung',NULL,'Beispiel Referent',90,'https://example.com/fortbildung',now(),now()-interval '7 days');
+INSERT INTO "ResourceSeen"("userId","resourceId") VALUES ('u2','c1');

@@ -1,0 +1,82 @@
+import type { ResourcesResult } from "@/lib/actions/resources";
+import { resourcesHref, type ResourceFilters, type Scope } from "@/lib/resources";
+import type { ResourceKind } from "@prisma/client";
+import { EmptyState } from "@/components/drills/EmptyState";
+import { ErrorState } from "@/components/drills/ErrorState";
+import { ResourceCard } from "./ResourceCard";
+
+const GRID = "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5";
+const SECTIONS: { kind: ResourceKind; title: string }[] = [
+  { kind: "TOOL", title: "Schnellzugriff" },
+  { kind: "VIDEO", title: "Videos" },
+  { kind: "PAPER", title: "Studien" },
+  { kind: "BOOK", title: "Bücher" },
+];
+
+export function ResourceList({ result, scope, filters }: { result: ResourcesResult; scope: Scope; filters: ResourceFilters }) {
+  if (!result.success) return <ErrorState message={result.error} />;
+  const { items, canManage, truncated } = result;
+  const noun = scope === "masterclasses" ? "Fortbildungen" : "Einträge";
+
+  if (items.length === 0) {
+    if (filters.search || filters.kind || filters.category || filters.unseen) {
+      return (
+        <EmptyState
+          title="Keine Treffer"
+          text={filters.search ? `Zu „${filters.search}“ gibt es mit diesen Filtern nichts. Prüfe die Schreibweise oder nimm weniger Wörter.` : "Für deine aktuellen Filter gibt es keine Einträge."}
+          action={{ href: resourcesHref(scope, {}), label: "Filter zurücksetzen" }}
+        />
+      );
+    }
+    return (
+      <EmptyState
+        title={`Noch keine ${noun} eingetragen`}
+        text={canManage ? "Mit „Hinzufügen“ legst du den ersten Eintrag an." : "Sobald ein Admin etwas einträgt, erscheint es hier."}
+      />
+    );
+  }
+
+  const count = (
+    <div className="mb-6 px-1 leading-5">
+      <p className="text-[13px] font-medium text-slate">
+        <span className="font-bold text-navy">{items.length}</span> {items.length === 1 ? "Eintrag" : "Einträge"} gefunden
+        {truncated && " (die neuesten, es gibt mehr: Suche oder Filter eingrenzen)"}
+      </p>
+    </div>
+  );
+
+  if (scope === "masterclasses") {
+    return (
+      <>
+        {count}
+        <div className={GRID}>
+          {items.map((resource, index) => (
+            <ResourceCard key={resource.id} resource={resource} index={index} canManage={canManage} />
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {count}
+      {SECTIONS.map(({ kind, title }) => {
+        const inSection = items.filter((resource) => resource.kind === kind);
+        if (inSection.length === 0) return null;
+        return (
+          <section key={kind} aria-labelledby={`abschnitt-${kind}`} className="mb-10">
+            <h2 id={`abschnitt-${kind}`} className="mb-4 px-1 font-montserrat text-lg font-bold uppercase tracking-tight text-navy">
+              {title}
+            </h2>
+            <div className={GRID}>
+              {inSection.map((resource, index) => (
+                <ResourceCard key={resource.id} resource={resource} index={index} canManage={canManage} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </>
+  );
+}

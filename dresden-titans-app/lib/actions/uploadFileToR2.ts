@@ -1,7 +1,9 @@
 "use server";
 
+import { z } from "zod";
 import { createUploadTarget, type UploadTarget } from "@/lib/r2";
-import { getCurrentUser, isLockedOut } from "@/lib/auth";
+import { actionError, getCurrentUser, isLockedOut, requireUser } from "@/lib/auth";
+import { pdfFileError } from "@/lib/resources";
 import { getSystemSettings } from "@/lib/system-settings";
 import { parseRole, roleHas } from "@/lib/roles";
 import { posterFileError, videoFileError } from "@/lib/validations/drill";
@@ -60,5 +62,27 @@ export async function getUploadTargets(video: FileInfo, poster: FileInfo | null)
     // Der Link entsteht ohne Anfrage an R2: Hier landen vor allem fehlende Umgebungsvariablen
     console.error("[getUploadTargets] Fehler:", error);
     return { success: false, error: "Der Upload konnte nicht vorbereitet werden. Bitte versuche es später erneut." };
+  }
+}
+
+const fileInfoSchema = z.object({ type: z.string(), size: z.number() });
+
+export type PdfUploadTargetResult = { success: true; target: UploadTarget } | { success: false; error: string };
+
+/** Upload-Link für ein PDF bei Resources und Fortbildungen. Nur Admins, die Datei geht nie durch den Server. */
+export async function getPdfUploadTarget(file: FileInfo): Promise<PdfUploadTargetResult> {
+  try {
+    const user = await requireUser("CAN_ADMIN");
+    const parsed = fileInfoSchema.safeParse(file);
+    if (!parsed.success) return { success: false, error: "Ungültige Datei." };
+    const fileError = pdfFileError(parsed.data);
+    if (fileError) return { success: false, error: fileError };
+
+    const wait = secondsToWait(user.id);
+    if (wait > 0) return { success: false, error: `Zu viele Upload-Versuche. Bitte in ${wait} s erneut versuchen.` };
+
+    return { success: true, target: await createUploadTarget("documents", user.id, parsed.data) };
+  } catch (error) {
+    return { success: false, error: actionError("getPdfUploadTarget", error, "Der Upload konnte nicht vorbereitet werden. Bitte versuche es später erneut.") };
   }
 }

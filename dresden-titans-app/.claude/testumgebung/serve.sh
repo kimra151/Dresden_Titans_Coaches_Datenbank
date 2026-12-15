@@ -16,9 +16,12 @@ if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null ||
 fi
 echo $$ >"$root/serve.pid"
 
-# Leere Umgebung: Zugangsdaten aus der Shell erreichen die Kopie nicht
+# Leere Umgebung: Zugangsdaten aus der Shell erreichen die Kopie nicht. R2 ist erfunden (.invalid gibt es nie),
+# Upload-Links entstehen trotzdem, und die Browser-Tests fangen das Hochladen ab.
 clean() { env -i PATH="$PATH" HOME="$HOME" LC_ALL="$LC_ALL" NEXT_TELEMETRY_DISABLED=1 \
-  DATABASE_URL="$db" DIRECT_URL="$db" NEXT_PUBLIC_URL="http://localhost:$port" "$@"; }
+  DATABASE_URL="$db" DIRECT_URL="$db" NEXT_PUBLIC_URL="http://localhost:$port" \
+  R2_ENDPOINT=https://r2.invalid R2_PUBLIC_DOMAIN=https://dateien.invalid R2_BUCKET_NAME=test \
+  R2_ACCESS_KEY_ID=test R2_SECRET_ACCESS_KEY=test "$@"; }
 sql() { psql -h 127.0.0.1 -p "$dbport" -U postgres -qX -v ON_ERROR_STOP=1 "$@"; }
 
 server=

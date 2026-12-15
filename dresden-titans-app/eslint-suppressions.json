@@ -1,9 +1,4 @@
 {
-  "app/resources/page.tsx": {
-    "react/no-unescaped-entities": {
-      "count": 2
-    }
-  },
   "app/toolbox/plans/page.tsx": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
@@ -14,7 +9,7 @@
   },
   "components/Sidebar.tsx": {
     "react-hooks/static-components": {
-      "count": 14
+      "count": 12
     }
   },
   "lib/actions/playlists.ts": {

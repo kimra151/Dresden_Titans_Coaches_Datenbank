@@ -33,7 +33,7 @@ Im Zweifel entscheidet, was A bis C schneller macht.
 1. Offene Änderungen der Karten 10.4 bis 10.6 sind committet. Sonst anhalten und nachfragen.
 2. Eigener Branch `epic-7-mobile`. Ein Commit je Phase, nicht pushen.
 3. **Hänger beim Neuladen** (`docs/PROBLEME.md`) ist geklärt oder bewusst zurückgestellt. Mehr Navigationslinks und Übergänge können ihn verstärken.
-4. Tote Links bereinigen: `/plans` auf der Startseite meint `/practice-plans`, `/movement` und `/workouts` haben keine Seite und kommen nicht in die mobile Navigation.
+4. Tote Links bereinigen: `/plans` auf der Startseite meint `/practice-plans`, `/movement` und `/workouts` haben keine Seite, sind aus der Sidebar entfernt und kommen nicht in die mobile Navigation.
 
 **Entscheidungen des Nutzers** (Vorschlag gilt, wenn er beim Go nichts anderes sagt):
 

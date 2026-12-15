@@ -9,6 +9,7 @@ import { getUploadTargets } from "@/lib/actions/uploadFileToR2";
 import type { Drill } from "@/lib/types/drill";
 import { checkDrillForm, drillToForm, EMPTY_DRILL_FORM, type DrillForm, type DrillFormData, type DrillFormErrors } from "@/lib/drill-form";
 import { createPoster } from "@/lib/video-poster";
+import { uploadFile } from "@/lib/upload";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
 import { DRILL_LIMITS, VIDEO_TYPES, videoFileError } from "@/lib/validations/drill";
 import { useAppSettings } from "@/components/AppSettingsContext";
@@ -34,22 +35,6 @@ interface Video {
   file?: File; // fehlt beim Überarbeiten, solange das bisherige Video bleibt
   previewUrl: string; // zeigt auf die lokale Datei, sonst auf R2
   uploaded?: { videoUrl: string; posterImage: string | null }; // gesetzt, sobald die Dateien auf R2 liegen
-}
-
-/** Mit XMLHttpRequest, weil fetch keinen Fortschritt beim Hochladen meldet */
-function uploadFile(url: string, file: Blob, signal: AbortSignal, onProgress?: (percent: number) => void) {
-  return new Promise<void>((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    request.open("PUT", url);
-    request.setRequestHeader("Content-Type", file.type);
-    request.upload.onprogress = ({ loaded, total }) => onProgress?.(Math.floor((loaded / total) * 100));
-    request.onload = () =>
-      request.status >= 200 && request.status < 300 ? resolve() : reject(new Error(`Upload: HTTP ${request.status}`));
-    request.onerror = () => reject(new Error("Upload: keine Verbindung"));
-    request.onabort = () => reject(signal.reason);
-    signal.addEventListener("abort", () => request.abort(), { once: true });
-    request.send(file);
-  });
 }
 
 interface SubmitContentModalProps {

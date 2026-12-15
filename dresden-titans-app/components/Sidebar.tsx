@@ -7,7 +7,7 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { useRole } from "@/app/hooks/useRole";
 import { ROLE_LABELS } from "@/lib/roles";
 import {
-  LayoutDashboard, BookOpen, PlayCircle, Activity, Dumbbell, GraduationCap,
+  LayoutDashboard, BookOpen, PlayCircle, GraduationCap,
   Calendar, PlusCircle, Settings, ChevronDown, ShieldCheck,
   LogOut, Trophy, PanelLeftClose, PanelLeftOpen, ListVideo
 } from "lucide-react";
@@ -95,8 +95,6 @@ export default function Sidebar({
           </nav>
           <Section title="Player Development" sectionKey="playerDev">
             <NavItem href="/drills" icon={<PlayCircle size={18} />} label="Drills & Games" />
-            <NavItem href="/movement" icon={<Activity size={18} />} label="Movement & Athletic" />
-            <NavItem href="/workouts" icon={<Dumbbell size={18} />} label="Athletik-Workouts" />
           </Section>
           <Section title="Toolbox" sectionKey="toolbox">
             <NavItem href="/playlists" icon={<ListVideo size={18} />} label="Meine Playlists" />

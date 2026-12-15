@@ -1,3 +1,4 @@
+import { Clock } from "lucide-react";
 import { Suspense } from "react";
 import { getDrillCategoryCounts, getDrills } from "@/lib/actions/drills";
 import { getFilterPresets } from "@/lib/actions/filter-presets";
@@ -24,7 +25,7 @@ export default async function DrillsPage({ searchParams }: PageProps<"/drills">)
 
   return (
     <div className="max-w-[1400px] mx-auto pb-16 sm:px-6">
-      <PageHeader />
+      <PageHeader icon={Clock} title="Drills & Games Vault" text="Strukturierte Übungen, Small-Sided Games und Trainingsprinzipien für deine Einheiten." />
 
       <FilterBar active={filters} counts={countsPromise} presets={presets} />
 

@@ -63,6 +63,13 @@ export function withTimes<T extends { duration: number }>(items: T[], startTime:
   }));
 }
 
+/** Pläne mit Datum ab `day`, der nächste zuerst. Der ganze Tag zählt, auch wenn das Training schon lief. */
+export function upcomingPlans<T extends { date: string | null; startTime: string }>(plans: T[], day: string) {
+  return plans
+    .flatMap((plan) => (plan.date && plan.date >= day ? [{ ...plan, date: plan.date }] : []))
+    .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`));
+}
+
 export function formatMinutes(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const rest = `${minutes % 60} Min`;

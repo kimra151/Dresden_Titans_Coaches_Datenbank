@@ -11,9 +11,11 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 ## Module
 | Bereich | Seiten | Komponenten | Server Actions | Logik in `lib/` |
 |---|---|---|---|---|
+| Startseite | `app/page.tsx` (teils noch Beispieldaten) | – | `practice-plans.ts` | `training-plan` |
 | Drill-Bibliothek | `app/drills/(list)` | `components/drills/` (`FilterBar`, `DrillGrid`) | `drills.ts`, `filter-presets.ts` | `drill-search`, `drill-filters`, `filter-presets`, `highlight`, `recent-searches` |
 | Drill ansehen | `app/drills/[id]`, als Overlay `app/drills/@modal` | `DrillDetailModal`, `DrillDialog`, `components/video/CustomVideoPlayer` | `drills.ts` | – |
 | Drill einreichen | Formular in `AppShell` | `components/SubmitContentModal` | `drills.ts`, `uploadFileToR2.ts` | `drill-form`, `validations/drill`, `r2`, `video-poster` |
+| Resources, Fortbildungen | `app/resources`, `app/masterclasses` (je mit `(list)` und `[id]`) | `components/resources/` (`ResourcePage`, `ResourceBrowser`, `ResourceCard`, `ResourceForm`, `fresh.ts` zum Nachladen) | `resources.ts`, `uploadFileToR2.ts` (`getPdfUploadTarget`) | `resources`, `upload` (Browser) |
 | Playlists | `app/playlists` | `components/playlists/` | `playlists.ts` | `playlist-access`, `playlist-order`, `share` |
 | Trainingspläne | `app/practice-plans` | `components/practice-plans/` | `practice-plans.ts` | `training-plan`, `validations/training` |
 | Profil | `app/profile` | `components/profile/` | `profile.ts` | `profile` |

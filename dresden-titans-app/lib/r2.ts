@@ -10,9 +10,10 @@ const EXTENSIONS: Record<string, string> = {
   "video/quicktime": "mov",
   "video/webm": "webm",
   "image/jpeg": "jpg",
+  "application/pdf": "pdf",
 };
 
-type UploadFolder = "videos" | "posters";
+type UploadFolder = "videos" | "posters" | "documents";
 
 export interface UploadTarget {
   uploadUrl: string;

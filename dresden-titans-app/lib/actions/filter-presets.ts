@@ -14,7 +14,7 @@ export interface SharedPresets {
 }
 
 // Die Actions liefern den neuen Stand selbst, statt die Seite mit refresh() neu zu laden.
-// Das blieb auf /drills (Next 16.2.10) oft hängen, die Änderung war dann nicht zu sehen.
+// Das blieb auf /drills bis Next 16.2.12 oft hängen (React-Fehler, mit 16.5.1 behoben, docs/KARTEN.md).
 type PresetResult = ({ success: true } & Pick<SharedPresets, "shared" | "loadedAt">) | { success: false; error: string };
 
 function toFailure(action: string, error: unknown, fallback: string): PresetResult {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, addMinutes, calendarWeek, monthDays, parseDay, planItemText, startOfMonth, weekDays, withTimes } from "./training-plan";
+import { addDays, addMinutes, calendarWeek, monthDays, parseDay, planItemText, startOfMonth, upcomingPlans, weekDays, withTimes } from "./training-plan";
 
 test("Woche: Montag bis Sonntag, auch über Monat, Jahr und Zeitumstellung", () => {
   assert.deepEqual([weekDays("2026-12-13")[0], weekDays("2026-12-13")[6]], ["2026-12-07", "2026-12-13"]);
@@ -41,4 +41,10 @@ test("Texte einer Übung: eigene vor denen des Drills", () => {
   assert.deepEqual(planItemText({ ...empty, drill }), { title: "Layup", setup: "A\nB", cues: "Abschluss" });
   assert.deepEqual(planItemText({ ...empty, customSetup: "", drill }).setup, "");
   assert.deepEqual(planItemText({ ...empty, drill: null }), { title: "alt", setup: "", cues: "" });
+});
+
+test("Nächste Einheiten: ab heute, nach Tag und Uhrzeit, ohne Vorlagen", () => {
+  const plan = (id: string, date: string | null, startTime = "18:00") => ({ id, date, startTime });
+  const plans = [plan("spät", "2027-01-02"), plan("gestern", "2026-12-14"), plan("vorlage", null), plan("abends", "2026-12-15"), plan("früh", "2026-12-15", "09:30")];
+  assert.deepEqual(upcomingPlans(plans, "2026-12-15").map(({ id }) => id), ["früh", "abends", "spät"]);
 });
