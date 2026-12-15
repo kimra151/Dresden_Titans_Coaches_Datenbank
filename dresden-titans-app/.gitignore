@@ -117,3 +117,6 @@ node_modules/
 __pycache__/
 dist/
 build/
+
+# Screenshots und Messwerte aus e2e/responsive.e2e.ts
+/docs/responsive/shots/
