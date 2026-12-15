@@ -88,11 +88,11 @@ export default function Header({
               {index === crumbs.length ? (
                 <span aria-current="page" className="font-bold text-navy">{crumb.label}</span>
               ) : crumb.href ? (
-                <Link href={crumb.href} className={`rounded font-semibold text-muted hover:text-navy transition-colors ${FOCUS_RING}`}>
+                <Link href={crumb.href} className={`rounded font-semibold text-slate hover:text-navy transition-colors ${FOCUS_RING}`}>
                   {crumb.label}
                 </Link>
               ) : (
-                <span className="font-semibold text-muted">{crumb.label}</span>
+                <span className="font-semibold text-slate">{crumb.label}</span>
               )}
             </li>
           ))}
@@ -117,10 +117,10 @@ export default function Header({
             aria-keyshortcuts="Meta+K Control+K"
             placeholder="Drills suchen…"
             className="w-full min-h-11 pl-10 pr-2 md:pr-16 py-2 rounded-xl bg-ice/60 border border-neutral/60 text-base md:text-sm font-medium
-            text-navy placeholder:text-muted outline-none hover:border-primary/50 hover:bg-white focus:border-primary/50 focus:bg-white
+            text-navy placeholder:text-slate outline-none hover:border-primary/50 hover:bg-white focus:border-primary/50 focus:bg-white
             focus:ring-[3px] focus:ring-primary/20 transition-all duration-200 [&::-webkit-search-cancel-button]:hidden"
           />
-          <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold text-muted bg-white border border-neutral rounded-md shadow-sm">
+          <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold text-slate bg-white border border-neutral rounded-md shadow-sm">
             <Command size={10} /> K
           </kbd>
         </form>

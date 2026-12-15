@@ -55,7 +55,7 @@ export default async function DashboardPage() {
           <h1 className="font-sans font-bold text-3xl text-navy tracking-tight mb-2">
             Coaches Hub
           </h1>
-          <p className="text-muted text-[14px] font-medium">
+          <p className="text-slate text-[14px] font-medium">
             Willkommen zurück{user && `, ${user.name.split(" ")[0]}`}. Bereit für die nächste Einheit?
           </p>
         </div>
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
       {/* --- 1. TRAININGSREIHE (4 Kacheln nebeneinander) --- */}
       <section className="mb-12">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[13px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
+          <h2 className="text-[13px] font-bold text-slate uppercase tracking-widest flex items-center gap-2">
             <Calendar size={16} /> Nächste Einheiten
           </h2>
           <Link href="/practice-plans" className="text-[12px] font-bold text-primary hover:text-navy flex items-center gap-1 transition-colors">
@@ -100,20 +100,20 @@ export default async function DashboardPage() {
                 >
                   <div className="flex items-start justify-between gap-2 mb-4">
                     <div>
-                      <p className={`text-[11px] font-bold uppercase tracking-widest ${isEmpty ? 'text-primary' : 'text-muted'}`}>
+                      <p className={`text-[11px] font-bold uppercase tracking-widest ${isEmpty ? 'text-primary' : 'text-slate'}`}>
                         {dayLabel(plan.date, now)}
                       </p>
                       <p className="text-[24px] text-navy font-bold leading-none mt-1">{plan.startTime}</p>
                     </div>
                     {plan.team && (
-                      <span className={`min-w-0 break-words text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md bg-ice ${isEmpty ? 'text-primary' : 'text-muted'}`}>
+                      <span className={`min-w-0 break-words text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md bg-ice ${isEmpty ? 'text-primary' : 'text-slate'}`}>
                         {plan.team}
                       </span>
                     )}
                   </div>
 
                   <h3 className="break-words font-bold text-[15px] text-navy mb-1.5 group-hover:text-primary transition-colors">{plan.title}</h3>
-                  <p className="text-[12px] text-muted mb-5 line-clamp-1">{plan.theme}</p>
+                  <p className="text-[12px] text-slate mb-5 line-clamp-1">{plan.theme}</p>
 
                   <div className="mt-auto">
                     <Link
@@ -136,8 +136,8 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 mb-10">
         <div className="xl:col-span-8">
           <div className="flex items-center gap-2 mb-4">
-            <PlayCircle size={16} className="text-muted" />
-            <h2 className="text-[13px] font-bold text-muted uppercase tracking-widest">
+            <PlayCircle size={16} className="text-slate" />
+            <h2 className="text-[13px] font-bold text-slate uppercase tracking-widest">
               Weiterlernen
             </h2>
           </div>
@@ -169,7 +169,7 @@ export default async function DashboardPage() {
 
         <div className="xl:col-span-4">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[13px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
+            <h2 className="text-[13px] font-bold text-slate uppercase tracking-widest flex items-center gap-2">
               <ListVideo size={16} /> Letzte Trainingspläne
             </h2>
             <Link href="/practice-plans" className="text-[12px] font-bold text-primary hover:text-navy transition-colors">
@@ -190,8 +190,8 @@ export default async function DashboardPage() {
                   <div className="min-w-0">
                     <h3 className="break-words font-bold text-[14px] text-navy group-hover:text-primary transition-colors">{plan.title}</h3>
                     <div className="flex items-center gap-2 mt-0.5">
-                      {plan.team && <span className="text-[10px] font-bold uppercase tracking-wider text-muted bg-ice px-1.5 py-0.5 rounded">{plan.team}</span>}
-                      <span className="text-[11px] text-muted">
+                      {plan.team && <span className="text-[10px] font-bold uppercase tracking-wider text-slate bg-ice px-1.5 py-0.5 rounded">{plan.team}</span>}
+                      <span className="text-[11px] text-slate">
                         Geändert am {plan.updatedAt.toLocaleDateString("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" })}
                       </span>
                     </div>
@@ -207,7 +207,7 @@ export default async function DashboardPage() {
       {/* --- 3. MEINE PLAYLISTEN --- */}
       <div className="mb-10">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[13px] font-bold text-muted uppercase tracking-widest flex items-center gap-2">
+          <h2 className="text-[13px] font-bold text-slate uppercase tracking-widest flex items-center gap-2">
             <ListVideo size={16} /> Meine Playlisten
           </h2>
           <Link href="/playlists" className="text-[12px] font-bold text-primary hover:text-navy transition-colors">
@@ -226,7 +226,7 @@ export default async function DashboardPage() {
               </div>
               <div className="p-3">
                 <h3 className="font-bold text-[14px] text-navy group-hover:text-primary transition-colors line-clamp-1">{playlist.title}</h3>
-                <p className="text-[11px] text-muted mt-0.5">Aktualisiert {playlist.updated}</p>
+                <p className="text-[11px] text-slate mt-0.5">Aktualisiert {playlist.updated}</p>
               </div>
             </Link>
           ))}
@@ -236,7 +236,7 @@ export default async function DashboardPage() {
       {/* --- 4. NEUE DRILLS FEED --- */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-[13px] font-bold text-muted uppercase tracking-widest">
+          <h3 className="text-[13px] font-bold text-slate uppercase tracking-widest">
             Neue Übungen in der Vault
           </h3>
           <Link href="/drills" className="text-[12px] font-bold text-primary hover:text-navy flex items-center gap-1 transition-colors">

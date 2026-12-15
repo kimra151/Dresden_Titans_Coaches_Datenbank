@@ -133,7 +133,7 @@ Abgeleitet aus den Empfehlungen: weiße Listen mit Linien auf Ice, wichtigste Za
 
 ## 9. Fragen zum „Go“
 
-**Antwort des Nutzers (15.12.2026): „Go mit 1a, 2b, 3a“.** Damit ist die Leseansicht nach 2b beschlossen. Auch `axe-core` hat er am selben Tag zugestimmt, es ist aufgenommen. Zu den anderen zwei Fragen kam kein ausdrückliches Ja, dort gilt die Spalte „Ohne Ja“: `slate` nur mobil, Desktop-Sidebar nur mit gemeinsamer Liste. Die Vorschläge darunter gelten. Die nicht gewählten Entwürfe sind gelöscht, sie stehen in Commit 7d94c1a.
+**Antwort des Nutzers (15.12.2026): „Go mit 1a, 2b, 3a“.** Damit ist die Leseansicht nach 2b beschlossen. Am selben Tag hat er auch `axe-core` und `slate` für Nebentexte am Desktop zugestimmt, beides ist umgesetzt. Offen ist nur die Desktop-Sidebar, dort gilt die Spalte „Ohne Ja“: nur die gemeinsame Liste. Die Vorschläge darunter gelten. Die nicht gewählten Entwürfe sind gelöscht, sie stehen in Commit 7d94c1a.
 
 **Brauchen ein ausdrückliches Ja**, sonst gilt der Wert rechts:
 

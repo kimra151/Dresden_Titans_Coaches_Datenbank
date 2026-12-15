@@ -41,7 +41,7 @@ function Section({ title, children, isCollapsed }: { title: string; children: Re
   if (isCollapsed) return <div className="space-y-1 mb-4 pt-2 border-t border-neutral/40">{children}</div>;
   return (
     <div className="mb-2 pt-2 border-t border-neutral/40">
-      <button type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls={listId} className={`w-full min-h-11 flex items-center justify-between rounded-lg px-3 text-[10px] font-bold text-muted uppercase tracking-[0.15em] hover:text-slate transition-colors group ${FOCUS_RING}`}>
+      <button type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls={listId} className={`w-full min-h-11 flex items-center justify-between rounded-lg px-3 text-[10px] font-bold text-slate uppercase tracking-[0.15em] hover:text-navy transition-colors group ${FOCUS_RING}`}>
         <span className="flex items-center gap-2"><span className={`w-1.5 h-1.5 rounded-full transition-colors ${isOpen ? "bg-primary" : "bg-neutral group-hover:bg-muted"}`} />{title}</span>
         <ChevronDown size={14} className={`transition-transform duration-200 text-muted ${isOpen ? "rotate-180" : ""}`} />
       </button>
@@ -136,11 +136,11 @@ export default function Sidebar({
             </div>
             {!isCollapsed && <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-navy leading-none truncate group-hover:text-primary transition-colors">{name}</p>
-              <p className="text-[11px] text-muted leading-none mt-1 truncate">{ROLE_LABELS[role]}</p>
+              <p className="text-[11px] text-slate leading-none mt-1 truncate">{ROLE_LABELS[role]}</p>
             </div>}
             {!isCollapsed && <Settings size={16} className="m-2 text-muted opacity-0 group-hover:opacity-100 transition-opacity" />}
           </Link>
-          <button type="button" onClick={() => signOut()} title={isCollapsed ? "Abmelden" : undefined} aria-label="Abmelden" className={`w-full min-h-11 flex items-center justify-center gap-2 rounded-lg text-[11px] font-semibold text-muted hover:text-slate hover:bg-ice transition-all ${FOCUS_RING}`}><LogOut size={isCollapsed ? 18 : 13} /> {!isCollapsed && "Abmelden"}</button>
+          <button type="button" onClick={() => signOut()} title={isCollapsed ? "Abmelden" : undefined} aria-label="Abmelden" className={`w-full min-h-11 flex items-center justify-center gap-2 rounded-lg text-[11px] font-semibold text-slate hover:text-navy hover:bg-ice transition-all ${FOCUS_RING}`}><LogOut size={isCollapsed ? 18 : 13} /> {!isCollapsed && "Abmelden"}</button>
         </div>
       </aside>
     </>

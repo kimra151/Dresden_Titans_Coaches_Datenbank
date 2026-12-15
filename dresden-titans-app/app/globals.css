@@ -130,13 +130,6 @@ label {
   }
 }
 
-/* muted ist für kleinen Text zu schwach (3,4 statt 4,5). Am Handy überall slate, der Desktop bleibt vorerst. */
-@media (width < 48rem) {
-  :root {
-    --color-muted: var(--color-slate);
-  }
-}
-
 /* Seite hinter einem offenen <dialog> nicht mitscrollen */
 html:has(dialog:modal) {
   overflow: hidden;

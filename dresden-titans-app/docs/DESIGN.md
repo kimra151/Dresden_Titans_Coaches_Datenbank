@@ -15,10 +15,8 @@ Kontrast nach WCAG, gemessen auf Weiß und auf dem Seitenhintergrund Ice. Normal
 | `cyan` | `#4ec6f4` | 1,96 | 1,75 | Akzent, Markierung. Als Text nur auf Navy (7,43) |
 | `ice` | `#e6f4fa` | – | – | Seitenhintergrund, Hover |
 | `slate` | `#3d5179` | 7,92 | 7,05 | Fließtext, Nebentext |
-| `muted` | `#838ba1` | 3,40 | 3,03 | Symbole, Platzhalter. Für kleinen Text zu schwach, dort `slate` |
+| `muted` | `#838ba1` | 3,40 | 3,03 | Nur Symbole. Für Text und Platzhalter zu schwach, dort `slate` |
 | `neutral` | `#d2d1d2` | 1,52 | 1,35 | Linien und Rahmen, nie Text |
-
-Unter 768 px zeigt `muted` automatisch auf `slate` (`app/globals.css`). Am Desktop bleibt der schwache Wert vorerst, neuer Text nimmt überall `slate`.
 
 `cat-orange` und `cat-orange-light` gehören nur zum Hinweis „noch leer“ auf der Startseite. Farben für Level und Status kommen aus der Tailwind-Palette.
 
