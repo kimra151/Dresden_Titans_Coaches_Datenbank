@@ -21,7 +21,7 @@ export default async function PracticePlansPage({ searchParams }: PracticePlansP
   const day = parseDay(params.date) ?? today();
 
   return (
-    <div className="mx-auto max-w-[1400px] pb-16">
+    <div className="page-container">
       <header className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-montserrat text-2xl font-bold uppercase tracking-tight sm:text-3xl">Trainingspläne</h1>

@@ -17,7 +17,7 @@ Im Zweifel entscheidet, was A bis C schneller macht.
 
 **Nicht Teil des Epics:** Hero, Store-Badges, Newsletter, Social Proof, Footer, FAQ, Mega-Menü, Dark Theme, Service Worker, Offline, Push, neue Fachfunktionen, Logik-Umbauten.
 
-## 2. Ausgangslage (gemessen am 14.12.2026, Testumgebung, Rolle admin)
+## 2. Ausgangslage (gemessen am 14.12.2026, Testumgebung, Rolle admin; Stand Code 15.12.2026, Commit faf1320)
 
 - **Kein horizontales Überlaufen der Seite** auf 19 Routen bei 320, 390, 844 (quer), 768, 1024, 1440 und 2560 px. Nicht erfasst: Inhalte, die in inneren Containern abgeschnitten werden, und `/practice-plans/[id]`.
 - **Touch-Ziele sind das Hauptproblem.** Elemente unter 44 px bei 390 px Breite: `/drills` 18 von 21, `/practice-plans` 18 von 18, `/masterclasses` 16 von 16, `/admin/content` 137 von 142. Grobe Zählung ohne vergrößerte Trefferflächen, in Phase 0 verfeinern.
@@ -25,22 +25,24 @@ Im Zweifel entscheidet, was A bis C schneller macht.
 - **Ladezustände** gibt es nur unter `app/drills`. `error.tsx`, `not-found.tsx`, Manifest und App-Icons fehlen ganz.
 - **Schon vorhanden, wiederverwenden:** natives `<dialog>` in allen Dialogen, fertiges Bottom Sheet in `components/drills/FilterBar.tsx`, Skeletons in `components/drills/skeletons.tsx`, `tailwindcss-animate`, Drag-Griffe mit `touch-none` in Plänen und Playlists.
 - **Breakpoints sind einheitlich** (nur Tailwind-Standard). Uneinheitlich sind Schriftgrößen (`text-[9px]` bis `text-[24px]` als Einzelwerte), Containerbreiten (600, 1000, 1280, 1400 px) und feste Hex-Farben neben den Tokens (`#1E5AA8`, `#0B1F3A`).
-- **Entwürfe mit Beispieldaten:** `/`, `/resources`, `/masterclasses`, `/toolbox/plans`.
-- **Nur per Hover sichtbar:** Funktionen in `app/resources/page.tsx`, `app/masterclasses/page.tsx`, `app/toolbox/plans/page.tsx`. `components/admin/ReviewBoard.tsx` zieht mit HTML5-Drag, das auf Touch nicht zuverlässig geht, dort müssen die Knöpfe reichen.
+- **Seit der Messung neu gebaut, Zahlen dort veraltet:** `/resources` und `/masterclasses` laufen mit echten Daten (Liste, Detailseite `[id]`, Pflege nur für Admins, PDF-Upload, „Gesehen“ bei Fortbildungen, `components/resources/`). Die Startseite `/` zeigt echte Begrüßung und Trainingspläne.
+- **Noch Entwürfe mit Beispieldaten:** auf `/` die Bereiche „Weiterlernen“, „Meine Playlisten“ und „Neue Übungen“; `/toolbox/plans` ganz.
+- **Nur per Hover sichtbar:** Löschen in `app/toolbox/plans/page.tsx:256` (`opacity-0 group-hover:opacity-100`). Resources und Fortbildungen in Phase 0 neu prüfen. `components/admin/ReviewBoard.tsx` zieht mit HTML5-Drag, das auf Touch nicht zuverlässig geht, dort müssen die Knöpfe reichen.
 
 ## 3. Vor dem Start
 
-1. Offene Änderungen der Karten 10.4 bis 10.6 sind committet. Sonst anhalten und nachfragen.
+1. Arbeitsverzeichnis sauber (Stand 15.12.: alles in faf1320). Sonst anhalten und nachfragen.
 2. Eigener Branch `epic-7-mobile`. Ein Commit je Phase, nicht pushen.
-3. **Hänger beim Neuladen** (`docs/PROBLEME.md`) ist geklärt oder bewusst zurückgestellt. Mehr Navigationslinks und Übergänge können ihn verstärken.
-4. Tote Links bereinigen: `/plans` auf der Startseite meint `/practice-plans`, `/movement` und `/workouts` haben keine Seite, sind aus der Sidebar entfernt und kommen nicht in die mobile Navigation.
+3. Erledigt: Der Hänger beim Neuladen ist mit Next 16.5.1 behoben (nur in der Testumgebung gemessen). Tote Links sind bereinigt, `/movement` und `/workouts` sind aus der Sidebar entfernt und kommen nicht in die mobile Navigation.
+4. Empfohlen: Die echte Datenbank ist vor Phase 3 migriert und eine HTTPS-Testadresse steht, sonst lässt sich nach 3b nicht am Handy testen. Fehler aus Migration und Umbau sollen sich nicht vermischen.
 
 **Entscheidungen des Nutzers** (Vorschlag gilt, wenn er beim Go nichts anderes sagt):
 
 | Frage | Vorschlag |
 |---|---|
-| Startseite zeigt erfundene Termine | Echte Daten als eigene Karte davor. In diesem Epic nur das Layout |
-| `/resources`, `/masterclasses`, `/toolbox/plans` | Nur Grundregeln (kein Überlauf, bedienbar), kein Feinschliff |
+| Startseite: Weiterlernen, Playlisten, neue Übungen noch Beispieldaten | Daten anbinden ist eine eigene Karte. In diesem Epic nur das Layout |
+| `/resources` und `/masterclasses` | Voll mobil wie die Kernseiten, in Phase 3c |
+| `/toolbox/plans` | Nur Grundregeln (kein Überlauf, bedienbar), kein Feinschliff |
 | Vereinslogo für das App-Icon | Datei vom Nutzer. Bis dahin der Pokal auf Navy wie in der Sidebar |
 | Wo testet der Nutzer am echten Handy? | Testadresse mit HTTPS, eigener Datenbank und Clerk-Testinstanz. Port 3100 lauscht nur auf `127.0.0.1` und hat keinen echten Login, das bleibt so. Android geht ersatzweise über USB-Portweiterleitung in Chrome, ein iPhone nicht |
 | Graue Texte in `muted` (`#838ba1`) haben auf Weiß nur rund 3,4:1, WCAG AA verlangt 4,5:1 | `slate` für Text, auch auf Desktop. Ohne Zustimmung bleibt Desktop unverändert und es gilt nur mobil |
@@ -120,7 +122,7 @@ Jede Phase ist eine eigene Sitzung: am Ende Commit, `handoff`, `/clear`.
 | 2 Fundament | Tokens, Viewport, Manifest, Icons, Fehlerseiten | Desktop unverändert bis auf genannte Kontrast-Änderungen |
 | 3a Shell | Top-Bar, Bottom Navigation, Mehr, Scrollposition, Dialoge | alle Seiten erreichbar, nichts verdeckt |
 | 3b Kernseiten | Drills, Drill-Ansicht, Pläne, Playlists, Einreichen, Profil | Abläufe A bis C am Handy durchgespielt |
-| 3c Rest | Verwaltung, Entwürfe, Übergänge | Regeln aus Abschnitt 4 erfüllt |
+| 3c Rest | Verwaltung, Resources, Fortbildungen, Entwürfe, Übergänge | Regeln aus Abschnitt 4 erfüllt |
 | 4 Tablet | Leiste, zwei Spalten | Hoch- und Querformat geprüft |
 | 5 Desktop | Container, Grids, große Breiten | Sweep grün |
 | 6 Abschluss | Review, Fehler, Bericht | Abschnitt 6 belegt |

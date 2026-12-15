@@ -29,7 +29,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const result = await getAdminDashboard(Number(days));
 
   return (
-    <div className="mx-auto max-w-[1400px] pb-16">
+    <div className="page-container">
       <div className="mb-8 flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
         <div>
           <h1 className="mb-1 text-3xl font-bold text-navy">Admin Dashboard</h1>

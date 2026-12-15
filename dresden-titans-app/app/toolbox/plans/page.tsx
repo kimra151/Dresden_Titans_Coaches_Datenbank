@@ -22,7 +22,7 @@ interface PlanBlock {
 const PALETTE_BLOCKS: { type: BlockType; label: string; icon: any; color: string; bg: string; defaultMins: number }[] = [
   { type: 'warmup', label: 'Activation & Warmup', icon: Activity, color: 'text-orange-500', bg: 'bg-orange-100', defaultMins: 15 },
   { type: 'cla', label: 'CLA / Small-Sided Game', icon: Zap, color: 'text-emerald-500', bg: 'bg-emerald-100', defaultMins: 20 },
-  { type: 'skill', label: 'Player Development', icon: Target, color: 'text-[#1E5AA8]', bg: 'bg-[#EEF3F8]', defaultMins: 15 },
+  { type: 'skill', label: 'Player Development', icon: Target, color: 'text-primary', bg: 'bg-ice', defaultMins: 15 },
   { type: 'tactics', label: 'Team Tactics (5v5)', icon: Layers, color: 'text-purple-500', bg: 'bg-purple-100', defaultMins: 20 },
   { type: 'athletics', label: 'Conditioning / Load', icon: ShieldAlert, color: 'text-red-500', bg: 'bg-red-100', defaultMins: 10 },
   { type: 'cool_down', label: 'Spaced Repetition Review', icon: RefreshCw, color: 'text-slate-500', bg: 'bg-slate-200', defaultMins: 10 },
@@ -65,16 +65,16 @@ export default function PracticeBuilder() {
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 animate-in fade-in duration-500">
+    <div className="page-container animate-in fade-in duration-500">
       
       {/* --- HEADER --- */}
       <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 rounded-2xl bg-[#1E5AA8]/10 flex items-center justify-center text-[#1E5AA8] shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm">
               <Calendar size={24} strokeWidth={2.5} />
             </div>
-            <h1 className="font-montserrat font-bold text-3xl text-[#0B1F3A] uppercase tracking-tight">
+            <h1 className="font-montserrat font-bold text-3xl text-navy uppercase tracking-tight">
               Practice Builder
             </h1>
           </div>
@@ -88,7 +88,7 @@ export default function PracticeBuilder() {
           <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 transition-colors font-semibold text-[13px] shadow-sm active:scale-95">
             <Printer size={16} /> Print
           </button>
-          <button className="flex items-center gap-2 px-5 py-2.5 bg-[#0B1F3A] text-white rounded-xl hover:bg-[#1E5AA8] transition-colors font-bold text-[13px] shadow-lg shadow-[#0B1F3A]/20 active:scale-95">
+          <button className="flex items-center gap-2 px-5 py-2.5 bg-navy text-white rounded-xl hover:bg-primary transition-colors font-bold text-[13px] shadow-lg shadow-navy/20 active:scale-95">
             <Save size={16} /> Save Plan
           </button>
         </div>
@@ -107,15 +107,15 @@ export default function PracticeBuilder() {
               <button 
                 key={block.type}
                 onClick={() => addBlock(block)}
-                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200/60 hover:border-[#1E5AA8]/40 hover:shadow-sm hover:bg-slate-50 transition-all group active:scale-[0.98]"
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200/60 hover:border-primary/40 hover:shadow-sm hover:bg-slate-50 transition-all group active:scale-[0.98]"
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${block.bg} ${block.color}`}>
                     <block.icon size={16} />
                   </div>
-                  <span className="font-semibold text-[#0B1F3A] text-[14px]">{block.label}</span>
+                  <span className="font-semibold text-navy text-[14px]">{block.label}</span>
                 </div>
-                <Plus size={18} className="text-slate-300 group-hover:text-[#1E5AA8] transition-colors" />
+                <Plus size={18} className="text-slate-300 group-hover:text-primary transition-colors" />
               </button>
             ))}
           </div>
@@ -125,10 +125,10 @@ export default function PracticeBuilder() {
               Quick Templates
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <button onClick={loadTemplate} className="py-3 px-2 bg-slate-50 hover:bg-[#EEF3F8] text-[#1E5AA8] font-bold text-[12px] rounded-xl border border-slate-200 hover:border-[#1E5AA8]/30 transition-colors text-center leading-tight">
+              <button onClick={loadTemplate} className="py-3 px-2 bg-slate-50 hover:bg-ice text-primary font-bold text-[12px] rounded-xl border border-slate-200 hover:border-primary/30 transition-colors text-center leading-tight">
                 U14 Game Prep <br/><span className="font-medium text-slate-500">90 Min</span>
               </button>
-              <button className="py-3 px-2 bg-slate-50 hover:bg-[#EEF3F8] text-[#1E5AA8] font-bold text-[12px] rounded-xl border border-slate-200 hover:border-[#1E5AA8]/30 transition-colors text-center leading-tight">
+              <button className="py-3 px-2 bg-slate-50 hover:bg-ice text-primary font-bold text-[12px] rounded-xl border border-slate-200 hover:border-primary/30 transition-colors text-center leading-tight">
                 Skill Focus <br/><span className="font-medium text-slate-500">60 Min</span>
               </button>
             </div>
@@ -136,16 +136,16 @@ export default function PracticeBuilder() {
         </div>
 
         {/* --- RIGHT: THE CANVAS --- */}
-        <div className="xl:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgba(11,31,58,0.04)] overflow-hidden flex flex-col min-h-[600px]">
+        <div className="xl:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-lg shadow-navy/5 overflow-hidden flex flex-col min-h-[600px]">
           
           {/* Canvas Header */}
-          <div className="bg-[#0B1F3A] p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-navy p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex-1">
               <input 
                 type="text" 
                 value={planTitle}
                 onChange={(e) => setPlanTitle(e.target.value)}
-                className="w-full bg-transparent text-2xl font-montserrat font-bold focus:outline-none focus:ring-2 focus:ring-[#6DB7FF]/50 rounded-lg px-2 py-1 -ml-2 transition-all placeholder:text-white/50"
+                className="w-full bg-transparent text-2xl font-montserrat font-bold focus:outline-none focus:ring-2 focus:ring-cyan/50 rounded-lg px-2 py-1 -ml-2 transition-all placeholder:text-white/50"
                 placeholder="Name deines Plans..."
               />
             </div>
@@ -159,7 +159,7 @@ export default function PracticeBuilder() {
               <div className="flex flex-col items-center">
                 <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest mb-0.5">Total Time</span>
                 {/* Dynamische Farbe: Wenn über 90 Minuten, wird es orange als Warnung */}
-                <span className={`font-bold text-[16px] leading-none flex items-center gap-1.5 ${totalMinutes > 90 ? 'text-orange-400' : 'text-[#6DB7FF]'}`}>
+                <span className={`font-bold text-[16px] leading-none flex items-center gap-1.5 ${totalMinutes > 90 ? 'text-orange-400' : 'text-cyan'}`}>
                   <Clock size={16} /> {totalMinutes} Min
                 </span>
               </div>
@@ -175,13 +175,13 @@ export default function PracticeBuilder() {
                 <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mb-6 border-4 border-white shadow-sm">
                   <FileDown size={32} className="text-slate-300" />
                 </div>
-                <h3 className="text-xl font-bold text-[#0B1F3A] mb-2">Dein Plan ist leer</h3>
+                <h3 className="text-xl font-bold text-navy mb-2">Dein Plan ist leer</h3>
                 <p className="text-slate-500 max-w-sm mb-8 leading-relaxed">
                   Klicke auf die Bausteine in der linken Palette, um dein Training aufzubauen, oder starte mit einem vorgefertigten Template.
                 </p>
                 <button 
                   onClick={loadTemplate}
-                  className="px-6 py-3 bg-[#EEF3F8] text-[#1E5AA8] font-bold rounded-xl hover:bg-[#1E5AA8] hover:text-white transition-colors"
+                  className="px-6 py-3 bg-ice text-primary font-bold rounded-xl hover:bg-primary hover:text-white transition-colors"
                 >
                   U14 Template laden
                 </button>
@@ -195,7 +195,7 @@ export default function PracticeBuilder() {
                   const paletteRef = PALETTE_BLOCKS.find(p => p.type === block.type)!;
                   
                   return (
-                    <div key={block.id} className="group flex gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-[#1E5AA8]/30 transition-all">
+                    <div key={block.id} className="group flex gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
                       
                       {/* Drag Handle & Icon */}
                       <div className="flex flex-col items-center gap-3 shrink-0 pt-1">
@@ -212,15 +212,15 @@ export default function PracticeBuilder() {
                             type="text"
                             value={block.title}
                             onChange={(e) => updateBlock(block.id, 'title', e.target.value)}
-                            className="flex-1 font-bold text-[16px] text-[#0B1F3A] outline-none border-b border-transparent focus:border-[#6DB7FF] bg-transparent transition-colors px-1 -ml-1"
+                            className="flex-1 font-bold text-[16px] text-navy outline-none border-b border-transparent focus:border-cyan bg-transparent transition-colors px-1 -ml-1"
                           />
-                          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus-within:border-[#1E5AA8] transition-colors">
+                          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus-within:border-primary transition-colors">
                             <Clock size={14} className="text-slate-400" />
                             <input 
                               type="number" 
                               value={block.duration}
                               onChange={(e) => updateBlock(block.id, 'duration', parseInt(e.target.value) || 0)}
-                              className="w-10 text-center text-[14px] font-bold text-[#0B1F3A] bg-transparent outline-none"
+                              className="w-10 text-center text-[14px] font-bold text-navy bg-transparent outline-none"
                             />
                             <span className="text-[12px] font-medium text-slate-500">Min</span>
                           </div>

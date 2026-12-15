@@ -35,18 +35,18 @@ export default function NewPlaylistPage() {
   ];
 
   return (
-    <div className="max-w-[600px] mx-auto pb-16 px-4 sm:px-6 animate-in fade-in duration-500">
+    <div className="max-w-[600px] mx-auto pb-16 animate-in fade-in duration-500">
       <Link
         href="/playlists"
-        className="inline-flex items-center gap-2 text-[13px] font-semibold text-slate-500 hover:text-[#1E5AA8] transition-colors mb-6 mt-2"
+        className="inline-flex items-center gap-2 text-[13px] font-semibold text-slate-500 hover:text-primary transition-colors mb-6 mt-2"
       >
         <ArrowLeft size={16} /> Zurück zu Playlists
       </Link>
 
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="px-8 py-6 border-b border-slate-100">
-          <h1 className="font-montserrat font-bold text-2xl text-[#0B1F3A]">Neue Playlist erstellen</h1>
-          <p className="text-slate-500 text-[14px] mt-1">
+          <h1 className="font-montserrat font-bold text-2xl text-navy">Neue Playlist erstellen</h1>
+          <p className="text-slate-500 text-base md:text-sm mt-1">
             Organisiere deine Drills in thematischen Sammlungen.
           </p>
         </div>
@@ -61,7 +61,7 @@ export default function NewPlaylistPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="z.B. U14 Warm-Up Games"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] font-medium focus:bg-white focus:border-[#6DB7FF] focus:ring-4 focus:ring-[#6DB7FF]/10 transition-all outline-none"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-sm font-medium focus:bg-white focus:border-primary focus:ring-[3px] focus:ring-primary/20 transition-all outline-none"
               maxLength={60}
               required
             />
@@ -76,7 +76,7 @@ export default function NewPlaylistPage() {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Was ist der Fokus dieser Playlist?"
               rows={4}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-[14px] font-medium focus:bg-white focus:border-[#6DB7FF] focus:ring-4 focus:ring-[#6DB7FF]/10 transition-all outline-none resize-none"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base md:text-sm font-medium focus:bg-white focus:border-primary focus:ring-[3px] focus:ring-primary/20 transition-all outline-none resize-none"
               maxLength={200}
             />
           </div>
@@ -93,17 +93,17 @@ export default function NewPlaylistPage() {
                   onClick={() => setVisibility(opt.value)}
                   className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all text-left ${
                     visibility === opt.value
-                      ? "border-[#1E5AA8] bg-[#EEF3F8]"
+                      ? "border-primary bg-ice"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                    visibility === opt.value ? "bg-[#1E5AA8] text-white" : "bg-slate-100 text-slate-500"
+                    visibility === opt.value ? "bg-primary text-white" : "bg-slate-100 text-slate-500"
                   }`}>
                     {opt.icon}
                   </div>
                   <div>
-                    <p className={`text-[14px] font-bold ${visibility === opt.value ? "text-[#1E5AA8]" : "text-[#0B1F3A]"}`}>
+                    <p className={`text-base md:text-sm font-bold ${visibility === opt.value ? "text-primary" : "text-navy"}`}>
                       {opt.label}
                     </p>
                     <p className="text-[12px] text-slate-400">{opt.desc}</p>
@@ -129,7 +129,7 @@ export default function NewPlaylistPage() {
             <button
               type="submit"
               disabled={!title.trim() || isLoading}
-              className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-[#0B1F3A] hover:bg-[#1E5AA8] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold text-[13px] transition-all shadow-lg shadow-[#0B1F3A]/20 active:scale-95"
+              className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-navy hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold text-[13px] transition-all shadow-lg shadow-navy/20 active:scale-95"
             >
               {isLoading ? (
                 <Loader2 size={16} className="animate-spin" />

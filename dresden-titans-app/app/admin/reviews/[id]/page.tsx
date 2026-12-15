@@ -28,7 +28,7 @@ export default async function AdminReviewPage({ params }: PageProps<"/admin/revi
   if (!reviewColumnOf(status)) return <DrillMissing />; // Entwurf, noch nicht eingereicht
 
   return (
-    <div className="mx-auto max-w-[1400px] pb-16 text-navy">
+    <div className="page-container text-navy">
       <Link
         href="/admin/reviews"
         className="mb-4 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold text-primary outline-none hover:text-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"

@@ -14,7 +14,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
   const [result, invitations] = await Promise.all([getAdminUsers(query), getInvitations()]);
 
   return (
-    <div className="mx-auto max-w-[1400px] pb-16">
+    <div className="page-container">
       <h1 className="mb-1 text-3xl font-bold text-navy">Coaches & Rollen</h1>
       <p className="mb-6 text-slate">Coaches einladen, Rolle und Team vergeben, Zugänge deaktivieren.</p>
 

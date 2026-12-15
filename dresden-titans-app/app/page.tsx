@@ -47,7 +47,7 @@ export default async function DashboardPage() {
   const upcoming = upcomingPlans(plans, now).slice(0, 4);
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-24 animate-in fade-in duration-500">
+    <div className="page-container animate-in fade-in duration-500">
       
       {/* --- HEADER --- */}
       <div className="mb-8 mt-2 flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -95,7 +95,7 @@ export default async function DashboardPage() {
                 <div
                   key={plan.id}
                   className={`group bg-white p-5 rounded-2xl border shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col ${
-                    isEmpty ? 'border-primary/40 shadow-[0_8px_24px_rgba(48,117,165,0.08)]' : 'border-neutral/60 hover:border-primary/20'
+                    isEmpty ? 'border-primary/40 shadow-lg shadow-primary/10' : 'border-neutral/60 hover:border-primary/20'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-4">

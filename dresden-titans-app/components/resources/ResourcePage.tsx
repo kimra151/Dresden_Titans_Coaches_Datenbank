@@ -6,7 +6,7 @@ import { ResourceBrowser, ResourceHeader } from "./ResourceBrowser";
 export async function ResourcePage({ scope, searchParams }: { scope: Scope; searchParams: Promise<Record<string, unknown>> }) {
   const filters = resourceUrlSchema.parse(await searchParams);
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 sm:px-6">
+    <div className="page-container">
       <ResourceBrowser scope={scope} filters={filters} initial={await getResources({ scope, ...filters })} />
     </div>
   );
@@ -15,7 +15,7 @@ export async function ResourcePage({ scope, searchParams }: { scope: Scope; sear
 /** Ladezustand beider Seiten */
 export function ResourcePageSkeleton({ scope }: { scope: Scope }) {
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 sm:px-6">
+    <div className="page-container">
       <ResourceHeader scope={scope} />
       <p className="sr-only">Einträge werden geladen…</p>
       <div aria-hidden className="animate-pulse">

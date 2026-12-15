@@ -19,7 +19,7 @@ export function ResourceDetail({ initial }: { initial: Extract<ResourceResult, {
   const Icon = KIND_ICONS[kind];
 
   return (
-    <article className="mx-auto max-w-4xl pb-16 sm:px-6">
+    <article className="mx-auto max-w-4xl pb-16">
       <Link
         href={SCOPE_PATHS[scope]}
         className="mb-4 -ml-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate outline-none hover:text-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"

@@ -24,7 +24,7 @@ export default async function DrillsPage({ searchParams }: PageProps<"/drills">)
   const presets = await getFilterPresets();
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 sm:px-6">
+    <div className="page-container">
       <PageHeader icon={Clock} title="Drills & Games Vault" text="Strukturierte Übungen, Small-Sided Games und Trainingsprinzipien für deine Einheiten." />
 
       <FilterBar active={filters} counts={countsPromise} presets={presets} />

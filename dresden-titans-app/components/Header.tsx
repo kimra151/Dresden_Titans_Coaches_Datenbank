@@ -1,24 +1,27 @@
 "use client";
 
-import { useState, useEffect, useRef, type FormEvent } from "react";
+import { useState, useEffect, useRef, type FormEvent, type RefObject } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { useRole } from "@/app/hooks/useRole";
 import { addRecentSearch } from "@/lib/recent-searches";
-import { Search, Bell, Menu, Command, ChevronRight, PlusCircle, CircleUser } from "lucide-react";
+import { breadcrumbs } from "@/lib/breadcrumbs";
+import { Search, Menu, Command, ChevronRight, PlusCircle, CircleUser } from "lucide-react";
 
-// Hilfsfunktion für Breadcrumbs (macht den Pfad lesbar)
-function formatBreadcrumbSegment(segment: string) {
-  const decoded = decodeURIComponent(segment);
-  if (decoded === "") return "Dashboard";
-  return decoded
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
+const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
 
-export default function Header({ onMenuClick, onSubmitClick }: { onMenuClick: () => void; onSubmitClick: () => void }) {
+export default function Header({
+  onMenuClick,
+  isMenuOpen,
+  menuButtonRef,
+  onSubmitClick,
+}: {
+  onMenuClick: () => void;
+  isMenuOpen: boolean;
+  menuButtonRef: RefObject<HTMLButtonElement | null>;
+  onSubmitClick: () => void;
+}) {
   const pathname = usePathname();
   const { user } = useUser();
   const { can } = useRole();
@@ -55,53 +58,45 @@ export default function Header({ onMenuClick, onSubmitClick }: { onMenuClick: ()
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Breadcrumbs generieren
-  const segments = pathname.split("/").filter(Boolean);
-  const breadcrumbs = segments.map((segment, index) => {
-    const href = `/${segments.slice(0, index + 1).join("/")}`;
-    const label = formatBreadcrumbSegment(segment);
-    const isLast = index === segments.length - 1;
-    return { href, label, isLast };
-  });
+  const crumbs = breadcrumbs(pathname);
 
   return (
     <header
-      className={`sticky top-0 z-50 h-[72px] flex items-center gap-4 px-4 md:px-8 
+      className={`sticky top-0 z-30 h-[72px] flex items-center gap-4 px-4 md:px-8 
       bg-white border-b transition-all duration-300
       ${isScrolled ? "border-neutral/60 shadow-sm" : "border-neutral/40"}`}
     >
       {/* Mobile Menu Trigger */}
       <button
+        ref={menuButtonRef}
+        type="button"
         onClick={onMenuClick}
-        className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-ice text-slate transition-colors"
+        aria-expanded={isMenuOpen}
+        aria-controls="hauptmenue"
+        className={`lg:hidden flex size-11 shrink-0 items-center justify-center -ml-2 rounded-lg hover:bg-ice text-slate transition-colors ${FOCUS_RING}`}
         aria-label="Menü öffnen"
       >
         <Menu size={22} />
       </button>
 
       {/* Breadcrumbs (Orientierung) */}
-      <nav className="hidden md:flex items-center gap-1.5 text-sm">
-        <Link
-          href="/"
-          className="font-semibold text-muted hover:text-navy transition-colors"
-        >
-          Home
-        </Link>
-        {breadcrumbs.map((crumb) => (
-          <div key={crumb.href} className="flex items-center gap-1.5">
-            <ChevronRight size={14} className="text-neutral" />
-            {crumb.isLast ? (
-              <span className="font-bold text-navy">{crumb.label}</span>
-            ) : (
-              <Link
-                href={crumb.href}
-                className="font-semibold text-muted hover:text-navy transition-colors"
-              >
-                {crumb.label}
-              </Link>
-            )}
-          </div>
-        ))}
+      <nav aria-label="Brotkrumen" className="hidden lg:block">
+        <ol className="flex items-center gap-1.5 whitespace-nowrap text-sm">
+          {[{ label: "Dashboard", href: "/" }, ...crumbs].map((crumb, index) => (
+            <li key={index} className="flex items-center gap-1.5">
+              {index > 0 && <ChevronRight size={14} className="text-neutral" aria-hidden />}
+              {index === crumbs.length ? (
+                <span aria-current="page" className="font-bold text-navy">{crumb.label}</span>
+              ) : crumb.href ? (
+                <Link href={crumb.href} className={`rounded font-semibold text-muted hover:text-navy transition-colors ${FOCUS_RING}`}>
+                  {crumb.label}
+                </Link>
+              ) : (
+                <span className="font-semibold text-muted">{crumb.label}</span>
+              )}
+            </li>
+          ))}
+        </ol>
       </nav>
 
       {/* Drill-Suche, führt in die Bibliothek */}
@@ -121,7 +116,7 @@ export default function Header({ onMenuClick, onSubmitClick }: { onMenuClick: ()
             aria-label="Drills suchen"
             aria-keyshortcuts="Meta+K Control+K"
             placeholder="Drills suchen…"
-            className="w-full pl-10 pr-2 md:pr-16 py-2 rounded-xl bg-ice/60 border border-neutral/60 text-base md:text-sm font-medium
+            className="w-full min-h-11 pl-10 pr-2 md:pr-16 py-2 rounded-xl bg-ice/60 border border-neutral/60 text-base md:text-sm font-medium
             text-navy placeholder:text-muted outline-none hover:border-primary/50 hover:bg-white focus:border-primary/50 focus:bg-white
             focus:ring-[3px] focus:ring-primary/20 transition-all duration-200 [&::-webkit-search-cancel-button]:hidden"
           />
@@ -138,21 +133,12 @@ export default function Header({ onMenuClick, onSubmitClick }: { onMenuClick: ()
           <button
             type="button"
             onClick={onSubmitClick}
-            className="lg:hidden p-2 rounded-lg bg-primary text-white shadow-sm hover:bg-navy transition-colors"
+            className={`lg:hidden flex size-11 items-center justify-center rounded-lg bg-primary text-white shadow-sm hover:bg-navy transition-colors ${FOCUS_RING}`}
             aria-label="Drill einreichen"
           >
             <PlusCircle size={20} />
           </button>
         )}
-
-        {/* Notifications */}
-        <button
-          className="relative p-2 rounded-lg hover:bg-ice text-muted hover:text-navy transition-colors group"
-          aria-label="Benachrichtigungen"
-        >
-          <Bell size={20} className="group-hover:text-primary transition-colors" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-cyan rounded-full border-2 border-white animate-pulse"></span>
-        </button>
 
         {/* User Avatar */}
         <div className="flex items-center gap-2 p-1 pr-2">

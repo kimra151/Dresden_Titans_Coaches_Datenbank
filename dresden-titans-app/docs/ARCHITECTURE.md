@@ -46,6 +46,7 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `lib/auth.ts` (`getCurre
 - Neue Aktion: `lib/actions/<bereich>.ts`, beginnt mit `requireUser()`. Wer `getCurrentUser()` nutzt, muss den Wartungsmodus mit `isLockedOut()` selbst prüfen
 - Prüfregeln: `lib/validations/`; reine Logik: `lib/<thema>.ts` mit Test `lib/<thema>.test.ts` (nur dort sucht `pnpm test`)
 - Browser-Abläufe: `e2e/<thema>.e2e.ts`, Regeln in `.claude/rules/tests.md`
+- Farben, Schrift, Abstände, Seitenbreite, Fokusring: `docs/DESIGN.md`
 - Entscheidungen: `docs/decisions/`; Details je Karte: `docs/KARTEN.md`
 
 ## Testumgebung

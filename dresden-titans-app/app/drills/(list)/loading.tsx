@@ -6,7 +6,7 @@ import { DrillGridSkeleton, FilterBarSkeleton } from "@/components/drills/skelet
 // Die Adresse ist hier nicht bekannt, deshalb immer Raster, die Standardansicht.
 export default function DrillsLoading() {
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 sm:px-6">
+    <div className="page-container">
       <PageHeader icon={Clock} title="Drills & Games Vault" text="Strukturierte Übungen, Small-Sided Games und Trainingsprinzipien für deine Einheiten." />
       <FilterBarSkeleton />
       <DrillGridSkeleton />

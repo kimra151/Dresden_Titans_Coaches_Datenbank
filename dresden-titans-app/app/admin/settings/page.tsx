@@ -14,23 +14,21 @@ export default async function AdminSettingsPage() {
   const inactiveKeys = inactive.map(({ key }) => key);
 
   return (
-    <div className="p-4 md:p-8 bg-ice min-h-screen">
-      <div className="max-w-[1000px] mx-auto">
-        <h1 className="text-3xl font-bold text-navy mb-6">System-Einstellungen</h1>
-        <AdminSystemSettings
-          initialSeenAt={row.updatedAt.toISOString()}
-          initial={{
-            maintenanceMode: row.maintenanceMode,
-            announcementActive: row.announcementActive,
-            announcementText: row.announcementText ?? "",
-            maxUploadSizeMB: row.maxUploadSizeMB,
-            emailTemplateApproved: row.emailTemplateApproved,
-            emailTemplateRejected: row.emailTemplateRejected,
-            emailTemplateRevision: row.emailTemplateRevision,
-            activeCategories: CATEGORIES.filter((key) => !inactiveKeys.includes(key)),
-          }}
-        />
-      </div>
+    <div className="mx-auto max-w-[1000px] pb-16">
+      <h1 className="text-3xl font-bold text-navy mb-6">System-Einstellungen</h1>
+      <AdminSystemSettings
+        initialSeenAt={row.updatedAt.toISOString()}
+        initial={{
+          maintenanceMode: row.maintenanceMode,
+          announcementActive: row.announcementActive,
+          announcementText: row.announcementText ?? "",
+          maxUploadSizeMB: row.maxUploadSizeMB,
+          emailTemplateApproved: row.emailTemplateApproved,
+          emailTemplateRejected: row.emailTemplateRejected,
+          emailTemplateRevision: row.emailTemplateRevision,
+          activeCategories: CATEGORIES.filter((key) => !inactiveKeys.includes(key)),
+        }}
+      />
     </div>
   );
 }

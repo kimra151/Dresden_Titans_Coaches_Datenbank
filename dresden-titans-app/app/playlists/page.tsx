@@ -10,16 +10,16 @@ export default async function PlaylistsPage() {
   const sharedPromise = getSharedPlaylists();
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 px-4 sm:px-6 animate-in fade-in duration-500">
+    <div className="page-container animate-in fade-in duration-500">
 
       {/* Header */}
       <div className="mb-10 mt-2 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 rounded-2xl bg-[#1E5AA8]/10 flex items-center justify-center text-[#1E5AA8] shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm">
               <FolderHeart size={24} strokeWidth={2.5} />
             </div>
-            <h1 className="font-montserrat font-bold text-3xl text-[#0B1F3A] uppercase tracking-tight">
+            <h1 className="font-montserrat font-bold text-3xl text-navy uppercase tracking-tight">
               Meine Playlists
             </h1>
           </div>
@@ -30,7 +30,7 @@ export default async function PlaylistsPage() {
 
         <Link
           href="/playlists/new"
-          className="flex items-center gap-2 px-5 py-3 bg-[#0B1F3A] hover:bg-[#1E5AA8] text-white rounded-xl font-bold text-[13px] transition-all shadow-lg shadow-[#0B1F3A]/20 active:scale-95 shrink-0"
+          className="flex items-center gap-2 px-5 py-3 bg-navy hover:bg-primary text-white rounded-xl font-bold text-[13px] transition-all shadow-lg shadow-navy/20 active:scale-95 shrink-0"
         >
           <Plus size={18} /> Neue Playlist
         </Link>
@@ -41,7 +41,7 @@ export default async function PlaylistsPage() {
       </Suspense>
 
       <section aria-labelledby="shared-playlists" className="mt-16">
-        <h2 id="shared-playlists" className="font-montserrat font-bold text-xl text-[#0B1F3A]">
+        <h2 id="shared-playlists" className="font-montserrat font-bold text-xl text-navy">
           Von anderen Coaches geteilt
         </h2>
         <p className="mt-1 mb-8 text-slate-500 text-sm">

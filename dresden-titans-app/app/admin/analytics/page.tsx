@@ -20,7 +20,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
   const summary = result.success ? summarize(result.drills) : null;
 
   return (
-    <div className="mx-auto max-w-[1400px] pb-16">
+    <div className="page-container">
       <Link href="/admin" className={`mb-4 inline-flex items-center gap-2 rounded text-[13px] font-semibold text-slate transition-colors hover:text-primary ${FOCUS}`}>
         <ArrowLeft size={16} aria-hidden /> Zurück zum Dashboard
       </Link>

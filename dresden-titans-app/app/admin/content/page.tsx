@@ -25,7 +25,7 @@ export default async function AdminContentPage({ searchParams }: PageProps<"/adm
   });
 
   return (
-    <div className="mx-auto max-w-[1400px] pb-16">
+    <div className="page-container">
       <h1 className="mb-1 text-3xl font-bold text-navy">Inhalte verwalten</h1>
       <p className="mb-6 text-slate">
         {filters.trash

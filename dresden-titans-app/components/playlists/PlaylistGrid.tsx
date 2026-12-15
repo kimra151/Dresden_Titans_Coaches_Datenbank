@@ -34,7 +34,7 @@ export function PlaylistGrid({ data, shared = false }: PlaylistGridProps) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-center bg-white rounded-3xl border border-slate-200">
         <FolderHeart size={48} className="text-slate-200 mb-4" />
-        <p className="text-lg font-bold text-[#0B1F3A] mb-2">Noch keine Playlists</p>
+        <p className="text-lg font-bold text-navy mb-2">Noch keine Playlists</p>
         <p className="text-slate-500 text-sm mb-6 max-w-md">
           Erstelle deine erste Playlist, um Drills zu organisieren und für Trainingspläne vorzubereiten.
         </p>
@@ -73,13 +73,13 @@ export function PlaylistGrid({ data, shared = false }: PlaylistGridProps) {
               </div>
 
               {/* Card 1 (Top) */}
-              <div className="absolute inset-x-0 top-0 bottom-4 rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 shadow-[0_8px_20px_rgba(11,31,58,0.08)] transform transition-all duration-500 group-hover:shadow-[0_16px_30px_rgba(11,31,58,0.12)]">
+              <div className="absolute inset-x-0 top-0 bottom-4 rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 shadow-lg shadow-navy/10 transform transition-all duration-500 group-hover:shadow-xl">
                 <img src={images[0]} alt={playlist.title} className="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-700" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3A]/80 via-transparent to-transparent opacity-80" />
+                <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent opacity-80" />
 
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#0B1F3A]/10">
-                  <div className="w-14 h-14 bg-white/95 backdrop-blur-md rounded-full flex items-center justify-center text-[#1E5AA8] shadow-xl transform scale-90 group-hover:scale-100 transition-all duration-300">
-                    <Play size={24} className="fill-[#1E5AA8] ml-1" />
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-navy/10">
+                  <div className="w-14 h-14 bg-white/95 backdrop-blur-md rounded-full flex items-center justify-center text-primary shadow-xl transform scale-90 group-hover:scale-100 transition-all duration-300">
+                    <Play size={24} className="fill-primary ml-1" />
                   </div>
                 </div>
 
@@ -93,7 +93,7 @@ export function PlaylistGrid({ data, shared = false }: PlaylistGridProps) {
             {/* Meta */}
             <div className="flex items-start justify-between px-2">
               <div>
-                <h3 className="font-bold text-[18px] text-[#0B1F3A] leading-tight mb-1.5 group-hover:text-[#1E5AA8] transition-colors">
+                <h3 className="font-bold text-[18px] text-navy leading-tight mb-1.5 group-hover:text-primary transition-colors">
                   {playlist.title}
                 </h3>
                 <div className="flex items-center gap-3 text-[12px] font-medium text-slate-500">

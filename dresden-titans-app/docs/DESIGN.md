@@ -1,0 +1,44 @@
+# Design-System
+
+Quelle der Werte ist `app/globals.css` (`@theme`, Tailwind v4). Hier steht nur, wie sie zu benutzen sind. Farben nie als Hex-Wert in Komponenten schreiben, sondern als Klasse (`bg-navy`, `shadow-navy/10`) oder `var(--color-navy)`.
+
+Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `components/pdf.ts`, `components/practice-plans/PlanPdf.tsx`, `components/admin/AnalyticsPdf.tsx` (PDF kennt kein CSS), `components/auth/titansAppearance.ts` (Login) und `components/admin/ViewsChart.tsx` (Diagramm).
+
+## Farben
+
+Kontrast nach WCAG, gemessen auf Weiß und auf dem Seitenhintergrund Ice. Normaler Text braucht 4,5, große Schrift und Symbole brauchen 3.
+
+| Token | Wert | Auf Weiß | Auf Ice | Wofür |
+|---|---|---|---|---|
+| `navy` | `#122657` | 14,58 | 12,97 | Überschriften, Text, dunkle Flächen und Knöpfe |
+| `primary` | `#3075a5` | 4,98 | 4,43 | Hauptknöpfe, Links, Fokusring. Kleiner Text nur auf Weiß |
+| `cyan` | `#4ec6f4` | 1,96 | 1,75 | Akzent, Markierung. Als Text nur auf Navy (7,43) |
+| `ice` | `#e6f4fa` | – | – | Seitenhintergrund, Hover |
+| `slate` | `#3d5179` | 7,92 | 7,05 | Fließtext, Nebentext |
+| `muted` | `#838ba1` | 3,40 | 3,03 | Symbole, Platzhalter. Für kleinen Text zu schwach, dort `slate` |
+| `neutral` | `#d2d1d2` | 1,52 | 1,35 | Linien und Rahmen, nie Text |
+
+`cat-orange` und `cat-orange-light` gehören nur zum Hinweis „noch leer“ auf der Startseite. Farben für Level und Status kommen aus der Tailwind-Palette.
+
+## Schrift
+- `font-montserrat` für Seitentitel und große Überschriften, Inter (Vorgabe) für alles andere. Beide lädt `app/layout.tsx`.
+- Eingabefelder am Handy mindestens 16 px (`text-base md:text-sm`), sonst zoomt iOS hinein.
+
+## Abstand, Radius, Schatten
+Alles Tailwind-Standard, keine eigenen Werte.
+- Abstand: Raster von 4 px (`p-1` = 4 px).
+- Radius: `rounded-lg` 8 px für Kleines, `rounded-xl` 12 px für Knöpfe und Felder, `rounded-2xl` 16 px für Karten, `rounded-3xl` 24 px für große Flächen.
+- Schatten: `shadow-sm` ruhend, `shadow-md` bei Hover, `shadow-lg` und mehr für Schwebendes und einzelne hervorgehobene Flächen. Farbig über Token, etwa `shadow-lg shadow-navy/10`.
+
+## Seitenaufbau
+- `AppShell` setzt Ice-Hintergrund und Außenrand. Seiten setzen keinen eigenen Rand.
+- `page-container` (in `app/globals.css`): höchstens 1400 px breit, zentriert. Für Listen und Übersichten. Formulare bleiben schmaler.
+- Ebenen: Kopfzeile `z-30`, Abdunklung `z-40`, Menü `z-50`, Sprunglink `z-[60]`. Dialoge als natives `<dialog>` liegen immer darüber.
+- Ab 1024 px (`lg`) steht das Menü fest und lässt sich einklappen, darunter ist es eine Schublade.
+
+## Bedienbarkeit
+- Fokusring: `outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40`.
+- Bedienelemente, die man am Handy tippt, mindestens 44 × 44 px (`min-h-11`, `size-11`).
+- Knöpfe nur mit Symbol brauchen ein `aria-label`.
+- Was unsichtbar ist, darf keinen Fokus bekommen (`invisible`, `hidden` oder `inert`, nicht nur `opacity-0` oder verschoben).
+- Bewegung mit `motion-reduce:` abschalten.

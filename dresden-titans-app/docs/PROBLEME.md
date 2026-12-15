@@ -12,4 +12,4 @@ Vor jeder Fehlersuche hier nachsehen. Behobenes löschen, Neues ergänzen.
 - Die Menüpunkte `/movement` und `/workouts` sind aus `components/Sidebar.tsx` entfernt, bis es die Seiten gibt. Im Produktions-Build endete ihr Vorladen nie, deshalb scheiterte ein Browser-Test (`networkidle`) nur auf `test-prod`. Seitdem laufen alle Browser-Tests auch im Produktions-Build durch.
 - Der Healthcheck im `Dockerfile` ruft `/api/health` auf, das es nicht gibt.
 - Auf der Startseite (`app/page.tsx`) sind „Weiterlernen“, „Meine Playlisten“ und „Neue Übungen“ noch Beispieldaten ohne Ziel, auch der Knopf „Jetzt starten“ tut nichts. Begrüßung und Trainingspläne sind echt.
-- Lint: 16 alte Fehler stehen in `eslint-suppressions.json`. Der Stop-Hook prüft wieder (ADR 0007). Gepflegt ist nur `pnpm-lock.yaml`. `docs/archiv/` ist überholt, nicht als Quelle nehmen.
+- Lint: 4 alte Fehler stehen in `eslint-suppressions.json`. Der Stop-Hook prüft wieder (ADR 0007). Gepflegt ist nur `pnpm-lock.yaml`. `docs/archiv/` ist überholt, nicht als Quelle nehmen.

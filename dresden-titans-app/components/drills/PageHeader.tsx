@@ -13,10 +13,10 @@ export function PageHeader({ icon: Icon, title, text, action }: PageHeaderProps)
   const content = (
     <>
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-12 h-12 rounded-2xl bg-[#1E5AA8]/10 flex items-center justify-center text-[#1E5AA8] shadow-sm">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm">
           <Icon size={24} strokeWidth={2.5} />
         </div>
-        <h1 className="font-montserrat font-bold text-3xl text-[#0B1F3A] uppercase tracking-tight">{title}</h1>
+        <h1 className="font-montserrat font-bold text-3xl text-navy uppercase tracking-tight">{title}</h1>
       </div>
       <p className="text-slate-500 text-[15px] ml-16 max-w-2xl leading-relaxed">{text}</p>
     </>

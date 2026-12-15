@@ -7,11 +7,6 @@
       "count": 1
     }
   },
-  "components/Sidebar.tsx": {
-    "react-hooks/static-components": {
-      "count": 12
-    }
-  },
   "lib/actions/playlists.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1

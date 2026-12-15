@@ -4,7 +4,7 @@
 
 /* 
   Hier definieren wir die Design-Tokens für Tailwind v4.
-  Das ersetzt die alte tailwind.config.ts komplett!
+  Eine tailwind.config.ts gibt es nicht. Regeln zur Verwendung: docs/DESIGN.md
 */
 @theme {
   /* --- Bestehende Hauptfarben --- */
@@ -16,17 +16,9 @@
   --color-muted: #838ba1;
   --color-neutral: #d2d1d2;
 
-  /* --- NEUE Akzent-Farben für Ressourcen-Kategorien --- */
+  /* Hinweis „noch leer“ auf der Startseite */
   --color-cat-orange: #f97316;
   --color-cat-orange-light: #ffedd5;
-
-  --color-cat-emerald: #10b981;
-  --color-cat-emerald-light: #d1fae5;
-
-  --color-cat-purple: #8b5cf6;
-  --color-cat-purple-light: #f3e8ff;
-
-  --color-cat-amber: #f59e0b;
 
   /* Schriften mit Next.js Variablen verknüpfen */
   --font-montserrat: var(--font-montserrat), sans-serif;
@@ -34,20 +26,7 @@
   --font-sans: var(--font-inter), sans-serif;
 
   /* Animationen */
-  --animate-modal-in: modal-in 0.25s ease-out forwards;
   --animate-fade: fade 0.3s ease-in-out forwards;
-
-  @keyframes modal-in {
-    0% {
-      opacity: 0;
-      transform: scale(0.97) translateY(8px);
-    }
-
-    100% {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-  }
 
   @keyframes fade {
     0% {
@@ -58,6 +37,13 @@
       opacity: 1;
     }
   }
+}
+
+/* Breite und Abstand unten für alle Listen- und Übersichtsseiten. Den Rand außen setzt AppShell. */
+@utility page-container {
+  margin-inline: auto;
+  max-width: 1400px;
+  padding-bottom: 4rem;
 }
 
 /* Basis Styles */
