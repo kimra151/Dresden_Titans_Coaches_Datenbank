@@ -3,7 +3,7 @@
 Ein Plugin kann Code mit deinen Nutzerrechten ausführen. Neues immer prüfen: `/plugin` → Plugin → **Will install**.
 Installation (mit Rückfrage je Plugin): `bash .claude/scripts/setup-plugins.sh`
 
-Stand 2026-12-14. Ein- und ausgeschaltet wird in den Nutzer-Einstellungen (`~/.claude/settings.json`, `enabledPlugins`), nicht im Projekt.
+Stand 2026-12-14. Ein- und ausgeschaltet wird in den Nutzer-Einstellungen (`~/.claude/settings.json`, `enabledPlugins`), nicht im Projekt. Ausnahme: `impeccable` ist nur für dieses Projekt eingeschaltet, in `../.claude/settings.local.json` im Git-Hauptordner.
 
 ## Kern (eingeschaltet)
 | Plugin | Herkunft | Sterne (12/2026) | Spart | Qualität |
@@ -12,7 +12,9 @@ Stand 2026-12-14. Ein- und ausgeschaltet wird in den Nutzer-Einstellungen (`~/.c
 | `security-guidance` | offiziell, Anthropic | – | – | ↑ Sicherheit |
 | `caveman` | JuliusBrussee (claude-community) | ~126k | Output-Prosa | = (A/B-getestet) |
 | `ponytail` | DietrichGebert (claude-community) | ~207k | weniger Code, weniger Output | = / ↑ einfacher Code |
-| eigene: `test-runner`, `scout`, `umsetzer`, `reviewer`, `projektkarte`, `handoff`, `adr` | Vorlage | – | Kontext | ↑ |
+| `impeccable` 4.0.4 | pbakaus (claude-community) | ~125k | – | ↑ Design (ADR 0008) |
+| `web-design-guidelines` | Vercel, Kopie in `.claude/skills/` | – | – | ↑ Bedienbarkeit |
+| eigene: `test-runner`, `scout`, `umsetzer`, `reviewer`, `projektkarte`, `handoff`, `adr`, `design` | Vorlage | – | Kontext | ↑ |
 
 ## Nach Bedarf
 Installiert, aber ausgeschaltet: `context7` (aktuelle API-Doku, für Next liegt sie in `node_modules/next/dist/docs/`), `code-simplifier`, `commit-commands`, `claude-code-setup` (einmalig), `playwright`, `frontend-design`, `understand-anything`.
@@ -31,6 +33,9 @@ Nicht installiert: `grill-me` (aus mattpocock/skills).
 | Code Review / PR Review Toolkit / Feature Dev | Doppelt zum eigenen `reviewer`, viele Agentenläufe |
 | Ralph Loop | Schleifen bis fertig = teuer |
 | GitHub MCP | `gh` CLI ist sparsamer |
+| UI/UX Pro Max, taste-skill, hallmark, unslop | Gleicher Zweck wie impeccable. Nur nach Beschreibung beurteilt, Code nicht gelesen |
+| daisyUI, Material UI, Tabler | Bringen ein eigenes Aussehen mit, wären ein Umbau |
+| shadcn/ui | Plugin und MCP nicht nötig, der Befehl reicht. Die Komponenten selbst sind eingerichtet: `components/ui/`, Regeln in `docs/DESIGN.md` |
 | kompactor | Seit 2026-12-14 aus: rund 0,5 % geschätzte Ersparnis, aber etwa 0,2 s je Bash- und Lesebefehl (ADR 0007) |
 
 ## Wenn etwas komisch läuft

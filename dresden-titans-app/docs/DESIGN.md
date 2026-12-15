@@ -42,3 +42,25 @@ Alles Tailwind-Standard, keine eigenen Werte.
 - Knöpfe nur mit Symbol brauchen ein `aria-label`.
 - Was unsichtbar ist, darf keinen Fokus bekommen (`invisible`, `hidden` oder `inert`, nicht nur `opacity-0` oder verschoben).
 - Bewegung mit `motion-reduce:` abschalten.
+
+## Bausteine aus shadcn/ui
+Liegen als eigener Code in `components/ui/`, sind an die Regeln oben angepasst und dürfen geändert werden.
+- `DatePicker`: Datum mit deutschem Kalender. Mit `name` schickt er wie `<input type="date">` JJJJ-MM-TT im Formular mit.
+- `Combobox`: Auswahl mit Suche, ab etwa zehn Einträgen. Für kurze Listen bleibt das native `<select>`.
+- `Popover`, `Calendar`, `Button`, `Input`, `InputGroup`, `Textarea`: Unterbau der beiden. In Ansichten, die schon eigene Knöpfe und Felder haben, nicht mischen.
+- Popups funktionieren auch in `<dialog>`, darum kümmert sich `use-dialog-container.ts`.
+- Weitere holen: `pnpm dlx shadcn@4.24.1 add NAME`, nie mit `--overwrite`. Danach in der neuen Datei `bg-muted` durch `bg-ice` ersetzen (unser `muted` ist ein Grau für Symbole), `dark:` entfernen, Höhen auf 44 px, Radius auf `rounded-xl`, Texte auf Deutsch und Popups wie in `popover.tsx` an `useDialogContainer` hängen.
+- Die zusätzlichen Farbnamen (`accent`, `ring`, `muted-foreground` und weitere) sind nur für diesen Ordner. Überall sonst die Namen aus der Tabelle oben.
+
+## Gegen generisches Aussehen
+Gilt für neue und überarbeitete Ansichten. Bestehende Seiten verstoßen noch dagegen und sind darin kein Vorbild.
+- **Austauschtest:** Passt die Ansicht mit anderem Logo genauso zu jeder anderen Software, ist sie nicht fertig. Die Gestaltung kommt aus dem Training: Ablauf, Minuten, Gruppen, Feld, Videobild.
+- Jede Ansicht hat einen klaren Blickfang und eine Hauptaktion. Der Rest tritt sichtbar zurück.
+- Karten nur für eigenständige, anklickbare Dinge. Sonst Liste, Tabelle, Linie oder Abstand. Nie Karten in Karten, nie ein Raster gleicher Karten als Seitenaufbau.
+- Schriftgrößen nur `text-xs`, `text-sm`, `text-base`, `text-xl`, `text-3xl`. Keine festen Werte wie `text-[13px]`, nichts unter 12 px.
+- Fett nur für Titel und den wichtigsten Wert. Fließtext und Nebentext normal, Knöpfe `font-semibold`.
+- Keine kleinen gesperrten Überschriften in Großbuchstaben, auch nicht mit Symbol davor.
+- Keine Verläufe, kein Glaseffekt als Schmuck, kein Anheben oder Vergrößern bei Hover.
+- Symbole nur, wenn sie etwas erklären. Keine Stockfotos, nur echte Videobilder oder nichts.
+- Zahlen in Spalten mit `tabular-nums`.
+- Texte konkret: „Drei Übungen fehlen noch“ statt „Bereit für die nächste Einheit?“.

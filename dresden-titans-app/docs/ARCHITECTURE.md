@@ -53,7 +53,7 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `lib/auth.ts` (`getCurre
 `.claude/scripts/testumgebung.sh` kopiert das Projekt ohne `.env` nach `~/Library/Caches`, die Server `test` und `test-prod` aus `.claude/launch.json` starten dort mit Wegwerf-Datenbank und nachgestelltem Login. Attrappen und Beispieldaten liegen in `.claude/testumgebung/`. Nutzt die App eine neue Funktion von Clerk oder eine neue Pflichtspalte, dort nachziehen.
 
 ## Ordnung halten
-- Ein Bereich heißt überall gleich: `app/playlists`, `components/playlists/`, `lib/actions/playlists.ts`. Nur bereichsübergreifende Komponenten liegen direkt in `components/`.
+- Ein Bereich heißt überall gleich: `app/playlists`, `components/playlists/`, `lib/actions/playlists.ts`. Nur bereichsübergreifende Komponenten liegen direkt in `components/`, Bausteine aus shadcn/ui in `components/ui/`.
 - Der Dateiname sagt, was drin ist. Importe immer über `@/`.
 - Ab etwa 300 Zeilen beim nächsten Umbau teilen, nicht auf Vorrat. Kandidaten: `SubmitContentModal` (gehört nach `components/drills/`), `FilterBar`, `lib/actions/drills.ts`, `PlaylistDetailView`.
 - Keine Testseiten in `app/`, jede wird eine echte Adresse. Ersetzter Code wird gelöscht, Git bewahrt ihn auf.

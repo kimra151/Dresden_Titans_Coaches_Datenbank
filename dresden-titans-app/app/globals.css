@@ -2,6 +2,9 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
+/* Es gibt kein Dark Theme. Ohne diese Zeile folgen dark:-Klassen aus später kopierten shadcn-Komponenten dem Betriebssystem. */
+@custom-variant dark (&:is(.dark *));
+
 /* 
   Hier definieren wir die Design-Tokens für Tailwind v4.
   Eine tailwind.config.ts gibt es nicht. Regeln zur Verwendung: docs/DESIGN.md
@@ -19,6 +22,22 @@
   /* Hinweis „noch leer“ auf der Startseite */
   --color-cat-orange: #f97316;
   --color-cat-orange-light: #ffedd5;
+
+  /* Farbnamen von shadcn (components/ui), zeigen nur auf die Farben oben */
+  --color-background: #ffffff;
+  --color-foreground: var(--color-navy);
+  --color-popover: #ffffff;
+  --color-popover-foreground: var(--color-navy);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-ice);
+  --color-secondary-foreground: var(--color-navy);
+  --color-accent: var(--color-ice);
+  --color-accent-foreground: var(--color-navy);
+  --color-muted-foreground: var(--color-slate);
+  --color-destructive: var(--color-red-700);
+  --color-border: var(--color-neutral);
+  --color-input: var(--color-neutral);
+  --color-ring: var(--color-primary);
 
   /* Schriften mit Next.js Variablen verknüpfen */
   --font-montserrat: var(--font-montserrat), sans-serif;
