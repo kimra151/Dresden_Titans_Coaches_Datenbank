@@ -187,3 +187,24 @@ test("System-Einstellungen: Wartung sperrt Coaches, Ankündigung und Kategorien 
     await coach.context().close();
   }
 });
+
+test("Trainingsplan: Ablauf ist nur zum Lesen, ein neuer Titel bleibt beim Umschalten ungespeichert erhalten", async () => {
+  const coach = await openAs("coach");
+  try {
+    await coach.goto("/practice-plans/tp1", { waitUntil: "networkidle" });
+    const main = coach.locator("main");
+    await main.getByRole("heading", { level: 1, name: "Training U14" }).waitFor();
+    await main.getByRole("heading", { level: 2, name: "Aufwärmen" }).waitFor();
+    await main.getByText("10 Minuten").first().waitFor();
+    assert.equal(await main.locator("input:visible, textarea:visible, select:visible").count(), 0, "Sichtbare Eingabefelder im Ablauf");
+
+    await main.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+    await main.getByText("Eckdaten").click(); // bei Plänen mit Übungen eingeklappt
+    await main.getByLabel("Titel", { exact: true }).fill("Neuer Titel");
+    await main.getByRole("button", { name: "Ablauf", exact: true }).click();
+    await main.getByRole("heading", { level: 1, name: "Neuer Titel" }).waitFor();
+    assert.equal(await main.getByRole("status").innerText(), "Nicht gespeichert");
+  } finally {
+    await coach.context().close(); // ohne Speichern, die Testdaten bleiben unverändert
+  }
+});

@@ -28,7 +28,8 @@ interface PlaylistItem {
  * schließt bei ESC oder Klick daneben, ohne den Dialog darunter mitzuschließen.
  * Browser ohne CSS Anchor Positioning zeigen es in der Bildschirmmitte.
  */
-export function PlaylistSelector({ drillId }: { drillId: string }) {
+/** `wide`: Knopf unter lg in voller Breite (der Aufrufer setzt ihn fest nach unten) */
+export function PlaylistSelector({ drillId, wide = false }: { drillId: string; wide?: boolean }) {
   const [playlists, setPlaylists] = useState<PlaylistItem[] | null>(null); // null: lädt noch
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState("");
@@ -118,7 +119,7 @@ export function PlaylistSelector({ drillId }: { drillId: string }) {
       <button
         type="button"
         popoverTarget="playlist-popover"
-        className="flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-[13px] font-bold text-white outline-none transition-colors [anchor-name:--playlist-trigger] hover:bg-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"
+        className={`flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white outline-none transition-colors [anchor-name:--playlist-trigger] hover:bg-navy focus-visible:ring-[3px] focus-visible:ring-primary/40 ${wide ? "max-lg:min-h-11 max-lg:w-full max-lg:justify-center max-lg:text-base" : ""}`}
       >
         <FolderHeart size={16} aria-hidden />
         Zu Playlist
@@ -132,16 +133,16 @@ export function PlaylistSelector({ drillId }: { drillId: string }) {
         onToggle={(event) => {
           if (event.newState === "open") load();
         }}
-        className="m-auto w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-neutral/60 bg-white text-navy shadow-xl supports-[position-area:top]:m-2 supports-[position-area:top]:[position-anchor:--playlist-trigger] supports-[position-area:top]:[position-area:top_span-left] supports-[position-area:top]:[position-try-fallbacks:flip-block]"
+        className="m-auto w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-neutral/60 bg-white text-navy shadow-lg supports-[position-area:top]:m-2 supports-[position-area:top]:[position-anchor:--playlist-trigger] supports-[position-area:top]:[position-area:top_span-left] supports-[position-area:top]:[position-try-fallbacks:flip-block]"
       >
         <div className="flex items-center justify-between border-b border-neutral/40 py-2 pl-4 pr-2">
-          <h3 className="text-[13px] font-bold">Zu Playlist hinzufügen</h3>
+          <h3 className="text-sm font-bold">Zu Playlist hinzufügen</h3>
           <button
             type="button"
             popoverTarget="playlist-popover"
             popoverTargetAction="hide"
             aria-label="Auswahl schließen"
-            className={`rounded-full p-2 text-slate transition-colors hover:bg-ice hover:text-navy ${FOCUS_RING}`}
+            className={`flex size-8 items-center justify-center rounded-full text-slate transition-colors max-lg:size-11 pointer-coarse:size-11 hover:bg-ice hover:text-navy ${FOCUS_RING}`}
           >
             <X size={16} aria-hidden />
           </button>
@@ -157,14 +158,14 @@ export function PlaylistSelector({ drillId }: { drillId: string }) {
             placeholder="Neue Playlist"
             maxLength={60}
             autoComplete="off"
-            className={`min-w-0 flex-1 rounded-lg border border-neutral bg-white px-3 py-2 text-base placeholder:text-slate sm:text-[13px] ${FOCUS_RING}`}
+            className={`min-w-0 flex-1 rounded-lg border border-neutral bg-white px-3 py-2 max-lg:min-h-11 pointer-coarse:min-h-11 text-base placeholder:text-slate md:text-sm ${FOCUS_RING}`}
           />
           <button
             type="submit"
             disabled={!newTitle.trim() || isCreating}
             aria-label="Playlist erstellen und Drill hinzufügen"
             title="Playlist erstellen und Drill hinzufügen"
-            className={`rounded-lg bg-primary p-2.5 text-white transition-colors hover:bg-navy disabled:bg-neutral disabled:text-slate ${FOCUS_RING}`}
+            className={`flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white max-lg:size-11 pointer-coarse:size-11 transition-colors hover:bg-navy disabled:bg-neutral disabled:text-slate ${FOCUS_RING}`}
           >
             {isCreating ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Plus size={16} aria-hidden />}
           </button>
@@ -183,7 +184,7 @@ export function PlaylistSelector({ drillId }: { drillId: string }) {
               <span className="sr-only">Playlists werden geladen…</span>
             </p>
           ) : playlists.length === 0 ? (
-            !error && <p className="px-4 py-6 text-center text-[13px] text-slate">Noch keine Playlists</p>
+            !error && <p className="px-4 py-6 text-center text-sm text-slate">Noch keine Playlists</p>
           ) : (
             playlists.map((playlist) => {
               const { isIncluded } = playlist;
@@ -196,14 +197,14 @@ export function PlaylistSelector({ drillId }: { drillId: string }) {
                   onClick={() => toggle(playlist)}
                   aria-pressed={isIncluded}
                   aria-busy={isPending}
-                  className={`group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ice/60 ${FOCUS_RING}`}
+                  className={`group flex w-full items-center gap-3 px-4 py-3 text-left max-lg:min-h-11 pointer-coarse:min-h-11 transition-colors hover:bg-ice/60 ${FOCUS_RING}`}
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate">
                     <VisibilityIcon size={14} aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold">{playlist.title}</span>
-                    <span className="block text-[11px] text-slate">
+                    <span className="block truncate text-sm font-semibold">{playlist.title}</span>
+                    <span className="block text-xs text-slate">
                       {playlist.count} {playlist.count === 1 ? "Drill" : "Drills"}
                     </span>
                   </span>
@@ -253,7 +254,7 @@ function Toast({ message, onDone }: { message: { text: string } | null; onDone: 
         ref={ref}
         popover="manual"
         aria-hidden
-        className="pointer-events-none inset-x-0 top-auto bottom-[calc(1.5rem+var(--spacing-bottomnav))] mx-auto max-w-[calc(100vw-2rem)] rounded-xl bg-navy px-4 py-3 text-[13px] font-semibold break-words text-white shadow-xl"
+        className="pointer-events-none inset-x-0 top-auto bottom-[calc(1.5rem+var(--spacing-bottomnav))] mx-auto max-w-[calc(100vw-2rem)] rounded-xl bg-navy px-4 py-3 text-sm font-semibold break-words text-white shadow-lg"
       >
         <span className="flex items-center gap-2">
           <Check size={16} className="shrink-0" />

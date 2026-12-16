@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, GripVertical, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Trash2 } from "lucide-react";
 import type { PlanDetail } from "@/lib/actions/practice-plans";
 import { planItemText } from "@/lib/training-plan";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
@@ -15,10 +15,13 @@ interface PlanItemCardProps {
   isExpanded: boolean;
   onToggle: () => void;
   onRemove: () => void;
+  onMove: (direction: -1 | 1) => void;
+  isFirst: boolean;
+  isLast: boolean;
   onChange: (changes: Partial<PlanItem>) => void;
 }
 
-export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }: PlanItemCardProps) {
+export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onMove, isFirst, isLast, onChange }: PlanItemCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
     attributes: { roleDescription: "sortierbar" },
@@ -38,7 +41,7 @@ export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }:
       style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }}
       className={`rounded-2xl border bg-white p-3 ${isDragging ? "relative z-10 border-primary shadow-lg" : "border-neutral/60"}`}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap sm:gap-x-3">
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:flex-nowrap sm:gap-x-3">
         {/* touch-none nur am Griff, damit die Seite am Handy sonst normal scrollt */}
         <button
           type="button"
@@ -47,19 +50,20 @@ export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }:
           title="Verschieben"
           {...attributes}
           {...listeners}
-          className={`${ICON_BUTTON} -mr-1 cursor-grab touch-none active:cursor-grabbing`}
+          className={`${ICON_BUTTON} cursor-grab touch-none active:cursor-grabbing`}
         >
           <GripVertical size={18} aria-hidden />
         </button>
 
-        <p className="shrink-0 text-[13px] font-bold tabular-nums">
-          <span className="text-primary">{item.from}</span> – {item.to}
+        <p className="shrink-0 text-sm font-bold tabular-nums">
+          <span className="text-primary">{item.from}</span>
+          <span className="max-sm:hidden"> – {item.to}</span>
         </p>
 
         <div className="order-last w-full min-w-0 px-2 sm:order-none sm:w-auto sm:flex-1 sm:px-0">
           {drill ? (
             <>
-              <h3 className="break-words text-[15px] font-bold">{name}</h3>
+              <h3 className="break-words text-base font-bold">{name}</h3>
               <p className="text-xs text-slate">{CATEGORY_LABELS[drill.category]}</p>
             </>
           ) : (
@@ -83,7 +87,7 @@ export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }:
             value={item.duration || ""}
             onChange={(event) => onChange({ duration: Math.min(240, Math.max(0, Math.round(Number(event.target.value)))) })}
             aria-label={`Dauer von ${name} in Minuten`}
-            className={`w-16 rounded-lg border border-neutral bg-white px-2 py-1.5 text-center text-base font-bold text-navy sm:text-sm ${FOCUS_RING}`}
+            className={`min-h-11 w-16 rounded-lg border border-neutral bg-white px-2 text-center text-base font-bold text-navy md:text-sm ${FOCUS_RING}`}
           />
           <span aria-hidden>Min</span>
         </label>
@@ -94,7 +98,7 @@ export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }:
           aria-expanded={isExpanded}
           aria-label={`Aufbau und Coaching Points von ${name}`}
           title="Aufbau und Coaching Points"
-          className={`${ICON_BUTTON} -mr-2 sm:-mr-3`}
+          className={ICON_BUTTON}
         >
           <ChevronDown size={18} className={`transition-transform ${isExpanded ? "rotate-180" : ""}`} aria-hidden />
         </button>
@@ -135,6 +139,14 @@ export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }:
               className={`mt-1 font-normal ${FIELD}`}
             />
           </label>
+          <div className="flex gap-2 md:col-span-2">
+            <button type="button" onClick={() => !isFirst && onMove(-1)} aria-disabled={isFirst} aria-label={`${name} nach oben`} title="Nach oben" className={ICON_BUTTON}>
+              <ArrowUp size={18} aria-hidden />
+            </button>
+            <button type="button" onClick={() => !isLast && onMove(1)} aria-disabled={isLast} aria-label={`${name} nach unten`} title="Nach unten" className={ICON_BUTTON}>
+              <ArrowDown size={18} aria-hidden />
+            </button>
+          </div>
           {drill && (
             <p className="text-xs text-slate md:col-span-2">
               Änderungen gelten nur für diesen Plan. Leere Felder zeigen wieder den Text des Drills.
@@ -143,7 +155,7 @@ export function PlanItemCard({ item, isExpanded, onToggle, onRemove, onChange }:
         </div>
       ) : (
         (text.setup || text.cues) && (
-          <div className="mt-2 grid gap-x-6 gap-y-1 px-2 text-[13px] text-slate md:grid-cols-2">
+          <div className="mt-2 grid gap-x-6 gap-y-1 px-2 text-sm text-slate md:grid-cols-2">
             <p className="line-clamp-2 whitespace-pre-line break-words">{text.setup}</p>
             <p className="line-clamp-2 whitespace-pre-line break-words">{text.cues}</p>
           </div>

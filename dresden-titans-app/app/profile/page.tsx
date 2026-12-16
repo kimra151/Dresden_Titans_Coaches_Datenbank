@@ -19,8 +19,8 @@ export default async function ProfilePage() {
   const { team } = clerkUser.publicMetadata;
 
   return (
-    <div className="max-w-[1000px] mx-auto pb-16 space-y-6">
-      <h1 className="text-3xl font-bold text-navy">Mein Profil</h1>
+    <div className="max-w-[1000px] mx-auto pb-16 space-y-4 md:space-y-6">
+      <h1 className="text-3xl font-bold text-navy max-md:sr-only">Mein Profil</h1>
       <ProfileForm
         firstName={clerkUser.firstName ?? ""}
         lastName={clerkUser.lastName ?? ""}

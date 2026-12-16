@@ -15,7 +15,7 @@ export const STATUS_BADGE: Record<DrillStatus, { label: string; icon: ReactNode;
 export function DrillStatusBadge({ status }: { status: DrillStatus }) {
   const badge = STATUS_BADGE[status];
   return (
-    <span className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold ${badge.className}`}>
+    <span className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-bold ${badge.className}`}>
       {badge.icon} {badge.label}
     </span>
   );

@@ -8,7 +8,7 @@ import { createPracticePlan } from "@/lib/actions/practice-plans";
 import { FIELD, FOCUS_RING, OFFLINE, PRIMARY, SECONDARY } from "@/components/practice-plans/styles";
 import { parseDay } from "@/lib/training-plan";
 
-const LABEL = "block text-xs font-bold text-slate";
+const LABEL = "block text-sm font-semibold text-slate";
 
 interface NewPracticePlanPageProps {
   searchParams: Promise<{ date?: string | string[] }>;
@@ -44,16 +44,17 @@ export default function NewPracticePlanPage({ searchParams }: NewPracticePlanPag
 
   return (
     <div className="mx-auto max-w-xl pb-16">
+      {/* Unter lg zeigt die Top-Bar schon „Zurück“ */}
       <Link
         href={overview}
-        className={`mb-6 mt-2 inline-flex items-center gap-2 rounded text-[13px] font-semibold text-slate transition-colors hover:text-primary ${FOCUS_RING}`}
+        className={`mb-6 mt-2 hidden items-center gap-2 rounded text-sm font-semibold text-slate transition-colors hover:text-primary lg:inline-flex ${FOCUS_RING}`}
       >
         <ArrowLeft size={16} aria-hidden /> Zurück zu Trainingsplänen
       </Link>
 
-      <form onSubmit={create} className="space-y-4 rounded-2xl border border-neutral/60 bg-white p-5 sm:p-8">
+      <form onSubmit={create} className="-mx-4 space-y-4 bg-white px-4 pt-5 md:mx-0 md:rounded-2xl md:border md:border-neutral/60 md:p-8">
         <div>
-          <h1 className="font-montserrat text-2xl font-bold">Neues Training</h1>
+          <h1 className="font-montserrat text-xl font-bold text-navy md:text-3xl">Neues Training</h1>
           <p className="mt-1 text-sm text-slate">Drills, Dauer und Notizen kommen im nächsten Schritt dazu.</p>
         </div>
 
@@ -61,7 +62,7 @@ export default function NewPracticePlanPage({ searchParams }: NewPracticePlanPag
           Titel
           <input name="title" required maxLength={120} autoFocus autoComplete="off" placeholder="z. B. Pässe aus dem Dribbling" className={`mt-1 ${FIELD}`} />
         </label>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className={LABEL}>
             Datum (optional)
             <input name="date" type="date" defaultValue={date ?? ""} className={`mt-1 ${FIELD}`} />
@@ -86,8 +87,9 @@ export default function NewPracticePlanPage({ searchParams }: NewPracticePlanPag
           </p>
         )}
 
-        <div className="flex gap-2 pt-2">
-          <button type="submit" disabled={isCreating} className={PRIMARY}>
+        {/* Unter md fest über der Bottom Navigation, damit der Knopf ohne Scrollen erreichbar ist */}
+        <div className="sticky bottom-[var(--spacing-bottomnav)] -mx-4 flex gap-2 border-t border-neutral/40 bg-white px-4 py-3 md:static md:mx-0 md:border-0 md:p-0 md:pt-2">
+          <button type="submit" disabled={isCreating} className={`${PRIMARY} max-md:flex-1`}>
             {isCreating && <Loader2 size={16} className="animate-spin" aria-hidden />}
             Plan erstellen
           </button>

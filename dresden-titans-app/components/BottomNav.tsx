@@ -49,7 +49,12 @@ export default function BottomNav() {
   useEffect(() => {
     const target = pending.current;
     pending.current = null;
-    if (!target?.y || target.path !== pathname) return;
+    if (target?.path !== pathname) return;
+    if (!target.y) {
+      // Next springt nicht nach oben, wenn der Inhalt nach dem Kürzen der Seite schon zu sehen ist
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
     const start = performance.now();
     let frame = 0;
     const stop = () => {

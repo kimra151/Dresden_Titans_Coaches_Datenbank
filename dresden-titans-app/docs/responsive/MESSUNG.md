@@ -111,7 +111,7 @@ Der erste Lauf auf `/drills` fiel mit 76 (TBT 1180 ms) heraus, vermutlich weil d
 
 - `/profile`: leeres Profilbild, kommt aus der Login-Attrappe.
 - `/masterclasses/c1`: eine Datei mit Status 404 und gesperrte Skripte, nur auf der Seite mit dem eingebetteten Vimeo-Player. Vermutlich vom Player, nicht weiter untersucht.
-- `/drills` und `/resources`: in manchen Läufen einzeln eine Hydration-Abweichung, zuletzt 4 von 203 Seitenaufrufen, bisher nur ab 1024 px gesehen. **Ursache offen**, in Phase 2 oder 3b ansehen.
+- `/drills` und `/resources`: in manchen Läufen einzeln eine Hydration-Abweichung, 4 von 203 Seitenaufrufen, in späteren Messungen auch unter 1024 px und auf `/masterclasses`. In Phase 3b gezielt gesucht: 0 von 72 Aufrufen bei 390 und 1440 px. **Ursache offen**, zurzeit nicht nachstellbar.
 
 ## Was der Test hart prüft
 

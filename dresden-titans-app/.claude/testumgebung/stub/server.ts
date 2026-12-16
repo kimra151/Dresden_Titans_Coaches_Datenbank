@@ -26,7 +26,7 @@ export const clerkClient = async () => ({
     async updateUserMetadata(id: string, data: unknown) { call("updateUserMetadata", id, data); },
     async updateUserProfileImage(id: string, { file }: { file: File }) {
       call("updateUserProfileImage", id, file.name, file.size);
-      return { imageUrl: "" };
+      return { imageUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" /* wie Clerk nie leer */ };
     },
     async banUser(id: string) { call("banUser", id); },
     async unbanUser(id: string) { call("unbanUser", id); },

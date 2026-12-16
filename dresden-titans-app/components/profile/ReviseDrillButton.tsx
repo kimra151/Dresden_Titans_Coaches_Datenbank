@@ -23,7 +23,7 @@ export function ReviseDrillButton({ drill, feedback }: { drill: Drill; feedback:
           setIsOpen(true);
         }}
         aria-label={`${drill.title} überarbeiten`}
-        className="mt-2 flex items-center gap-1.5 rounded-lg bg-navy px-3 py-2 text-xs font-bold text-white outline-none transition-colors hover:bg-primary focus-visible:ring-[3px] focus-visible:ring-primary/40"
+        className="mt-2 flex min-h-11 items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-bold text-white outline-none transition-colors hover:bg-primary focus-visible:ring-[3px] focus-visible:ring-primary/40"
       >
         <RotateCcw size={14} aria-hidden /> Überarbeiten
       </button>

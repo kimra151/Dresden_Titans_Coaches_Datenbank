@@ -112,7 +112,7 @@ export function FilterPresets({ canManage, filters, onApply, onFocusLost, ...loa
         <button
           type="button"
           onClick={openDialog}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-white hover:text-navy ${FOCUS_RING}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-white hover:text-navy max-lg:min-h-11 pointer-coarse:min-h-11 ${FOCUS_RING}`}
         >
           <BookmarkPlus size={14} aria-hidden />
           Suche speichern
@@ -127,7 +127,7 @@ export function FilterPresets({ canManage, filters, onApply, onFocusLost, ...loa
       <dialog
         ref={dialogRef}
         aria-labelledby="save-search-title"
-        className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-sm md:shadow-2xl"
+        className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-sm md:shadow-lg"
       >
         {openCount > 0 && (
           <SaveForm
@@ -162,8 +162,8 @@ function PresetRow<T extends FilterPreset>({
   onRemove?: (preset: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex w-full flex-col gap-1 md:flex-row md:items-start md:gap-2">
-      <span className="shrink-0 text-[11px] font-bold uppercase leading-8 tracking-wider text-slate" aria-hidden>
+    <div role="group" aria-label={label} className="flex w-full items-start gap-2">
+      <span className="shrink-0 text-xs leading-8 text-slate max-lg:leading-[2.75rem] pointer-coarse:leading-[2.75rem]" aria-hidden>
         {label}:
       </span>
       {/* Am Handy eine Zeile zum Wischen, sonst schieben viele Presets die Treffer aus dem Bild */}
@@ -184,7 +184,7 @@ function PresetRow<T extends FilterPreset>({
                 aria-pressed={isActive}
                 // Noch einmal antippen schaltet wieder aus
                 onClick={() => onApply(isActive ? "" : preset.query)}
-                className={`rounded-lg py-1.5 pl-3 ${onRemove ? "pr-1" : "pr-3"} ${FOCUS_RING}`}
+                className={`rounded-lg py-1.5 pl-3 max-lg:min-h-11 pointer-coarse:min-h-11 ${onRemove ? "pr-1" : "pr-3"} ${FOCUS_RING}`}
               >
                 {preset.name}
               </button>
@@ -193,7 +193,7 @@ function PresetRow<T extends FilterPreset>({
                   type="button"
                   onClick={() => onRemove(preset)}
                   aria-label={`${preset.name} löschen`}
-                  className={`rounded-lg p-2 opacity-70 transition-opacity hover:opacity-100 ${FOCUS_RING}`}
+                  className={`flex items-center justify-center rounded-lg p-2 opacity-70 transition-opacity hover:opacity-100 max-lg:min-h-11 max-lg:min-w-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${FOCUS_RING}`}
                 >
                   <X size={12} aria-hidden />
                 </button>
@@ -238,7 +238,7 @@ function SaveForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <h2 id="save-search-title" className="font-montserrat text-lg font-bold">
+      <h2 id="save-search-title" className="font-montserrat text-xl font-bold">
         Suche speichern
       </h2>
       <label className="block text-xs font-bold text-slate">
@@ -254,7 +254,7 @@ function SaveForm({
         />
       </label>
       {canManage && (
-        <label className="flex items-center gap-2 text-sm font-semibold">
+        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
             checked={forAll}

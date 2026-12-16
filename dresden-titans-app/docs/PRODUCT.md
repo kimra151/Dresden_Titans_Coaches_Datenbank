@@ -26,7 +26,7 @@ Was es heute gibt, aus dem Code gelesen am 15.12.2026. Bei neuen Funktionen mit�
 - Startseite: nächste Einheiten und letzte Trainingspläne
 - Drills: Suche, Filter, Schnellfilter, Favoriten, Video, Ablauf, Coaching Points und typische Fehler
 - Playlists: anlegen, sortieren, privat halten, mit dem Team oder allen teilen, in einen Trainingsplan übernehmen
-- Trainingspläne: Woche, Monat und Liste, Editor mit Drills und eigenen Übungen, Uhrzeiten, Notizen, duplizieren, als PDF speichern. Jeder sieht nur seine eigenen.
+- Trainingspläne: Woche, Monat und Liste. Ein Plan öffnet sich im „Ablauf“ zum Lesen in der Halle, „Bearbeiten“ führt in den Editor mit Drills und eigenen Übungen, Uhrzeiten, Notizen, duplizieren, als PDF speichern. Jeder sieht nur seine eigenen.
 - Resources und Fortbildungen: ansehen und filtern, Fortbildungen als gesehen markieren
 - Profil: Name, Bild, Team, E-Mail-Benachrichtigungen, eigene Einreichungen
 
@@ -35,7 +35,6 @@ Was es heute gibt, aus dem Code gelesen am 15.12.2026. Bei neuen Funktionen mit�
 - Nur Admins: Übersicht, Inhalte, Prüfung, Coaches und Einladungen, Auswertung mit CSV und PDF, Einstellungen mit Wartungsmodus, Pflege von Resources und Fortbildungen
 
 **Fehlt noch oder ist nur Entwurf**
-- Ablauf B: Ein Plan öffnet sich noch immer im Editor. Beschlossen ist ein Umschalter: „Ablauf“ zum Lesen in der Halle, „Bearbeiten“ für den Editor (Epic 7, Phase 3b).
 - Ablauf C: Aus der Drill-Ansicht geht es nur in eine Playlist. In einen Plan kommt ein Drill nur über den Plan-Editor.
 - Drucken ohne Umweg über die PDF-Datei, Pläne mit anderen Coaches teilen, Nutzung ohne Netz
 - Startseite: „Weiterlernen“, „Meine Playlisten“ und „Neue Übungen“ zeigen Beispieldaten.

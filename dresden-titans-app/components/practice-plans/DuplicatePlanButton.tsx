@@ -52,10 +52,10 @@ export function DuplicatePlanButton({ plan, isIconOnly = false, onBefore }: Dupl
         ref={dialogRef}
         aria-label="Trainingsplan duplizieren"
         onClose={() => setError("")}
-        className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-sm md:shadow-2xl"
+        className="sheet p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-sm md:shadow-lg"
       >
         <form onSubmit={duplicate} className="space-y-4">
-          <h2 className="break-words font-montserrat text-lg font-bold">„{plan.title}“ duplizieren</h2>
+          <h2 className="break-words font-montserrat text-xl font-bold">„{plan.title}“ duplizieren</h2>
           <label className="block text-xs font-bold text-slate">
             Datum der Kopie (optional)
             {/* Meist wiederholt sich ein Training in der Woche darauf */}

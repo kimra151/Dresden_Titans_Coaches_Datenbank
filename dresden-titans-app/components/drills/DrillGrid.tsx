@@ -2,6 +2,7 @@ import type { getDrills } from "@/lib/actions/drills";
 import { drillsHref } from "@/lib/drill-filters";
 import type { DrillFilters } from "@/lib/validations/drill";
 import { DrillCard } from "./DrillCard";
+import { GRID_CLASS, LIST_CLASS } from "./DrillCardParts";
 import { DrillListCard } from "./DrillListCard";
 import { Pagination } from "./Pagination";
 import { EmptyState } from "./EmptyState";
@@ -70,24 +71,25 @@ export async function DrillGrid({ data, filters }: DrillGridProps) {
     return <EmptyState title="Noch keine Drills" text="Sobald ein Drill freigegeben ist, erscheint er hier." />;
   }
 
+  // Unter md sehen beide Ansichten gleich aus (Zeilen), den Unterschied machen die Karten und GRID_CLASS selbst
   const isList = filters.view === "list";
   // Beim Umschalten entstehen neue Karten, deren CSS-Einblendung läuft dadurch von selbst
   const Card = isList ? DrillListCard : DrillCard;
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6 px-1 leading-5">
-        <p className="text-[13px] text-slate font-medium">
+      <div className="flex items-center justify-between mb-3 md:mb-6 px-1 leading-5">
+        <p className="text-sm text-slate">
           <span className="text-navy font-bold">{total}</span> {total === 1 ? "Drill" : "Drills"} gefunden
         </p>
         {totalPages > 1 && (
-          <p className="text-[12px] text-slate font-medium">
+          <p className="text-xs text-slate">
             Seite {page} von {totalPages}
           </p>
         )}
       </div>
 
-      <div className={isList ? "flex flex-col gap-3" : "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"}>
+      <div className={isList ? LIST_CLASS : GRID_CLASS}>
         {drills.map((drill, index) => (
           <Card key={drill.id} drill={drill} index={index} terms={terms} />
         ))}

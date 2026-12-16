@@ -80,7 +80,7 @@ function ComboboxInput({
             render={<ComboboxTrigger />}
             data-slot="input-group-button"
             aria-label="Liste öffnen"
-            className="h-full w-11 group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+            className="relative h-full w-11 after:absolute after:-inset-0.5 group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
           />
         )}

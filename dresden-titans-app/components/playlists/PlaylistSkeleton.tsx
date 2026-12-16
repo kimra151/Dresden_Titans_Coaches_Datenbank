@@ -1,16 +1,13 @@
-export function PlaylistSkeleton() {
+/** Maße wie die Zeilen in PlaylistGrid: unter md eine Liste, ab md zwei, ab xl drei Spalten */
+export function PlaylistSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i}>
-          <div className="relative aspect-square w-full mb-4">
-            <div className="absolute top-4 inset-x-8 bottom-0 rounded-3xl bg-slate-300 animate-pulse" />
-            <div className="absolute top-2 inset-x-4 bottom-2 rounded-3xl bg-slate-300 animate-pulse" />
-            <div className="absolute inset-x-0 top-0 bottom-4 rounded-3xl bg-slate-300 animate-pulse" />
-          </div>
-          <div className="px-2 space-y-2">
-            <div className="h-5 w-3/4 bg-slate-300 rounded animate-pulse" />
-            <div className="h-3 w-1/2 bg-slate-300 rounded animate-pulse" />
+    <div aria-hidden className="-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="flex gap-3 border-b border-neutral/60 bg-white px-4 py-3 md:flex-col md:gap-0 md:overflow-hidden md:rounded-2xl md:border md:p-0">
+          <div className="aspect-[16/10] w-[120px] shrink-0 animate-pulse rounded-lg bg-navy/15 md:w-full md:rounded-none" />
+          <div className="min-w-0 flex-1 space-y-2 md:p-4">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-navy/15" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-navy/15" />
           </div>
         </div>
       ))}

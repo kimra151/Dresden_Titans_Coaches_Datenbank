@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { PageHeader } from "@/components/drills/PageHeader";
 import { getPracticePlans } from "@/lib/actions/practice-plans";
 import { PlanCalendar } from "@/components/practice-plans/PlanCalendar";
 import { PlanListSkeleton } from "@/components/practice-plans/PlanListSkeleton";
@@ -22,15 +23,16 @@ export default async function PracticePlansPage({ searchParams }: PracticePlansP
 
   return (
     <div className="page-container">
-      <header className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-montserrat text-2xl font-bold uppercase tracking-tight sm:text-3xl">Trainingspläne</h1>
-          <p className="mt-1 text-[15px] text-slate">Plane deine Trainingseinheiten mit Drills, Zeitachse und PDF-Export.</p>
-        </div>
-        <Link href="/practice-plans/new" className={PRIMARY}>
-          <Plus size={16} aria-hidden /> Neuer Plan
-        </Link>
-      </header>
+      <PageHeader
+        icon={CalendarDays}
+        title="Trainingspläne"
+        text="Plane deine Trainingseinheiten mit Drills, Zeitachse und PDF-Export."
+        action={
+          <Link href="/practice-plans/new" className={PRIMARY}>
+            <Plus size={16} aria-hidden /> Neuer Plan
+          </Link>
+        }
+      />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Ansicht" className="flex rounded-xl border border-neutral bg-white p-1">
@@ -39,7 +41,7 @@ export default async function PracticePlansPage({ searchParams }: PracticePlansP
               key={value}
               href={`/practice-plans?view=${value}&date=${day}`}
               aria-current={value === view ? "page" : undefined}
-              className={`rounded-lg px-4 py-1.5 text-[13px] font-bold transition-colors ${FOCUS_RING} ${
+              className={`flex items-center rounded-lg px-4 py-1.5 text-sm font-bold transition-colors max-lg:min-h-11 pointer-coarse:min-h-11 ${FOCUS_RING} ${
                 value === view ? "bg-navy text-white" : "text-slate hover:bg-ice"
               }`}
             >

@@ -1,7 +1,7 @@
 // Epic 7: misst jede Seite in allen Größen gegen die Testumgebung, nie gegen die echte App. Start: siehe .claude/rules/tests.md
 // Mit SHOTS=<name> entstehen zusätzlich Bilder und Messwerte (messung.json) in docs/responsive/shots/<name>/.
-// Hart geprüft wird nur, was schon gilt, bei axe alles außer Kontrast. Touch-Ziele, Kontrast und Konsole werden gemessen und in der Phase
-// scharf geschaltet, die sie behebt (docs/responsive/PROMPT.md, Abschnitt 6).
+// Hart geprüft wird nur, was schon gilt, bei axe alles außer Kontrast. Touch-Ziele und Konsole gelten seit Phase 3b auf den Kernseiten (STRICT),
+// sonst werden sie wie der Kontrast nur gemessen und in der Phase scharf geschaltet, die sie behebt (docs/responsive/PROMPT.md, Abschnitt 6).
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -79,6 +79,7 @@ const DIALOGS: {
   name: string;
   user: string;
   path: string;
+  inPage?: boolean; // öffnet kein <dialog>, sondern einen Teil der Seite
   open: (page: Page) => Promise<void>;
 }[] = [
   {
@@ -108,13 +109,35 @@ const DIALOGS: {
     name: "Drill-Auswahl",
     user: "coach",
     path: "/practice-plans/tp1",
-    open: (page) =>
-      page
+    open: async (page) => {
+      await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+      await page
         .getByRole("button", { name: /drills? hinzufügen|aus library/i })
         .first()
-        .click(),
+        .click();
+    },
+  },
+  {
+    name: "Plan-Editor",
+    user: "coach",
+    path: "/practice-plans/tp1",
+    inPage: true,
+    open: async (page) => {
+      await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+      await page.getByText("Eckdaten").click();
+      await page.getByRole("button", { name: /^Aufbau und Coaching Points von/ }).first().click();
+    },
+  },
+  {
+    name: "Playlist-Aktionen",
+    user: "coach",
+    path: "/playlists/pl1",
+    open: (page) => page.getByRole("button", { name: "Weitere Aktionen" }).click(),
   },
 ];
+
+// Ab Phase 3b hart geprüft: Touch-Ziele unter 1024 px und Konsolenfehler. Der Rest folgt in Phase 3c.
+const STRICT = /^\/(drills|playlists|practice-plans|profile)(\/|$)/;
 
 type Result = {
   user: string;
@@ -421,6 +444,13 @@ for (const [width, height] of SIZES) {
           );
           if (newViolations?.length)
             problems.push(`${user} ${path}: axe ${newViolations.join(", ")}`);
+          const measured = await page.evaluate(measure);
+          if (STRICT.test(path)) {
+            if (width < 1024 && measured.small.length)
+              problems.push(`${user} ${path}: zu kleine Touch-Ziele ${measured.small.join(", ")}`);
+            if (errors.length)
+              problems.push(`${user} ${path}: Konsole ${errors.join(" | ")}`);
+          }
           results.push({
             user,
             path,
@@ -428,7 +458,7 @@ for (const [width, height] of SIZES) {
             tooWide,
             covered,
             axe: violations,
-            ...(await page.evaluate(measure)),
+            ...measured,
             errors,
           });
         } catch (error) {
@@ -507,33 +537,35 @@ test("Kein Überlauf zwischen 1024 und 2560 px", async () => {
   assert.deepEqual(problems, []);
 });
 
-for (const { name, user, path, open } of DIALOGS) {
+for (const { name, user, path, open, inPage } of DIALOGS) {
   test(`Dialog „${name}“ passt auf das Handy`, async () => {
     const page = await openPage(user, 390, 844);
     await visit(page, path);
     await open(page);
-    await page.locator("dialog[open]").waitFor();
+    if (!inPage) await page.locator("dialog[open]").waitFor();
     await page.waitForTimeout(400);
     if (shots)
       await page.screenshot({
         path: `${shotDir}/390x844_dialog_${slug(name)}.png`,
       });
     const tooWide = await page.evaluate(() => {
-      const box = document.querySelector("dialog[open]")!;
+      const box = document.querySelector("dialog[open]") ?? document.documentElement;
       return Math.max(
         0,
         box.scrollWidth - box.clientWidth,
         box.getBoundingClientRect().right - innerWidth,
       );
     });
+    const measured = await page.evaluate(measure);
     results.push({
       user,
       path: `${path} › ${name}`,
       size: "390x844",
       tooWide,
-      ...(await page.evaluate(measure)),
+      ...measured,
     });
     await page.context().close();
     assert.equal(tooWide, 0);
+    assert.deepEqual(measured.small, [], "Zu kleine Touch-Ziele");
   });
 }

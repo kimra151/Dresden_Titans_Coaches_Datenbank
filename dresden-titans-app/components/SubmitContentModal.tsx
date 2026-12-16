@@ -21,8 +21,8 @@ const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-pri
 const LABEL = "block text-sm font-bold text-navy";
 const INPUT =
   "w-full rounded-xl border border-neutral bg-slate-50 px-4 py-3 text-base text-navy outline-none transition-colors placeholder:text-slate/70 focus:border-primary focus:bg-white focus:ring-[3px] focus:ring-primary/20 aria-invalid:border-red-500 aria-invalid:focus:ring-red-200 md:text-sm";
-const PRIMARY = `rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-navy ${FOCUS_RING}`;
-const SECONDARY = `rounded-xl px-4 py-3 text-sm font-semibold text-slate transition-colors hover:bg-ice hover:text-navy ${FOCUS_RING}`;
+const PRIMARY = `inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-navy ${FOCUS_RING}`;
+const SECONDARY = `min-h-11 rounded-xl px-4 py-3 text-sm font-semibold text-slate transition-colors hover:bg-ice hover:text-navy ${FOCUS_RING}`;
 
 const STEPS: { title: string; fields: (keyof DrillForm)[] }[] = [
   { title: "Grundlagen", fields: ["title", "category", "level", "subcategories", "duration", "players"] },
@@ -225,11 +225,11 @@ export default function SubmitContentModal({ isOpen, onClose, revision, onResubm
       // Neben dem Feld losgelassen, würde der Browser das Video öffnen und die App verlassen
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => event.preventDefault()}
-      className="dialog-full md:h-fit md:max-h-[90dvh] md:w-[calc(100%-1.5rem)] md:max-w-2xl md:shadow-2xl"
+      className="dialog-full md:h-fit md:max-h-[90dvh] md:w-[calc(100%-1.5rem)] md:max-w-2xl md:shadow-lg"
     >
       <div className="flex h-full flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:h-auto md:max-h-[90dvh] md:px-0">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral/60 pb-3 pl-5 pr-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pl-8 md:pt-3">
-          <h2 id={titleId} className="font-montserrat text-lg font-bold">
+          <h2 id={titleId} className="font-montserrat text-xl font-bold">
             {revision ? "Drill überarbeiten" : "Drill einreichen"}
           </h2>
           <button
@@ -471,7 +471,7 @@ function BasicsStep({ form, errors, set, ...video }: StepProps & Omit<VideoField
                   )
                 }
               />
-              <span className="block rounded-lg border border-neutral bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate transition-colors hover:bg-ice peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary/40">
+              <span className="flex min-h-11 items-center rounded-lg border border-neutral bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate transition-colors hover:bg-ice peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary/40">
                 {label}
               </span>
             </label>
@@ -601,12 +601,12 @@ function Preview({ drill, videoUrl }: { drill: DrillFormData; videoUrl: string }
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-[11px] font-bold text-white">
+        <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-xs font-bold text-white">
           {CATEGORY_LABELS[drill.category]}
         </span>
         <LevelBadge level={drill.level} />
       </div>
-      <h4 className="font-montserrat text-[22px] font-bold leading-tight break-words">{drill.title}</h4>
+      <h4 className="font-montserrat text-xl font-bold leading-tight break-words">{drill.title}</h4>
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
         <CustomVideoPlayer title={drill.title} videoUrl={videoUrl} />
       </div>
@@ -736,7 +736,7 @@ function RowList<T>({ legend, rowName, optional, error, rows, emptyRow, max, onC
                   addRef.current?.focus(); // der geklickte Knopf ist weg
                 }}
                 aria-label={`${rowName} ${index + 1} entfernen`}
-                className={`shrink-0 rounded-xl p-3 text-slate transition-colors hover:bg-red-50 hover:text-red-700 ${FOCUS_RING}`}
+                className={`shrink-0 flex size-11 items-center justify-center rounded-xl text-slate transition-colors hover:bg-red-50 hover:text-red-700 ${FOCUS_RING}`}
               >
                 <Trash2 size={18} aria-hidden />
               </button>
@@ -753,7 +753,7 @@ function RowList<T>({ legend, rowName, optional, error, rows, emptyRow, max, onC
             flushSync(() => onChange([...rows, emptyRow]));
             listRef.current?.lastElementChild?.querySelector<HTMLElement>("input, textarea")?.focus();
           }}
-          className={`mt-2 flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold text-primary transition-colors hover:text-navy ${FOCUS_RING}`}
+          className={`mt-2 flex min-h-11 items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-bold text-primary transition-colors hover:text-navy ${FOCUS_RING}`}
         >
           <Plus size={16} aria-hidden /> {rowName} hinzufügen
         </button>

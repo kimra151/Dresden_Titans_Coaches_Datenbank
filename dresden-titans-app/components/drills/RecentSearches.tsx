@@ -5,7 +5,7 @@ import { History } from "lucide-react";
 import { clearRecentSearches, getRecentSearches } from "@/lib/recent-searches";
 
 const ITEM =
-  "rounded-lg px-3 py-2.5 text-left text-sm font-semibold outline-none transition-colors hover:bg-ice focus-visible:ring-[3px] focus-visible:ring-primary/40";
+  "min-h-11 rounded-lg px-3 py-2.5 text-left text-sm font-semibold outline-none transition-colors hover:bg-ice focus-visible:ring-[3px] focus-visible:ring-primary/40";
 
 /** Letzte Suchen unter dem leeren Suchfeld. Erscheint erst beim Antippen, also nie beim Rendern auf dem Server. */
 export function RecentSearches({ onSelect, onClear }: { onSelect: (search: string) => void; onClear: () => void }) {

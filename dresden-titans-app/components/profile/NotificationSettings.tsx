@@ -22,26 +22,26 @@ export function NotificationSettings({ settings, isAdmin }: { settings: Record<N
     });
 
   return (
-    <section aria-labelledby="notifications-heading" className="bg-white rounded-2xl border border-neutral/60 shadow-sm p-6">
+    <section aria-labelledby="notifications-heading" className="-mx-4 bg-white p-4 md:mx-0 md:rounded-2xl md:border md:border-neutral/60 md:p-6 md:shadow-sm">
       <h2 id="notifications-heading" className="font-bold text-navy">Benachrichtigungen</h2>
       <p className="text-sm text-slate mt-1 mb-4">Wann möchtest du eine E-Mail bekommen?</p>
 
-      <div className="space-y-4">
+      <ul className="divide-y divide-neutral/40">
         {(Object.keys(NOTIFICATIONS) as NotificationKey[]).filter((key) => isAdmin || !("adminOnly" in NOTIFICATIONS[key])).map((key) => (
-          <label key={key} className="flex items-start gap-3 cursor-pointer">
+          <li key={key}><label className="-mx-3 flex min-h-11 items-start gap-3 px-3 py-3 cursor-pointer">
             <input
               type="checkbox"
               checked={optimistic[key]}
               onChange={(e) => toggle(key, e.target.checked)}
-              className="mt-0.5 w-5 h-5 accent-primary shrink-0"
+              className="mt-0.5 size-5 accent-primary shrink-0"
             />
             <span>
               <span className="block text-sm font-bold text-navy">{NOTIFICATIONS[key].label}</span>
               <span className="block text-sm text-slate">{NOTIFICATIONS[key].description}</span>
             </span>
-          </label>
+          </label></li>
         ))}
-      </div>
+      </ul>
 
       {error && <p role="alert" className="text-sm text-red-600 mt-4">{error}</p>}
     </section>

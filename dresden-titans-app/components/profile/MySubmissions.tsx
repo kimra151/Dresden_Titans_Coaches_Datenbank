@@ -9,7 +9,7 @@ export async function MySubmissions() {
   const { data, error } = await getMyDrills();
 
   return (
-    <section aria-labelledby="submissions-heading" className="bg-white rounded-2xl border border-neutral/60 shadow-sm p-6">
+    <section aria-labelledby="submissions-heading" className="-mx-4 bg-white p-4 md:mx-0 md:rounded-2xl md:border md:border-neutral/60 md:p-6 md:shadow-sm">
       <h2 id="submissions-heading" className="font-bold text-navy mb-4">
         Meine Einreichungen{data && ` (${data.length})`}
       </h2>
@@ -19,10 +19,10 @@ export async function MySubmissions() {
 
       <ul className="divide-y divide-neutral/40">
         {data?.map((drill) => (
-          <li key={drill.id} className="py-3">
+          <li key={drill.id} className="py-2">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/drills/${drill.id}`} className="block truncate text-sm font-bold text-navy hover:text-primary">
+                <Link href={`/drills/${drill.id}`} className="block truncate py-3 text-sm font-bold text-navy hover:text-primary">
                   {drill.title}
                 </Link>
                 <p className="text-xs text-slate">{dateFormat.format(new Date(drill.createdAt))}</p>
@@ -30,7 +30,7 @@ export async function MySubmissions() {
               <DrillStatusBadge status={drill.status} />
             </div>
             {drill.adminComment && (
-              <p className="mt-2 rounded-lg bg-ice/50 px-3 py-2 text-sm text-slate">
+              <p className="mt-1 rounded-lg bg-ice/50 px-3 py-2 text-sm text-slate">
                 <span className="font-bold text-navy">Rückmeldung:</span> {drill.adminComment}
               </p>
             )}

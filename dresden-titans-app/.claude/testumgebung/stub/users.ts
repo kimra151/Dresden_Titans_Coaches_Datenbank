@@ -14,7 +14,7 @@ export function clerkUser(id: string) {
   const [firstName, lastName = ""] = name.split(" ");
   const emailAddress = { emailAddress: `${id}@example.com` };
   return {
-    id, firstName, lastName, fullName: name, username: null, imageUrl: "", hasImage: false,
+    id, firstName, lastName, fullName: name, username: null, imageUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" /* wie Clerk nie leer */, hasImage: false,
     primaryEmailAddress: emailAddress, emailAddresses: [emailAddress],
     publicMetadata: { role, team }, privateMetadata: {} as Record<string, unknown>,
   };

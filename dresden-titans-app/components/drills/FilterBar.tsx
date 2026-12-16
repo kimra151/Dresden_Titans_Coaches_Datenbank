@@ -44,6 +44,9 @@ import { RecentSearches } from "./RecentSearches";
 
 const SEARCH_DEBOUNCE_MS = 350;
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
+// 44 px unter lg und bei Touch
+const TOUCH = "max-lg:min-h-11 pointer-coarse:min-h-11";
+const TOUCH_W = "max-lg:min-w-11 pointer-coarse:min-w-11";
 
 // Ohne "ALL": "Alle Level" ist hier der leere Eintrag
 const LEVEL_OPTIONS = Object.entries(LEVEL_LABELS).filter(([value]) => value !== "ALL");
@@ -177,7 +180,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
 
   const subcategoryPills = filters.category && (
     <div role="group" aria-label="Spielform" className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-[11px] font-bold uppercase tracking-widest text-slate" aria-hidden>
+      <span className="mr-1 text-xs text-slate" aria-hidden>
         Spielform
       </span>
       {ALL_SUBCATEGORIES.map(({ value, label }) => (
@@ -217,7 +220,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
       type="button"
       onClick={() => apply({ favorites: !filters.favorites })}
       aria-pressed={filters.favorites}
-      className={`flex shrink-0 items-center gap-2 self-start rounded-xl border px-4 py-3 text-base font-semibold transition-colors md:text-[13px] ${FOCUS_RING} ${
+      className={`flex shrink-0 items-center gap-2 self-start rounded-xl border px-4 py-3 text-base font-semibold transition-colors md:text-sm ${TOUCH} ${FOCUS_RING} ${
         filters.favorites
           ? "border-transparent bg-navy text-white"
           : "border-neutral/80 bg-ice/50 text-slate hover:bg-ice hover:text-navy"
@@ -248,7 +251,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
           onClick={() => apply({ view, page: filters.page }, "replace")}
           aria-label={label}
           aria-pressed={filters.view === view}
-          className={`rounded-lg p-2.5 transition-colors ${FOCUS_RING} ${
+          className={`flex items-center justify-center rounded-lg p-2.5 transition-colors ${TOUCH} ${TOUCH_W} ${FOCUS_RING} ${
             filters.view === view ? "bg-navy text-white" : "text-slate hover:bg-ice hover:text-navy"
           }`}
         >
@@ -265,12 +268,13 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
       role="search"
       aria-label="Drills filtern"
       aria-busy={isPending}
-      className="mb-10 outline-none"
+      className="mb-4 outline-none md:mb-10"
     >
-      <div className="flex flex-col gap-4 rounded-2xl border border-neutral/60 bg-white p-4 shadow-lg shadow-navy/5">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-4 md:rounded-2xl md:border md:border-neutral/60 md:bg-white md:p-4 md:shadow-lg md:shadow-navy/5">
+        {/* Auf dem Tablet bekommt die Suche eine eigene Zeile, sonst bleibt neben den Auswahlfeldern kein Platz */}
+        <div className="flex items-center gap-3 md:max-lg:flex-wrap">
           <div
-            className="relative min-w-0 flex-1"
+            className="relative min-w-0 flex-1 md:max-lg:basis-full"
             onFocus={() => setIsSearchFocused(true)}
             onBlur={(event) => {
               if (event.currentTarget.contains(event.relatedTarget)) return;
@@ -300,7 +304,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
               onKeyDown={(event) => {
                 if (event.key === "Enter") addRecentSearch(text);
               }}
-              className="w-full rounded-xl border border-neutral/80 bg-ice/50 py-3 pl-11 pr-11 text-base font-medium text-navy outline-none transition-colors placeholder:text-slate/70 hover:bg-ice focus:border-primary/50 focus:bg-white focus:ring-[3px] focus:ring-primary/20 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+              className="min-h-11 w-full rounded-xl border border-neutral/80 bg-white py-3 pl-11 pr-11 text-base md:bg-ice/50 font-medium text-navy outline-none transition-colors placeholder:text-slate/70 hover:bg-ice focus:border-primary/50 focus:bg-white focus:ring-[3px] focus:ring-primary/20 md:text-sm [&::-webkit-search-cancel-button]:hidden"
             />
             {text && (
               <button
@@ -310,7 +314,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
                   inputRef.current?.focus();
                 }}
                 aria-label="Suche löschen"
-                className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate transition-colors hover:text-navy ${FOCUS_RING}`}
+                className={`absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate transition-colors hover:text-navy lg:pointer-fine:right-2 lg:pointer-fine:size-8 ${FOCUS_RING}`}
               >
                 <X size={14} />
               </button>
@@ -340,12 +344,12 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
             aria-haspopup="dialog"
             aria-expanded={isSheetOpen}
             aria-controls="drill-filter-sheet"
-            className={`flex shrink-0 items-center gap-2 rounded-xl border border-neutral/80 bg-ice/50 px-3 py-3 text-sm font-semibold text-navy md:hidden ${FOCUS_RING}`}
+            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-neutral/80 bg-white px-4 py-3 text-sm font-semibold text-navy md:hidden ${FOCUS_RING}`}
           >
             <SlidersHorizontal size={16} />
             Filter
             {sheetFilterCount > 0 && (
-              <span className="rounded-full bg-navy px-1.5 text-[11px] font-bold leading-5 text-white">
+              <span className="rounded-full bg-navy px-1.5 text-xs font-bold leading-5 text-white">
                 {sheetFilterCount}
                 <span className="sr-only"> aktiv</span>
               </span>
@@ -362,8 +366,9 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
       <FilterPresets {...presets} filters={filters} onApply={applyPreset} onFocusLost={focusBar} />
 
       {(sheetFilterCount > 0 || filters.search) && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate">Aktiv:</span>
+        // Am Handy steht der Suchbegriff schon im Feld, samt X zum Leeren
+        <div className={`mt-3 flex flex-wrap items-center gap-2 px-1 ${sheetFilterCount > 0 ? "" : "max-md:hidden"}`}>
+          <span className="text-xs text-slate">Aktiv:</span>
           {filters.category && (
             <FilterBadge
               label={CATEGORY_LABELS[filters.category]}
@@ -418,7 +423,7 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
               clearAll();
               focusBar();
             }}
-            className={`rounded-lg px-2 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-white hover:text-navy ${FOCUS_RING}`}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-white hover:text-navy ${TOUCH} ${FOCUS_RING}`}
           >
             Alle löschen
           </button>
@@ -444,16 +449,16 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
         }}
         className="sheet"
       >
-        <div className="flex flex-col gap-6 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="flex flex-col gap-6 px-5 pt-5">
           <div className="flex items-center justify-between">
-            <h2 id="drill-filter-sheet-title" className="text-lg font-bold">
+            <h2 id="drill-filter-sheet-title" className="text-xl font-bold">
               Filter
             </h2>
             <button
               type="button"
               onClick={() => sheetRef.current?.close()}
               aria-label="Filter schließen"
-              className={`rounded-lg p-2.5 text-slate hover:bg-ice hover:text-navy ${FOCUS_RING}`}
+              className={`-mr-2 flex size-11 items-center justify-center rounded-lg text-slate hover:bg-ice hover:text-navy ${FOCUS_RING}`}
             >
               <X size={18} />
             </button>
@@ -464,21 +469,21 @@ export function FilterBar({ active, counts, presets }: FilterBarProps) {
           <div className="flex flex-col gap-3">
             {favoritesToggle}
             {selects}
-            {viewToggle}
           </div>
 
-          <div className="flex gap-3">
+          {/* Bleibt unten stehen, während der Inhalt scrollt */}
+          <div className="sticky bottom-0 -mx-5 flex gap-3 border-t border-neutral/40 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
             <button
               type="button"
               onClick={clearAll}
-              className={`rounded-xl border border-neutral/80 px-4 py-3 text-sm font-bold text-slate ${FOCUS_RING}`}
+              className={`min-h-11 rounded-xl border border-neutral/80 px-4 py-3 text-sm font-bold text-slate ${FOCUS_RING}`}
             >
               Alle löschen
             </button>
             <button
               type="button"
               onClick={() => sheetRef.current?.close()}
-              className={`flex-1 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white ${FOCUS_RING}`}
+              className={`min-h-11 flex-1 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white ${FOCUS_RING}`}
             >
               <Suspense fallback="Drills">
                 <ResultCount counts={counts} category={filters.category} />
@@ -513,7 +518,7 @@ function CountBadge({
   if (count === null) return null;
   return (
     <span
-      className={`ml-2 rounded-full px-1.5 text-[11px] leading-5 tabular-nums ${
+      className={`ml-2 rounded-full px-1.5 text-xs leading-5 tabular-nums ${
         isActive ? "bg-white/20" : "bg-white text-slate"
       }`}
     >
@@ -548,7 +553,7 @@ function Pill({
       type="button"
       onClick={onClick}
       aria-pressed={isActive}
-      className={`inline-flex items-center rounded-xl border text-xs font-bold transition-colors ${FOCUS_RING} ${
+      className={`inline-flex items-center rounded-xl border text-xs font-bold transition-colors ${TOUCH} ${FOCUS_RING} ${
         small ? "px-3 py-1.5" : "px-4 py-2"
       } ${isActive ? activeColor : "border-neutral/80 bg-ice/50 text-slate hover:border-primary/40 hover:bg-ice hover:text-navy"}`}
     >
@@ -578,7 +583,7 @@ function FilterSelect({
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`w-full cursor-pointer appearance-none rounded-xl border border-neutral/80 bg-ice/50 py-3 pl-10 pr-9 text-base font-semibold transition-colors hover:bg-ice hover:text-navy md:text-[13px] ${FOCUS_RING}`}
+        className={`w-full cursor-pointer appearance-none rounded-xl border border-neutral/80 bg-ice/50 py-3 pl-10 pr-9 text-base font-semibold transition-colors hover:bg-ice hover:text-navy md:text-sm ${TOUCH} ${FOCUS_RING}`}
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
@@ -593,13 +598,13 @@ function FilterSelect({
 
 function FilterBadge({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-lg border border-cyan/40 bg-white py-1 pl-3 pr-1 text-xs font-bold text-primary">
+    <span className={`inline-flex max-w-full items-center gap-1 rounded-lg border border-cyan/40 bg-white py-1 pl-3 pr-1 text-xs font-bold text-primary max-lg:py-0 max-lg:pr-0 pointer-coarse:py-0 pointer-coarse:pr-0 ${TOUCH}`}>
       <span className="truncate">{label}</span>
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Filter ${label} entfernen`}
-        className={`rounded-md p-1.5 transition-colors hover:bg-ice hover:text-navy ${FOCUS_RING}`}
+        className={`flex items-center justify-center rounded-md p-1.5 transition-colors hover:bg-ice hover:text-navy ${TOUCH} ${TOUCH_W} ${FOCUS_RING}`}
       >
         <X size={12} />
       </button>

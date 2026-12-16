@@ -1,17 +1,16 @@
+/** Maße wie die Wochenansicht in PlanCalendar: unter md Zeilen, ab lg sieben Spalten */
 export function PlanListSkeleton() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="bg-white rounded-3xl border border-slate-200/80 p-6 space-y-3">
-          <div className="flex items-start justify-between">
-            <div className="w-10 h-10 rounded-xl bg-slate-200 animate-pulse" />
-            <div className="h-3 w-12 bg-slate-200 rounded animate-pulse" />
+    <>
+      <p className="sr-only">Pläne werden geladen…</p>
+      <div aria-hidden className="-mx-4 grid grid-cols-1 bg-white md:mx-0 md:gap-px md:rounded-2xl md:border md:border-neutral/60 md:bg-neutral/60 lg:grid-cols-7">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 border-b border-neutral/60 bg-white px-4 py-2 md:min-h-16 md:border-0 lg:min-h-72 lg:items-start">
+            <div className="h-4 w-20 animate-pulse rounded bg-navy/15" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-navy/15" />
           </div>
-          <div className="h-5 w-3/4 bg-slate-200 rounded animate-pulse" />
-          <div className="h-3 w-full bg-slate-200 rounded animate-pulse" />
-          <div className="h-3 w-1/2 bg-slate-200 rounded animate-pulse" />
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }

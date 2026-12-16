@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Calendar, Clock, FileText, Trash2 } from "lucide-react";
+import { Calendar, Clock, Trash2 } from "lucide-react";
 import { deletePracticePlan, type PlanSummary } from "@/lib/actions/practice-plans";
 import { formatDay, formatMinutes } from "@/lib/training-plan";
+import { EmptyState } from "@/components/drills/EmptyState";
 import { DuplicatePlanButton } from "./DuplicatePlanButton";
-import { FOCUS_RING, ICON_BUTTON, OFFLINE, PRIMARY } from "./styles";
+import { FOCUS_RING, ICON_BUTTON, OFFLINE } from "./styles";
 
 export function PracticePlanList({ plans }: { plans: PlanSummary[] }) {
   const [isDeleting, startDeleting] = useTransition();
@@ -23,16 +24,11 @@ export function PracticePlanList({ plans }: { plans: PlanSummary[] }) {
 
   if (plans.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-3xl border border-neutral/60 bg-white px-6 py-20 text-center">
-        <FileText size={40} className="mb-4 text-neutral" aria-hidden />
-        <h2 className="mb-2 text-lg font-bold">Noch keine Trainingspläne</h2>
-        <p className="mb-6 max-w-md text-sm text-slate">
-          Lege einen Plan an oder öffne eine Playlist und wähle „Als Trainingsplan verwenden“.
-        </p>
-        <Link href="/practice-plans/new" className={PRIMARY}>
-          Ersten Plan erstellen
-        </Link>
-      </div>
+      <EmptyState
+        title="Noch keine Trainingspläne"
+        text="Lege einen Plan an oder öffne eine Playlist und wähle „Als Trainingsplan verwenden“."
+        action={{ href: "/practice-plans/new", label: "Ersten Plan erstellen" }}
+      />
     );
   }
 
@@ -43,19 +39,23 @@ export function PracticePlanList({ plans }: { plans: PlanSummary[] }) {
           {error}
         </p>
       )}
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* Unter md eine randlose Liste mit Linien (AppShell hat dort p-4), ab md Karten, die man einzeln öffnet */}
+      <ul className="-mx-4 bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:bg-transparent lg:grid-cols-3">
         {plans.map((plan) => (
-          <li key={plan.id} className="flex flex-col rounded-2xl border border-neutral/60 bg-white transition-colors hover:border-primary/50">
-            <Link href={`/practice-plans/${plan.id}`} className={`flex-1 rounded-2xl p-5 ${FOCUS_RING}`}>
-              <h2 className="break-words text-[17px] font-bold leading-tight">{plan.title}</h2>
-              <p className="mt-1 line-clamp-1 text-[13px] text-slate">{[plan.team, plan.theme].filter(Boolean).join(" · ")}</p>
-              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate">
+          <li
+            key={plan.id}
+            className="flex items-center border-b border-neutral/60 bg-white pl-4 pr-1 transition-colors md:flex-col md:items-stretch md:rounded-2xl md:border md:p-0 md:hover:border-primary/50"
+          >
+            <Link href={`/practice-plans/${plan.id}`} className={`min-w-0 flex-1 rounded-lg py-3 md:w-full md:rounded-2xl md:p-5 ${FOCUS_RING}`}>
+              <h2 className="break-words text-base font-bold leading-snug">{plan.title}</h2>
+              <p className="mt-1 line-clamp-1 text-sm text-slate">{[plan.team, plan.theme].filter(Boolean).join(" · ")}</p>
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-slate">
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar size={13} aria-hidden />
+                  <Calendar size={14} aria-hidden />
                   {plan.date ? `${formatDay(plan.date)}, ${plan.startTime}` : "Ohne Datum"}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock size={13} aria-hidden />
+                  <Clock size={14} aria-hidden />
                   {formatMinutes(plan.minutes)}
                 </span>
                 <span>
@@ -63,7 +63,7 @@ export function PracticePlanList({ plans }: { plans: PlanSummary[] }) {
                 </span>
               </p>
             </Link>
-            <div className="flex justify-end gap-1 border-t border-neutral/40 px-3 py-1.5">
+            <div className="flex shrink-0 md:w-full md:justify-end md:gap-1 md:border-t md:border-neutral/40 md:px-3 md:py-1.5">
               <DuplicatePlanButton plan={plan} isIconOnly />
               <button
                 type="button"

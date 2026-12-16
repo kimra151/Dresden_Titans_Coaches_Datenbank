@@ -161,12 +161,14 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
     if (!container) return;
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
-    } else if (container.requestFullscreen) {
-      container.requestFullscreen().catch(() => {});
-    } else {
-      // iPhone: Vollbild gibt es dort nur für das Video selbst
-      (videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+      return;
     }
+    // iPhone: Vollbild gibt es dort nur für das Video selbst, auch als Ausweg, wenn der Browser ablehnt.
+    // isFullscreen bleibt dann false: Den Zustand verwaltet der native Player, das Video pausiert beim Verlassen von selbst.
+    const enterVideoFullscreen = () =>
+      (videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null)?.webkitEnterFullscreen?.();
+    if (container.requestFullscreen) container.requestFullscreen().catch(enterVideoFullscreen);
+    else enterVideoFullscreen();
   }
 
   function retry() {
@@ -234,7 +236,7 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
         onPointerDown={handleVideoPointerDown}
         onClick={handleVideoClick}
         className={`h-full w-full object-contain [&::-webkit-media-text-track-container]:transition-transform ${
-          controlsVisible ? "[&::-webkit-media-text-track-container]:-translate-y-16" : ""
+          controlsVisible ? "[&::-webkit-media-text-track-container]:-translate-y-24" : ""
         }`}
       >
         {captionsUrl && <track kind="captions" src={captionsUrl} srcLang="de" label="Deutsch" />}
@@ -243,7 +245,7 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         {/* Nur Zeichen: Der Klick landet im Video, für Tastatur und Screenreader gibt es die Leiste */}
         {!isPlaying && !hasError && (
-          <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-primary shadow-2xl sm:h-20 sm:w-20">
+          <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-primary sm:h-20 sm:w-20">
             <Play size={32} className="ml-1 fill-current" />
           </span>
         )}
@@ -261,18 +263,18 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
         <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/90 p-4 text-center text-sm text-white">
           <AlertTriangle size={32} className="text-red-400" aria-hidden />
           <p className="font-medium">Video konnte nicht geladen werden</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-bold text-cyan underline underline-offset-4">
-            <button type="button" onClick={retry} className={`rounded-md ${FOCUS_RING}`}>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-bold text-cyan underline underline-offset-4">
+            <button type="button" onClick={retry} className={`inline-flex min-h-11 items-center rounded-md px-2 ${FOCUS_RING}`}>
               Erneut versuchen
             </button>
-            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className={`rounded-md ${FOCUS_RING}`}>
+            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center rounded-md px-2 ${FOCUS_RING}`}>
               In neuem Tab öffnen
             </a>
           </div>
         </div>
       ) : (
         <div
-          className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-3 pb-1.5 pt-10 text-white transition-opacity duration-300 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 sm:px-4 ${
+          className={`absolute inset-x-0 bottom-0 bg-black/85 px-3 py-1.5 text-white transition-opacity duration-300 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 sm:px-4 ${
             controlsVisible ? "" : "pointer-events-none opacity-0"
           }`}
         >
@@ -286,7 +288,7 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
             onChange={(event) => seekTo(event.target.valueAsNumber)}
             aria-label="Video-Position"
             aria-valuetext={`${formatTime(time)} von ${formatTime(duration)}`}
-            className={`block h-1.5 w-full cursor-pointer rounded-full accent-cyan ${FOCUS_RING}`}
+            className={`block h-1.5 w-full max-lg:h-11 pointer-coarse:h-11 cursor-pointer rounded-full accent-cyan ${FOCUS_RING}`}
           />
 
           <div className="mt-1 flex items-center justify-between">
@@ -294,10 +296,10 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
               <ControlButton label={isPlaying ? "Pause" : "Abspielen"} shortcut="K" onClick={togglePlay}>
                 {isPlaying ? <Pause size={20} className="fill-current" /> : <Play size={20} className="fill-current" />}
               </ControlButton>
-              <ControlButton label={`${SKIP_SECONDS} Sekunden zurück`} shortcut="←" onClick={() => skip(-SKIP_SECONDS)} className="hidden sm:block">
+              <ControlButton label={`${SKIP_SECONDS} Sekunden zurück`} shortcut="←" onClick={() => skip(-SKIP_SECONDS)} className="hidden sm:flex">
                 <RotateCcw size={18} />
               </ControlButton>
-              <ControlButton label={`${SKIP_SECONDS} Sekunden vor`} shortcut="→" onClick={() => skip(SKIP_SECONDS)} className="hidden sm:block">
+              <ControlButton label={`${SKIP_SECONDS} Sekunden vor`} shortcut="→" onClick={() => skip(SKIP_SECONDS)} className="hidden sm:flex">
                 <RotateCw size={18} />
               </ControlButton>
               <ControlButton label={volume === 0 ? "Ton an" : "Ton aus"} shortcut="M" onClick={toggleMute}>
@@ -317,7 +319,7 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
                 className={`hidden h-1 w-16 cursor-pointer rounded-full accent-cyan sm:pointer-fine:block ${FOCUS_RING}`}
               />
               <span className="ml-1.5 whitespace-nowrap text-xs font-medium tabular-nums">
-                {formatTime(time)} <span className="text-white/70">/ {formatTime(duration)}</span>
+                {formatTime(time)} <span className="hidden text-white/70 sm:inline">/ {formatTime(duration)}</span>
               </span>
             </div>
 
@@ -327,7 +329,7 @@ export function CustomVideoPlayer({ title, videoUrl, posterImage, captionsUrl }:
                 onChange={(event) => changeSpeed(Number(event.target.value))}
                 aria-label="Geschwindigkeit"
                 title="Geschwindigkeit (< und >)"
-                className={`cursor-pointer rounded-lg bg-transparent py-2 text-xs font-bold hover:text-cyan ${FOCUS_RING}`}
+                className={`cursor-pointer rounded-lg bg-transparent py-2 text-xs font-bold max-lg:min-h-11 max-lg:w-16 pointer-coarse:min-h-11 pointer-coarse:w-16 max-md:text-base hover:text-cyan ${FOCUS_RING}`}
               >
                 {SPEEDS.map((value) => (
                   <option key={value} value={value} className="bg-white text-navy">
@@ -368,7 +370,7 @@ function ControlButton({ label, shortcut, onClick, pressed, className = "", chil
       aria-label={label}
       aria-pressed={pressed}
       title={`${label} (${shortcut})`}
-      className={`rounded-lg p-2 transition-colors hover:text-cyan ${FOCUS_RING} ${className}`}
+      className={`flex items-center justify-center rounded-lg p-2 max-lg:size-11 pointer-coarse:size-11 transition-colors hover:text-cyan ${FOCUS_RING} ${className}`}
     >
       {children}
     </button>

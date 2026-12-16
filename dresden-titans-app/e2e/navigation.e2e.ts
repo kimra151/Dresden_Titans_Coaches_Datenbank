@@ -242,7 +242,7 @@ test("Öffnen eines Drills und die Suche verschieben die Seite nicht", async () 
   await desktop.context().close();
 
   const phone = await openAs("coach");
-  await visit(phone, "/practice-plans/tp1");
+  await visit(phone, "/"); // lang und mit Suchsymbol; der Plan ist im Ablauf zu kurz
   await phone.waitForFunction(() => document.documentElement.scrollHeight > innerHeight + 300);
   await phone.evaluate(() => window.scrollTo(0, 300));
   await phone.waitForFunction(() => scrollY === 300);
@@ -261,7 +261,8 @@ test("Öffnen eines Drills und die Suche verschieben die Seite nicht", async () 
 test("Handy: Nach einem Filter beginnt der Tab oben", async () => {
   const page = await openAs("coach");
   await visit(page, "/drills");
-  for (const [path, y] of [["/drills", 900], ["/drills?category=SHOOTING", 200]] as const) {
+  // Die Liste ist unter md kurz, gefiltert bleiben nur rund 80 px zum Scrollen
+  for (const [path, y] of [["/drills", 600], ["/drills?category=SHOOTING", 50]] as const) {
     if (path !== "/drills") await visit(page, path);
     await page.locator('main a[href^="/drills/d"]').first().waitFor();
     await page.waitForFunction((min) => document.documentElement.scrollHeight > innerHeight + min, y);
