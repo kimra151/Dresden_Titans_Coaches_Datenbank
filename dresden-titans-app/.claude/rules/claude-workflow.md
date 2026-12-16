@@ -21,9 +21,17 @@ Der Nutzer wünscht ausdrücklich, dass Claude die folgenden Subagents von sich 
 
 - Kleines direkt erledigen. Jeder Start kostet eigenen Kontext, für eine Datei oder einen Befehl lohnt er sich nicht.
 - Ein Auftrag nennt Ziel, Dateien, Grenzen und Fertig-Kriterium. Der Subagent kennt das Gespräch nicht.
+- Höchstens zwei `umsetzer` je Auftrag, verwandte Dateien in einem Paket.
 - Unabhängige Suchen parallel starten. Nie zwei `umsetzer` auf denselben Dateien.
 - Befunde des `reviewer` vor dem Beheben am Code nachprüfen. Höchstens zwei Review-Runden.
 - Im Browser zuerst `read_page` oder `get_page_text`, Screenshots nur für das Aussehen.
+
+## Verbrauch
+Jeder Schritt liest das ganze Gespräch neu. Deshalb:
+- Große Phasen in Teile mit eigenem Commit zerlegen, nach jedem Teil `handoff` und `/clear` empfehlen.
+- Befehle bündeln, Ausgaben kürzen (`tail`, `grep`), nur nötige Zeilen lesen.
+- Beim Entwickeln nur den betroffenen Browser-Test starten, alle erst vor dem Commit.
+- `docs/STATUS.md` unter 4.500 Zeichen halten, Erledigtes streichen.
 
 ## Fertig heißt
 Der Stop-Hook prüft Typen, Lint und Tests, sobald sich Code geändert hat. Vorher nicht selbst noch einmal alles laufen lassen. Alte Lint-Fehler stehen in `eslint-suppressions.json`; neue beheben, nicht dort eintragen.
