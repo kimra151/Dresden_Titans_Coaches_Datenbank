@@ -115,7 +115,7 @@ Der erste Lauf auf `/drills` fiel mit 76 (TBT 1180 ms) heraus, vermutlich weil d
 
 ## Was der Test hart prüft
 
-Überlauf, Verdecktes am Seitenende und die Breite der Dialoge. Alles andere wird nur gemessen und in der Phase scharf geschaltet, die es behebt. `/toolbox/plans` steht beim Verdecken als bekannte Ausnahme in `KNOWN_COVERED`. Phase 3c behebt den Fehler und leert die Liste. Der Test sieht ihn nicht bei jedem Lauf, weil die Einblendung des Plans die Reihenfolge der Ebenen beeinflusst; von Hand ist er bei 390 px bestätigt.
+Überlauf, Verdecktes am Seitenende und die Breite der Dialoge, seit Phase 3c ohne Ausnahme für `/toolbox/plans`. Dazu auf allen Seiten außer `/sign-in` und `/sign-up` (dort stehen Attrappen) die Größe der Touch-Ziele unter 1024 px und die Konsole. Konsolenfehler aus dem eingebetteten Vimeo-Player zählen nicht. Kontrast, Schriftgrößen und Abgeschnittenes werden nur gemessen.
 
 Gegenprobe: Eine eingeschleuste feste Leiste am unteren Rand hat der Test auf 18 Seiten gemeldet.
 

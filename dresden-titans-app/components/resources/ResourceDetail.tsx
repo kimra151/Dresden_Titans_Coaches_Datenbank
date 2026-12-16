@@ -28,7 +28,7 @@ export function ResourceDetail({ initial }: { initial: Extract<ResourceResult, {
       </Link>
 
       <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate">
           <Icon size={18} className="text-primary" aria-hidden />
           <span>{KIND_LABELS[kind]}</span>
           <span aria-hidden>·</span>
@@ -50,9 +50,9 @@ export function ResourceDetail({ initial }: { initial: Extract<ResourceResult, {
         )}
       </div>
 
-      <h1 className="mb-2 font-montserrat text-2xl font-bold tracking-tight text-navy break-words sm:text-3xl">{title}</h1>
-      {source && <p className="mb-4 text-sm font-semibold text-slate">{source}</p>}
-      {description && <p className="mb-6 max-w-2xl whitespace-pre-line leading-relaxed text-slate">{description}</p>}
+      <h1 className="mb-2 font-montserrat text-xl font-bold text-navy break-words md:text-3xl">{title}</h1>
+      {source && <p className="mb-4 text-base text-slate">{source}</p>}
+      {description && <p className="mb-6 max-w-[70ch] whitespace-pre-line text-base leading-relaxed text-slate">{description}</p>}
 
       {embed && (
         <iframe
@@ -66,13 +66,13 @@ export function ResourceDetail({ initial }: { initial: Extract<ResourceResult, {
         />
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
         {url && !embed && (
           <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-navy px-5 text-sm font-bold text-white outline-none hover:bg-primary focus-visible:ring-[3px] focus-visible:ring-primary/40"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-navy px-5 text-sm font-bold text-white outline-none hover:bg-primary focus-visible:ring-[3px] focus-visible:ring-primary/40"
           >
             <ExternalLink size={16} aria-hidden /> Öffnen<span className="sr-only"> (neuer Tab)</span>
           </a>

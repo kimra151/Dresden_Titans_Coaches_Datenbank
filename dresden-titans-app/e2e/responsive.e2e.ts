@@ -1,7 +1,7 @@
 // Epic 7: misst jede Seite in allen Größen gegen die Testumgebung, nie gegen die echte App. Start: siehe .claude/rules/tests.md
 // Mit SHOTS=<name> entstehen zusätzlich Bilder und Messwerte (messung.json) in docs/responsive/shots/<name>/.
-// Hart geprüft wird nur, was schon gilt, bei axe alles außer Kontrast. Touch-Ziele und Konsole gelten seit Phase 3b auf den Kernseiten (STRICT),
-// sonst werden sie wie der Kontrast nur gemessen und in der Phase scharf geschaltet, die sie behebt (docs/responsive/PROMPT.md, Abschnitt 6).
+// Hart geprüft wird nur, was schon gilt, bei axe alles außer Kontrast. Touch-Ziele und Konsole gelten seit Phase 3c überall außer auf den Login-Seiten,
+// die hier Attrappen sind. Kontrast, Schriftgrößen und Abgeschnittenes werden nur gemessen (docs/responsive/PROMPT.md, Abschnitt 6).
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -71,9 +71,6 @@ const SWEEP = [
   "/admin/users",
 ];
 
-// Bekannter Fehler: Die klebende Palette liegt unter 1280 px über dem Plan. Phase 3c behebt ihn und leert die Liste.
-const KNOWN_COVERED = ["/toolbox/plans"];
-
 // Öffnen sich erst nach einem Klick, ihr Inhalt fehlt sonst in jeder Messung
 const DIALOGS: {
   name: string;
@@ -136,8 +133,10 @@ const DIALOGS: {
   },
 ];
 
-// Ab Phase 3b hart geprüft: Touch-Ziele unter 1024 px und Konsolenfehler. Der Rest folgt in Phase 3c.
-const STRICT = /^\/(drills|playlists|practice-plans|profile)(\/|$)/;
+// Touch-Ziele unter 1024 px und Konsolenfehler, die Login-Seiten sind hier nur Attrappen
+const LOOSE = /^\/sign-(in|up)$/;
+// Der eingebettete Vimeo-Player meldet eigene Fehler, darauf hat die App keinen Einfluss
+const FOREIGN_CONSOLE = /^https:\/\/([\w-]+\.)*(vimeo|vimeocdn)\.com\//;
 
 type Result = {
   user: string;
@@ -418,7 +417,7 @@ for (const [width, height] of SIZES) {
       const page = await openPage(user, width, height);
       let errors: string[] = [];
       page.on("console", (message) => {
-        if (message.type() === "error")
+        if (message.type() === "error" && !FOREIGN_CONSOLE.test(message.location().url))
           errors.push(message.text().slice(0, 200));
       });
       page.on("pageerror", (error) => errors.push(error.message.slice(0, 200)));
@@ -434,7 +433,7 @@ for (const [width, height] of SIZES) {
           const tooWide = await overflow(page, width);
           if (tooWide) problems.push(`${user} ${path}: ${tooWide} px zu breit`);
           const covered = await page.evaluate(coveredAtEnd);
-          if (covered && !KNOWN_COVERED.includes(path))
+          if (covered)
             problems.push(`${user} ${path}: verdeckt ${covered}`);
           const violations = AXE_WIDTHS.includes(width)
             ? await axe(page)
@@ -445,7 +444,7 @@ for (const [width, height] of SIZES) {
           if (newViolations?.length)
             problems.push(`${user} ${path}: axe ${newViolations.join(", ")}`);
           const measured = await page.evaluate(measure);
-          if (STRICT.test(path)) {
+          if (!LOOSE.test(path)) {
             if (width < 1024 && measured.small.length)
               problems.push(`${user} ${path}: zu kleine Touch-Ziele ${measured.small.join(", ")}`);
             if (errors.length)

@@ -15,12 +15,15 @@ export type SettingsValues = SystemSettingsInput;
 const FIELD_ORDER = ["announcementText", "maxUploadSizeMB", "activeCategories", "emailTemplateApproved", "emailTemplateRejected", "emailTemplateRevision"];
 
 const CHECKBOX = `mt-0.5 h-5 w-5 shrink-0 accent-primary ${FOCUS}`;
-const SECTION = "rounded-2xl border border-neutral/60 bg-white p-6 shadow-sm";
+const SECTION = "rounded-2xl border border-neutral/60 bg-white p-4 shadow-sm md:p-6";
+const TAP = "max-lg:min-h-11 pointer-coarse:min-h-11";
+/** Innenabstand statt Höhe: So reicht die Trefferfläche rund um das Kästchen, das am linken Rand sitzt */
+const CHECK_TAP = "max-lg:-mx-3 max-lg:p-3 pointer-coarse:-mx-3 pointer-coarse:p-3";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={`${SECTION} space-y-4`}>
-      <h2 className="text-lg font-bold text-navy">{title}</h2>
+      <h2 className="text-xl font-bold text-navy">{title}</h2>
       {children}
     </section>
   );
@@ -95,7 +98,7 @@ export function AdminSystemSettings({ initial, initialSeenAt }: { initial: Setti
     <form ref={formRef} onSubmit={save} noValidate className="space-y-6">
       <Section title="Wartungsmodus">
         <div>
-          <label className="flex items-start gap-3">
+          <label className={`flex items-start gap-3 ${CHECK_TAP}`}>
             <input type="checkbox" name="maintenanceMode" checked={values.maintenanceMode} onChange={(e) => set("maintenanceMode", e.target.checked)} aria-describedby="maintenance-hint" className={CHECKBOX} />
             <span>
               <span className="block text-sm font-bold text-navy">Wartungsmodus einschalten</span>
@@ -109,7 +112,7 @@ export function AdminSystemSettings({ initial, initialSeenAt }: { initial: Setti
       </Section>
 
       <Section title="Ankündigung">
-        <label className="flex items-start gap-3">
+        <label className={`flex items-start gap-3 ${CHECK_TAP}`}>
           <input type="checkbox" name="announcementActive" checked={values.announcementActive} onChange={(e) => set("announcementActive", e.target.checked)} className={CHECKBOX} />
           <span className="text-sm font-bold text-navy">Ankündigung anzeigen</span>
         </label>
@@ -157,7 +160,7 @@ export function AdminSystemSettings({ initial, initialSeenAt }: { initial: Setti
           <p id="activeCategories-hint" className="mt-1 text-sm text-slate">Abgeschaltete stehen beim Einreichen und in den Filtern nicht zur Auswahl, vorhandene Drills bleiben sichtbar.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {CATEGORIES.map((key) => (
-              <label key={key} className="flex items-center gap-3 text-sm text-navy">
+              <label key={key} className={`flex items-center gap-3 text-sm text-navy ${CHECK_TAP}`}>
                 <input
                   type="checkbox"
                   name="activeCategories"
@@ -184,10 +187,10 @@ export function AdminSystemSettings({ initial, initialSeenAt }: { initial: Setti
         {text("emailTemplateRevision", "Überarbeitung")}
       </Section>
 
-      <div className="flex items-center justify-end gap-4">
+      <div className="flex flex-wrap items-center justify-end gap-4">
         {/* Immer im Baum, sonst sagen Screenreader den neuen Text oft nicht an */}
         <p role="status" className={`text-sm font-semibold ${shown?.ok ? "text-navy" : "text-red-600"}`}>{shown?.text ?? (isDirty && <span className="text-slate">Nicht gespeicherte Änderungen</span>)}</p>
-        <button type="submit" disabled={isPending} className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-navy disabled:opacity-50 ${FOCUS}`}>
+        <button type="submit" disabled={isPending} className={`flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 ${TAP} text-sm font-bold text-white hover:bg-navy disabled:opacity-50 ${FOCUS}`}>
           {isPending ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Speichern
         </button>
       </div>

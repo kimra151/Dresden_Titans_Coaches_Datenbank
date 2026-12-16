@@ -33,10 +33,12 @@ interface AdminActionsProps {
   scope: Scope;
   /** Nach dem Löschen dorthin, auf der Detailseite die Liste */
   redirectTo?: string;
+  /** Auf der Karte: Knöpfe in die Ecke, die Fehlermeldung bleibt im Fluss unter dem Inhalt */
+  overlay?: boolean;
 }
 
 /** Bearbeiten und Löschen, nur für Admins. Als eigene Knöpfe neben dem Link, nie darin. */
-export function ResourceAdminActions({ resource, scope, redirectTo }: AdminActionsProps) {
+export function ResourceAdminActions({ resource, scope, redirectTo, overlay }: AdminActionsProps) {
   const router = useRouter();
   const reload = useReload();
   const [isEditing, setIsEditing] = useState(false);
@@ -54,14 +56,16 @@ export function ResourceAdminActions({ resource, scope, redirectTo }: AdminActio
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <button type="button" onClick={() => setIsEditing(true)} aria-label={`${resource.title} bearbeiten`} className={TOUCH_BUTTON}>
-        <Pencil size={18} aria-hidden />
-      </button>
-      <button type="button" onClick={remove} aria-disabled={isPending} aria-label={`${resource.title} löschen`} className={`${TOUCH_BUTTON} hover:!text-red-700 aria-disabled:opacity-60`}>
-        <Trash2 size={18} aria-hidden />
-      </button>
-      <p role="alert" className="w-full text-sm font-semibold text-red-700 empty:hidden">
+    <div className={overlay ? "contents" : "flex flex-wrap items-center gap-1"}>
+      <div className={`flex items-center gap-1 ${overlay ? "absolute right-1 top-1 z-10 md:right-3 md:top-3" : ""}`}>
+        <button type="button" onClick={() => setIsEditing(true)} aria-label={`${resource.title} bearbeiten`} className={TOUCH_BUTTON}>
+          <Pencil size={18} aria-hidden />
+        </button>
+        <button type="button" onClick={remove} aria-disabled={isPending} aria-label={`${resource.title} löschen`} className={`${TOUCH_BUTTON} hover:!text-red-700 aria-disabled:opacity-60`}>
+          <Trash2 size={18} aria-hidden />
+        </button>
+      </div>
+      <p role="alert" className={`w-full ${overlay ? "md:px-5 md:pb-5" : ""} text-sm font-semibold text-red-700 empty:hidden`}>
         {error}
       </p>
       {isEditing && <ResourceForm scope={scope} resource={resource} onClosed={() => setIsEditing(false)} />}

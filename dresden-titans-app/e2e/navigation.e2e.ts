@@ -259,9 +259,9 @@ test("Öffnen eines Drills und die Suche verschieben die Seite nicht", async () 
 });
 
 test("Handy: Nach einem Filter beginnt der Tab oben", async () => {
-  const page = await openAs("coach");
+  const page = await openAs("coach", 390, 796);
   await visit(page, "/drills");
-  // Die Liste ist unter md kurz, gefiltert bleiben nur rund 80 px zum Scrollen
+  // Die Liste ist unter md kurz, gefiltert bleiben bei dieser Höhe nur rund 80 px zum Scrollen
   for (const [path, y] of [["/drills", 600], ["/drills?category=SHOOTING", 50]] as const) {
     if (path !== "/drills") await visit(page, path);
     await page.locator('main a[href^="/drills/d"]').first().waitFor();

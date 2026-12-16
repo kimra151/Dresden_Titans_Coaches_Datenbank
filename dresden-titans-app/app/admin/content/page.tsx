@@ -17,7 +17,7 @@ export default async function AdminContentPage({ searchParams }: PageProps<"/adm
   const tab = (trash: boolean) => ({
     href: contentHref({ ...contentUrlSchema.parse({}), trash }),
     "aria-current": filters.trash === trash ? ("page" as const) : undefined,
-    className: `flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-primary/40 ${
+    className: `flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold max-lg:min-h-11 pointer-coarse:min-h-11 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-primary/40 ${
       filters.trash === trash
         ? "border-navy bg-navy text-white"
         : "border-neutral/80 bg-white text-slate hover:border-primary/40 hover:text-navy"

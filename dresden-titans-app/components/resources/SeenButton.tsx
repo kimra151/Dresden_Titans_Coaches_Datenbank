@@ -31,12 +31,12 @@ export function SeenButton({ id, seen }: { id: string; seen: boolean }) {
   }
 
   return (
-    <div>
+    <div className="max-md:w-full">
       <button
         type="button"
         onClick={toggle}
         aria-disabled={isPending} // disabled nähme dem Knopf den Fokus
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold transition-colors aria-disabled:opacity-60 ${FOCUS} ${
+        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 max-md:w-full text-sm font-bold transition-colors aria-disabled:opacity-60 ${FOCUS} ${
           current ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200" : "bg-ice text-navy hover:bg-navy hover:text-white"
         }`}
       >

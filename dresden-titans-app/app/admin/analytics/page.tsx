@@ -10,8 +10,9 @@ import { ErrorState } from "@/components/drills/ErrorState";
 
 export const metadata = { title: "Auswertung | Coaches Vault" };
 
+const TAP = "max-lg:min-h-11 pointer-coarse:min-h-11";
 const CARD = "rounded-2xl border border-neutral/60 bg-white shadow-sm";
-const BUTTON = `flex items-center gap-2 rounded-xl border border-neutral bg-white px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:border-primary/40 hover:text-primary ${FOCUS}`;
+const BUTTON = `flex items-center gap-2 rounded-xl border border-neutral bg-white px-4 py-2.5 ${TAP} text-sm font-bold text-navy transition-colors hover:border-primary/40 hover:text-primary ${FOCUS}`;
 const TH = "py-2 text-xs font-bold text-slate";
 
 export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/analytics">) {
@@ -21,7 +22,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
 
   return (
     <div className="page-container">
-      <Link href="/admin" className={`mb-4 inline-flex items-center gap-2 rounded text-[13px] font-semibold text-slate transition-colors hover:text-primary ${FOCUS}`}>
+      <Link href="/admin" className={`mb-4 inline-flex items-center gap-2 rounded ${TAP} text-sm font-semibold text-slate transition-colors hover:text-primary ${FOCUS}`}>
         <ArrowLeft size={16} aria-hidden /> Zurück zum Dashboard
       </Link>
       <div className="mb-8 flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
@@ -38,7 +39,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
                 key={range}
                 href={`/admin/analytics?days=${range}`}
                 aria-current={range === days ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${FOCUS} ${range === days ? "bg-navy text-white" : "text-slate hover:bg-ice"}`}
+                className={`flex items-center rounded-lg px-3 py-1.5 ${TAP} text-sm font-bold transition-colors ${FOCUS} ${range === days ? "bg-navy text-white" : "text-slate hover:bg-ice"}`}
               >
                 {range} Tage
               </Link>
@@ -90,11 +91,11 @@ function Report({ summary, days, activeCoaches, totalCoaches }: {
 
   return (
     <>
-      <div className="mb-6 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+      <div className="mb-6 divide-y divide-neutral/60 border-y border-neutral/60 xl:grid xl:grid-cols-4 xl:divide-x xl:divide-y-0">
         {kpis.map(([value, label]) => (
-          <div key={label} className={`${CARD} min-w-0 p-4 sm:p-5`}>
-            <span className="block text-2xl font-bold leading-tight text-navy">{value.toLocaleString("de-DE")}</span>
-            <span className="block text-xs font-medium text-slate">{label}</span>
+          <div key={label} className={"flex min-w-0 items-center gap-4 px-2 py-3 xl:px-4"}>
+            <span className="min-w-12 shrink-0 text-xl font-bold tabular-nums text-navy">{value.toLocaleString("de-DE")}</span>
+            <span className="min-w-0 text-sm text-slate">{label}</span>
           </div>
         ))}
       </div>
@@ -107,7 +108,7 @@ function Report({ summary, days, activeCoaches, totalCoaches }: {
             <ol className="space-y-1">
               {topDrills.map((drill, index) => (
                 <li key={drill.id}>
-                  <Link href={`/drills/${drill.id}`} prefetch={false} className={`block rounded-lg px-2 py-1.5 text-sm text-navy transition-colors hover:bg-ice/60 ${FOCUS}`}>
+                  <Link href={`/drills/${drill.id}`} prefetch={false} className={`block rounded-lg px-2 py-1.5 ${TAP} text-sm text-navy transition-colors hover:bg-ice/60 ${FOCUS}`}>
                     <span className="flex items-center gap-3">
                       <span className="w-5 shrink-0 text-slate tabular-nums" aria-hidden>{index + 1}</span>
                       <span className="min-w-0 flex-1 truncate font-bold">{drill.title}</span>

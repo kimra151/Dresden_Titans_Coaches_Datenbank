@@ -104,7 +104,7 @@ export function ResourceForm({ scope, resource, onClosed }: ResourceFormProps) {
       </label>
       <label className={LABEL}>
         Titel
-        <input name="title" required minLength={3} maxLength={RESOURCE_LIMITS.title} defaultValue={resource?.title} className={FIELD} />
+        <input name="title" autoComplete="off" enterKeyHint="next" required minLength={3} maxLength={RESOURCE_LIMITS.title} defaultValue={resource?.title} className={FIELD} />
       </label>
       <label className={LABEL}>
         Beschreibung (optional)
@@ -112,11 +112,11 @@ export function ResourceForm({ scope, resource, onClosed }: ResourceFormProps) {
       </label>
       <label className={LABEL}>
         Referent, Autor oder Kanal (optional)
-        <input name="source" maxLength={RESOURCE_LIMITS.source} defaultValue={resource?.source ?? ""} className={FIELD} />
+        <input name="source" autoComplete="off" enterKeyHint="next" maxLength={RESOURCE_LIMITS.source} defaultValue={resource?.source ?? ""} className={FIELD} />
       </label>
       <label className={LABEL}>
         Dauer in Minuten (optional)
-        <input name="duration" type="number" inputMode="numeric" min={1} max={RESOURCE_LIMITS.duration} step={1} defaultValue={resource?.duration ?? ""} className={FIELD} />
+        <input name="duration" type="number" inputMode="numeric" autoComplete="off" enterKeyHint="next" min={1} max={RESOURCE_LIMITS.duration} step={1} defaultValue={resource?.duration ?? ""} className={FIELD} />
       </label>
 
       <fieldset className="flex flex-col gap-3">
@@ -132,7 +132,7 @@ export function ResourceForm({ scope, resource, onClosed }: ResourceFormProps) {
         {mode === "link" ? (
           <label className={LABEL}>
             Adresse (https://…, bei Büchern optional)
-            <input name="url" type="url" maxLength={RESOURCE_LIMITS.url} defaultValue={resource?.url ?? ""} placeholder="https://" className={FIELD} />
+            <input name="url" type="url" inputMode="url" autoComplete="off" enterKeyHint="done" maxLength={RESOURCE_LIMITS.url} defaultValue={resource?.url ?? ""} placeholder="https://" className={FIELD} />
           </label>
         ) : (
           <>

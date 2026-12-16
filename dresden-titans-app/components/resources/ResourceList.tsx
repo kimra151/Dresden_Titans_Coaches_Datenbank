@@ -3,9 +3,9 @@ import { resourcesHref, type ResourceFilters, type Scope } from "@/lib/resources
 import type { ResourceKind } from "@prisma/client";
 import { EmptyState } from "@/components/drills/EmptyState";
 import { ErrorState } from "@/components/drills/ErrorState";
+import { GRID_CLASS as GRID } from "@/components/drills/DrillCardParts";
 import { ResourceCard } from "./ResourceCard";
 
-const GRID = "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5";
 const SECTIONS: { kind: ResourceKind; title: string }[] = [
   { kind: "TOOL", title: "Schnellzugriff" },
   { kind: "VIDEO", title: "Videos" },
@@ -37,8 +37,8 @@ export function ResourceList({ result, scope, filters }: { result: ResourcesResu
   }
 
   const count = (
-    <div className="mb-6 px-1 leading-5">
-      <p className="text-[13px] font-medium text-slate">
+    <div className="mb-3 px-1 leading-5 md:mb-6">
+      <p className="text-sm text-slate">
         <span className="font-bold text-navy">{items.length}</span> {items.length === 1 ? "Eintrag" : "Einträge"} gefunden
         {truncated && " (die neuesten, es gibt mehr: Suche oder Filter eingrenzen)"}
       </p>
@@ -66,7 +66,7 @@ export function ResourceList({ result, scope, filters }: { result: ResourcesResu
         if (inSection.length === 0) return null;
         return (
           <section key={kind} aria-labelledby={`abschnitt-${kind}`} className="mb-10">
-            <h2 id={`abschnitt-${kind}`} className="mb-4 px-1 font-montserrat text-lg font-bold uppercase tracking-tight text-navy">
+            <h2 id={`abschnitt-${kind}`} className="mb-3 px-1 font-montserrat text-xl font-bold text-navy md:mb-4">
               {title}
             </h2>
             <div className={GRID}>

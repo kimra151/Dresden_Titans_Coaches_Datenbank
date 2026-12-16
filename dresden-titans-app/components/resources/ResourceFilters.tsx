@@ -19,7 +19,7 @@ function Chip({ href, active, onSelect, children }: { href: string; active: bool
         onSelect();
       }}
       aria-current={active || undefined}
-      className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 ${
+      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border px-4 text-sm font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 ${
         active ? "border-navy bg-navy text-white" : "border-neutral bg-white text-slate hover:bg-ice hover:text-navy"
       }`}
     >
@@ -51,9 +51,10 @@ export function ResourceFilterBar({ scope, filters: active }: { scope: Scope; fi
   return (
     <div className="mb-6 flex flex-col gap-3">
       <ResourceSearch search={filters.search} isPending={isPending} onSearch={(search, mode) => apply({ search }, mode)} />
-      <div className="flex flex-wrap gap-2">
+      {/* Am Handy eine Zeile zum Wischen, damit die Filter nicht den Bildschirm füllen */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
         {scope === "resources" && (
-          <div role="group" aria-label="Art" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Art" className="flex gap-2 md:flex-wrap">
             {RESOURCE_KINDS.map((kind) => (
               <Chip key={kind} {...toggle({ kind: filters.kind === kind ? undefined : (kind as ResourceFilters["kind"]) })} active={filters.kind === kind}>
                 {KIND_FILTER_LABELS[kind as keyof typeof KIND_FILTER_LABELS]}
@@ -61,7 +62,7 @@ export function ResourceFilterBar({ scope, filters: active }: { scope: Scope; fi
             ))}
           </div>
         )}
-        <div role="group" aria-label="Kategorie" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Kategorie" className="flex gap-2 md:flex-wrap">
           {CATEGORIES.map((category) => (
             <Chip key={category} {...toggle({ category: filters.category === category ? undefined : category })} active={filters.category === category}>
               {CATEGORY_LABELS[category]}

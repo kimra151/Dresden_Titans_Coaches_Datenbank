@@ -31,28 +31,13 @@ export default async function AdminReviewPage({ params }: PageProps<"/admin/revi
     <div className="page-container text-navy">
       <Link
         href="/admin/reviews"
-        className="mb-4 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold text-primary outline-none hover:text-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-lg max-lg:min-h-11 pointer-coarse:min-h-11 text-sm font-bold text-primary outline-none hover:text-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"
       >
         <ArrowLeft size={16} aria-hidden /> Zur Übersicht
       </Link>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="flex flex-col gap-6 md:grid md:items-start lg:grid-cols-[minmax(0,1fr)_360px]">
         <article className="flex flex-col gap-5 rounded-2xl border border-neutral/60 bg-white p-5 sm:p-6">
-          <div>
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <DrillStatusBadge status={status} />
-              <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-[11px] font-bold text-white">
-                {CATEGORY_LABELS[drill.category]}
-              </span>
-              <LevelBadge level={drill.level} />
-            </div>
-            <h1 className="break-words font-montserrat text-[22px] font-bold leading-tight">{drill.title}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate">
-              <DrillAuthorLine author={drill.author} />
-              <span>eingereicht am {dateFormat.format(new Date(drill.createdAt))}</span>
-            </div>
-          </div>
-
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
             {drill.videoUrl ? (
               <CustomVideoPlayer title={drill.title} videoUrl={drill.videoUrl} posterImage={drill.posterImage} />
@@ -62,6 +47,21 @@ export default async function AdminReviewPage({ params }: PageProps<"/admin/revi
                 Kein Video hinterlegt
               </p>
             )}
+          </div>
+
+          <div>
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              <DrillStatusBadge status={status} />
+              <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-xs font-bold text-white">
+                {CATEGORY_LABELS[drill.category]}
+              </span>
+              <LevelBadge level={drill.level} />
+            </div>
+            <h1 className="break-words font-montserrat text-xl font-bold leading-tight">{drill.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate">
+              <DrillAuthorLine author={drill.author} />
+              <span>eingereicht am {dateFormat.format(new Date(drill.createdAt))}</span>
+            </div>
           </div>
 
           <ul aria-label="Eckdaten" className="flex flex-wrap gap-2">

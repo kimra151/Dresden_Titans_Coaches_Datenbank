@@ -44,6 +44,8 @@ export function ResourceSearch({ search, isPending, onSearch }: ResourceSearchPr
       <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate" />
       <input
         type="search"
+        enterKeyHint="search"
+        autoComplete="off"
         aria-label="Suche"
         value={text}
         onChange={(event) => setText(event.target.value)}

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { ChartColumn, ClipboardCheck, Clock, Eye, FolderOpen, Settings, UserPlus, Users, Video } from "lucide-react";
+import { ChartColumn, ClipboardCheck, FolderOpen, Settings, UserPlus, Users, Video } from "lucide-react";
 import { DASHBOARD_RANGES, dashboardUrlSchema, getAdminDashboard, type Activity } from "@/lib/admin-dashboard";
 import { formatDay } from "@/lib/training-plan";
 import { ViewsChart } from "@/components/admin/ViewsChart";
@@ -10,6 +9,7 @@ import { ErrorState } from "@/components/drills/ErrorState";
 export const metadata = { title: "Admin | Coaches Vault" };
 
 const FOCUS = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
+const TAP = "max-lg:min-h-11 pointer-coarse:min-h-11";
 const CARD = "rounded-2xl border border-neutral/60 bg-white shadow-sm";
 
 const timeFormat = new Intl.DateTimeFormat("de-DE", {
@@ -40,7 +40,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-2 rounded-xl border border-neutral bg-white px-4 py-2.5 text-sm font-bold text-navy transition-colors hover:border-primary/40 hover:text-primary ${FOCUS}`}
+              className={`flex items-center gap-2 rounded-xl border border-neutral bg-white px-4 py-2.5 ${TAP} text-sm font-bold text-navy transition-colors hover:border-primary/40 hover:text-primary ${FOCUS}`}
             >
               <Icon size={16} aria-hidden /> {label}
             </Link>
@@ -66,18 +66,13 @@ function Dashboard({ data, days }: { data: DashboardData; days: string }) {
 
   return (
     <>
-      <div className="mb-6 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <Kpi href="/drills" icon={<Video size={20} />} color="bg-navy" label="Drills in der Bibliothek" value={kpis.libraryDrills} />
-        <Kpi href="/admin/reviews" icon={<Clock size={20} />} color="bg-amber-600" label="Warten auf Prüfung" value={kpis.pendingReviews} />
-        <Kpi
-          href="/admin/users"
-          icon={<Users size={20} />}
-          color="bg-primary"
-          label={`von ${kpis.totalCoaches} Coaches in 30 Tagen aktiv`}
-          value={kpis.activeCoaches}
-        />
-        <Kpi icon={<Eye size={20} />} color="bg-slate" label="Drill-Aufrufe heute" value={kpis.viewsToday} />
-      </div>
+      {/* Zeilen statt Karten. Wartende Reviews stehen vorn und groß, sie sind der Anlass für den Besuch. */}
+      <ul className="mb-6 divide-y divide-neutral/60 border-y border-neutral/60 xl:grid xl:grid-cols-4 xl:divide-x xl:divide-y-0">
+        <Kpi href="/admin/reviews" label="Warten auf Prüfung" value={kpis.pendingReviews} highlight />
+        <Kpi href="/drills" label="Drills in der Bibliothek" value={kpis.libraryDrills} />
+        <Kpi href="/admin/users" label={`von ${kpis.totalCoaches} Coaches in 30 Tagen aktiv`} value={kpis.activeCoaches} />
+        <Kpi label="Drill-Aufrufe heute" value={kpis.viewsToday} />
+      </ul>
 
       <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <section aria-labelledby="views" className={`${CARD} min-w-0 p-5 md:p-6 xl:col-span-2`}>
@@ -95,7 +90,7 @@ function Dashboard({ data, days }: { data: DashboardData; days: string }) {
                   href={range === "7" ? "/admin" : `/admin?days=${range}`}
                   scroll={false}
                   aria-current={range === days ? "page" : undefined}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${FOCUS} ${
+                  className={`flex items-center rounded-lg px-3 py-1.5 ${TAP} text-sm font-bold transition-colors ${FOCUS} ${
                     range === days ? "bg-navy text-white" : "text-slate hover:bg-ice"
                   }`}
                 >
@@ -132,7 +127,7 @@ function Dashboard({ data, days }: { data: DashboardData; days: string }) {
           <ul className="space-y-1">
             {categories.map(({ key, label, drills }) => (
               <li key={key}>
-                <Link href={`/drills?category=${key}`} prefetch={false} className={`block rounded-lg px-2 py-1.5 transition-colors hover:bg-ice/60 ${FOCUS}`}>
+                <Link href={`/drills?category=${key}`} prefetch={false} className={`block rounded-lg px-2 py-1.5 ${TAP} transition-colors hover:bg-ice/60 ${FOCUS}`}>
                   <span className="flex justify-between gap-3 text-sm text-navy">
                     <span>{label}</span>
                     <span className="font-bold tabular-nums">{drills}</span>
@@ -171,7 +166,7 @@ function Dashboard({ data, days }: { data: DashboardData; days: string }) {
                   <Link
                     href={`/drills/${drill.id}`}
                     prefetch={false}
-                    className={`flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-navy transition-colors hover:bg-ice/60 ${FOCUS}`}
+                    className={`flex items-center gap-3 rounded-lg px-2 py-2 ${TAP} text-sm text-navy transition-colors hover:bg-ice/60 ${FOCUS}`}
                   >
                     <span className="w-4 shrink-0 text-slate tabular-nums" aria-hidden>{index + 1}</span>
                     <span className="min-w-0 flex-1 truncate font-bold">{drill.title}</span>
@@ -191,25 +186,24 @@ function Dashboard({ data, days }: { data: DashboardData; days: string }) {
   );
 }
 
-function Kpi({ href, icon, label, value, color }: {
-  href?: string; icon: ReactNode; label: string; value: number; color: string;
-}) {
+function Kpi({ href, label, value, highlight }: { href?: string; label: string; value: number; highlight?: boolean }) {
   const content = (
     <>
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white ${color}`} aria-hidden>
-        {icon}
+      <span className={`min-w-12 shrink-0 font-bold tabular-nums text-navy ${highlight ? "text-3xl" : "text-xl"}`}>
+        {value.toLocaleString("de-DE")}
       </span>
-      <span className="min-w-0">
-        <span className="block text-2xl font-bold leading-tight text-navy">{value.toLocaleString("de-DE")}</span>
-        <span className="block text-xs font-medium text-slate">{label}</span>
-      </span>
+      <span className="min-w-0 text-sm text-slate">{label}</span>
     </>
   );
-  const className = `${CARD} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5`;
-  return href ? (
-    <Link href={href} className={`${className} transition-colors hover:border-primary/40 ${FOCUS}`}>{content}</Link>
-  ) : (
-    <div className={className}>{content}</div>
+  const className = `flex items-center gap-4 px-2 py-3 ${TAP} xl:px-4`;
+  return (
+    <li>
+      {href ? (
+        <Link href={href} className={`${className} transition-colors hover:bg-ice/60 ${FOCUS}`}>{content}</Link>
+      ) : (
+        <div className={className}>{content}</div>
+      )}
+    </li>
   );
 }
 

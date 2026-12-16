@@ -1,7 +1,8 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, Pencil, RotateCcw, Trash2, X } from "lucide-react";
 import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
 import {
@@ -11,18 +12,18 @@ import {
   updateDrillBasics,
   type getAdminDrills,
 } from "@/lib/actions/admin";
-import { DRILL_STATUSES, sortHref, type ContentFilters, type ContentSort } from "@/lib/admin-content";
+import { contentHref, contentUrlSchema, DRILL_STATUSES, sortHref, type ContentFilters, type ContentSort } from "@/lib/admin-content";
 import { needsComment, REVIEW_TEXT_MAX } from "@/lib/review";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
 import { DRILL_LIMITS } from "@/lib/validations/drill";
 import { STATUS_BADGE } from "@/components/drills/DrillStatusBadge";
 import { FormDialog, OFFLINE } from "./FormDialog";
-import { FIELD, FOCUS, ICON_BUTTON } from "./styles";
+import { CHECK_LABEL, FIELD, FOCUS, ICON_BUTTON, TOUCH } from "./styles";
 
 type AdminDrill = Extract<Awaited<ReturnType<typeof getAdminDrills>>, { success: true }>["drills"][number];
 type Result = Awaited<ReturnType<typeof softDeleteDrills>>;
 
-const BATCH_BUTTON = `flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`;
+const BATCH_BUTTON = `flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-white transition-colors max-md:flex-1 disabled:cursor-not-allowed disabled:opacity-40 ${TOUCH} ${FOCUS}`;
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
 const countLabel = (count: number) => (count === 1 ? "1 Drill" : `${count} Drills`);
@@ -34,6 +35,15 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
   const [editing, setEditing] = useState<AdminDrill | null>(null);
   const [commenting, setCommenting] = useState<{ ids: string[]; status: DrillStatus } | null>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
+  const focusNotice = useRef(false);
+
+  // Die Meldung steht über der Liste, der angeklickte Knopf ist oft weg. Im offenen Dialog wirkt focus() nicht, deshalb erst danach.
+  useEffect(() => {
+    if (!focusNotice.current || commenting || editing) return;
+    focusNotice.current = false;
+    noticeRef.current?.focus();
+  }, [notice, commenting, editing]);
+  const router = useRouter();
 
   // Zeigt den neuen Status sofort. Scheitert die Action, springt die Auswahl zurück.
   const [rows, showStatus] = useOptimistic(
@@ -47,6 +57,7 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
   const allSelected = rows.length > 0 && selected.length === rows.length;
 
   function report(result: Result, ids: string[], done: string, undoIds?: string[]) {
+    focusNotice.current = true;
     if (!result.success) return setNotice({ text: result.error, isError: true });
     const skipped = ids.length - result.count;
     setSelectedIds(new Set());
@@ -72,7 +83,6 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
       const action = trashed ? softDeleteDrills : restoreDrills;
       const result = await action(ids).catch(() => ({ success: false as const, error: OFFLINE }));
       report(result, ids, trashed ? "in den Papierkorb verschoben" : "wiederhergestellt", trashed ? ids : undefined);
-      noticeRef.current?.focus(); // der angeklickte Knopf verschwindet mit der Zeile
     });
   }
 
@@ -81,6 +91,83 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
     if (!next.delete(id)) next.add(id);
     setSelectedIds(next);
   }
+
+  const selectAllBox = (
+    <input
+      type="checkbox"
+      aria-label="Alle auswählen (diese Seite)"
+      checked={allSelected}
+      ref={(input) => {
+        if (input) input.indeterminate = selected.length > 0 && !allSelected;
+      }}
+      onChange={() => setSelectedIds(new Set(allSelected ? [] : rows.map((drill) => drill.id)))}
+      className={`size-4 cursor-pointer accent-primary ${FOCUS}`}
+    />
+  );
+  const dateLabel = filters.trash ? "Gelöscht" : "Eingereicht";
+  const SORT_OPTIONS: [ContentSort, string][] = [
+    ["title", "Titel"],
+    ["author", "Coach"],
+    ["category", "Kategorie"],
+    ["status", "Status"],
+    ["views", "Aufrufe"],
+    ["date", dateLabel],
+  ];
+  const isFiltered = Boolean(filters.search || filters.status || filters.category || filters.level);
+
+  const statusControl = (drill: AdminDrill, className: string) =>
+    filters.trash ? (
+      <span className={`rounded-lg px-2 py-1.5 text-xs font-bold ${STATUS_BADGE[drill.status].className}`}>
+        {STATUS_BADGE[drill.status].label}
+      </span>
+    ) : (
+      <select
+        value={drill.status}
+        onChange={(event) => changeStatus([drill.id], event.target.value as DrillStatus)}
+        aria-label={`Status von ${drill.title}`}
+        className={`cursor-pointer rounded-lg font-bold ${TOUCH} ${FOCUS} ${STATUS_BADGE[drill.status].className} ${className}`}
+      >
+        {DRILL_STATUSES.map((status) => (
+          <option key={status} value={status}>
+            {STATUS_BADGE[status].label}
+          </option>
+        ))}
+      </select>
+    );
+
+  const actions = (drill: AdminDrill) =>
+    filters.trash ? (
+      <button
+        type="button"
+        onClick={() => moveToTrash([drill.id], false)}
+        aria-label={`${drill.title} wiederherstellen`}
+        className={ICON_BUTTON}
+      >
+        <RotateCcw size={16} aria-hidden />
+      </button>
+    ) : (
+      <>
+        <button type="button" onClick={() => setEditing(drill)} aria-label={`${drill.title} bearbeiten`} className={ICON_BUTTON}>
+          <Pencil size={16} aria-hidden />
+        </button>
+        <button type="button" onClick={() => moveToTrash([drill.id], true)} aria-label={`${drill.title} löschen`} className={ICON_BUTTON}>
+          <Trash2 size={16} aria-hidden />
+        </button>
+      </>
+    );
+
+  const titleLink = (drill: AdminDrill, className = "") =>
+    filters.trash ? (
+      <span className={`break-words font-bold text-navy ${className}`}>{drill.title}</span>
+    ) : (
+      <Link
+        // Entwürfe sind nicht eingereicht, die Prüfseite zeigt sie nicht
+        href={drill.status === "DRAFT" ? `/drills/${drill.id}` : `/admin/reviews/${drill.id}`}
+        className={`break-words rounded font-bold text-navy hover:text-primary ${FOCUS} ${className}`}
+      >
+        {drill.title}
+      </Link>
+    );
 
   const sortHeader = (sort: ContentSort, label: string, className = "") => {
     const isActive = filters.sort === sort;
@@ -94,7 +181,7 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
         <Link
           href={sortHref(filters, sort)}
           scroll={false}
-          className={`inline-flex items-center gap-1 rounded hover:text-navy ${FOCUS} ${isActive ? "text-navy" : ""}`}
+          className={`inline-flex items-center gap-1 rounded hover:text-navy max-lg:min-w-11 pointer-coarse:min-w-11 ${TOUCH} ${FOCUS} ${isActive ? "text-navy" : ""}`}
         >
           {label}
           {isActive && <Arrow size={13} aria-hidden />}
@@ -104,10 +191,14 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
   };
 
   return (
-    <section aria-label="Drills" aria-busy={isPending} className="rounded-2xl border border-neutral/60 bg-white shadow-sm">
-      {/* Immer sichtbar, damit die Tabelle beim ersten Haken nicht springt. top-topbar ist die Höhe der Kopfzeile. */}
-      <div className="sticky top-topbar z-10 flex min-h-14 flex-wrap items-center gap-2 rounded-t-2xl border-b border-neutral/60 bg-white p-3">
-        <span className="mr-auto text-sm font-bold text-navy tabular-nums">{selected.length} ausgewählt</span>
+    <section aria-label="Drills" aria-busy={isPending} className="flex flex-col rounded-2xl border border-neutral/60 bg-white shadow-sm">
+      {/* Ab md immer sichtbar, damit die Tabelle beim ersten Haken nicht springt (top-topbar = Höhe der Kopfzeile).
+          Am Handy steht die Leiste als Letztes im Abschnitt und klebt unten über der Bottom Navigation: Am Seitenende
+          liegt sie unter dem letzten Eintrag statt darauf. Ohne Auswahl ist sie dort weg. */}
+      <div
+        className={`z-10 flex flex-wrap items-center gap-2 border-neutral/60 bg-white p-3 max-md:sticky max-md:bottom-[var(--spacing-bottomnav)] max-md:order-last max-md:rounded-b-2xl max-md:border-t max-md:shadow-lg max-md:shadow-navy/10 md:sticky md:top-topbar md:min-h-14 md:rounded-t-2xl md:border-b ${selected.length === 0 ? "max-md:hidden" : ""}`}
+      >
+        <span className="text-sm font-bold text-navy tabular-nums max-md:w-full md:mr-auto">{selected.length} ausgewählt</span>
         {filters.trash ? (
           <button
             type="button"
@@ -160,7 +251,7 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
               <button
                 type="button"
                 onClick={() => moveToTrash(notice.undoIds!, false)}
-                className={`rounded font-bold text-primary underline hover:text-navy ${FOCUS}`}
+                className={`inline-flex items-center rounded px-1 font-bold text-primary underline hover:text-navy ${TOUCH} ${FOCUS}`}
               >
                 Rückgängig
               </button>
@@ -170,132 +261,132 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
       </div>
 
       {rows.length === 0 ? (
-        <p className="px-6 py-16 text-center text-sm text-slate">
-          {filters.trash ? "Keine Drills im Papierkorb gefunden." : "Keine Drills gefunden."}
-        </p>
-      ) : (
-        // relative: Sonst ragt der unsichtbare Text der letzten Spalte aus dem Scrollbereich
-        <div className="relative overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-neutral/60 bg-ice/50 text-slate">
-              <tr>
-                <th scope="col" className="w-10 p-0">
-                  <label className="flex cursor-pointer p-3">
-                    <input
-                      type="checkbox"
-                      aria-label="Alle auf dieser Seite auswählen"
-                      checked={allSelected}
-                      ref={(input) => {
-                        if (input) input.indeterminate = selected.length > 0 && !allSelected;
-                      }}
-                      onChange={() => setSelectedIds(new Set(allSelected ? [] : rows.map((drill) => drill.id)))}
-                      className={`size-4 cursor-pointer accent-primary ${FOCUS}`}
-                    />
-                  </label>
-                </th>
-                {sortHeader("title", "Titel")}
-                {sortHeader("author", "Coach", "hidden md:table-cell")}
-                {sortHeader("category", "Kategorie", "hidden sm:table-cell")}
-                {sortHeader("status", "Status")}
-                {sortHeader("views", "Aufrufe", "hidden lg:table-cell")}
-                {sortHeader("date", filters.trash ? "Gelöscht" : "Eingereicht", "hidden lg:table-cell")}
-                <th scope="col" className="p-3">
-                  <span className="sr-only">Aktionen</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((drill) => (
-                <tr key={drill.id} className="border-b border-neutral/40 last:border-0 hover:bg-ice/20">
-                  <td className="p-0">
-                    <label className="flex cursor-pointer p-3">
-                      <input
-                        type="checkbox"
-                        aria-label={`${drill.title} auswählen`}
-                        checked={selectedIds.has(drill.id)}
-                        onChange={() => toggle(drill.id)}
-                        className={`size-4 cursor-pointer accent-primary ${FOCUS}`}
-                      />
-                    </label>
-                  </td>
-                  <td className="min-w-40 p-3">
-                    {filters.trash ? (
-                      <span className="break-words font-bold text-navy">{drill.title}</span>
-                    ) : (
-                      <Link
-                        // Entwürfe sind nicht eingereicht, die Prüfseite zeigt sie nicht
-                        href={drill.status === "DRAFT" ? `/drills/${drill.id}` : `/admin/reviews/${drill.id}`}
-                        className={`break-words rounded font-bold text-navy hover:text-primary ${FOCUS}`}
-                      >
-                        {drill.title}
-                      </Link>
-                    )}
-                    <span className="block text-xs text-slate">{LEVEL_LABELS[drill.level]}</span>
-                  </td>
-                  <td className="hidden p-3 text-slate md:table-cell">{drill.author.name}</td>
-                  <td className="hidden p-3 text-slate sm:table-cell">{CATEGORY_LABELS[drill.category]}</td>
-                  <td className="p-3">
-                    {filters.trash ? (
-                      <span className={`rounded-lg px-2 py-1.5 text-xs font-bold ${STATUS_BADGE[drill.status].className}`}>
-                        {STATUS_BADGE[drill.status].label}
-                      </span>
-                    ) : (
-                      <select
-                        value={drill.status}
-                        onChange={(event) => changeStatus([drill.id], event.target.value as DrillStatus)}
-                        aria-label={`Status von ${drill.title}`}
-                        className={`cursor-pointer rounded-lg px-2 py-1.5 text-xs font-bold ${FOCUS} ${STATUS_BADGE[drill.status].className}`}
-                      >
-                        {DRILL_STATUSES.map((status) => (
-                          <option key={status} value={status}>
-                            {STATUS_BADGE[status].label}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </td>
-                  <td className="hidden p-3 tabular-nums text-slate lg:table-cell">{drill.views}</td>
-                  <td className="hidden whitespace-nowrap p-3 text-slate lg:table-cell">
-                    {dateFormat.format(drill.deletedAt ?? drill.createdAt)}
-                  </td>
-                  <td className="p-1.5">
-                    <div className="flex justify-end">
-                      {filters.trash ? (
-                        <button
-                          type="button"
-                          onClick={() => moveToTrash([drill.id], false)}
-                          aria-label={`${drill.title} wiederherstellen`}
-                          className={ICON_BUTTON}
-                        >
-                          <RotateCcw size={16} aria-hidden />
-                        </button>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setEditing(drill)}
-                            aria-label={`${drill.title} bearbeiten`}
-                            className={ICON_BUTTON}
-                          >
-                            <Pencil size={16} aria-hidden />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveToTrash([drill.id], true)}
-                            aria-label={`${drill.title} löschen`}
-                            className={ICON_BUTTON}
-                          >
-                            <Trash2 size={16} aria-hidden />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="px-6 py-16 text-center">
+          <p className="text-sm text-slate">
+            {filters.trash ? "Keine Drills im Papierkorb gefunden." : "Keine Drills gefunden."}
+          </p>
+          {isFiltered && (
+            <Link
+              href={contentHref({ ...contentUrlSchema.parse({}), trash: filters.trash })}
+              className={`mt-2 inline-flex items-center rounded px-2 text-sm font-bold text-primary hover:text-navy ${TOUCH} ${FOCUS}`}
+            >
+              Filter zurücksetzen
+            </Link>
+          )}
         </div>
+      ) : (
+        <>
+          {/* Unter md eine Liste: Tabellen mit display:block verlieren ihre Rollen. Je Breite ist nur eine Fassung da. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-neutral/60 bg-ice/50 px-1 text-sm text-slate md:hidden">
+            <label className={`${CHECK_LABEL} items-center gap-3`}>
+              {selectAllBox}
+              Alle auswählen
+            </label>
+            <div className="ml-auto flex items-center gap-1">
+              <select
+                value={filters.sort}
+                onChange={(event) => router.push(sortHref(filters, event.target.value as ContentSort), { scroll: false })}
+                aria-label="Sortieren nach"
+                className={`rounded-lg border border-neutral/80 bg-white px-2 py-1.5 text-base text-navy ${TOUCH} ${FOCUS}`}
+              >
+                {SORT_OPTIONS.map(([sort, label]) => (
+                  <option key={sort} value={sort}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <Link
+                href={sortHref(filters, filters.sort)}
+                scroll={false}
+                aria-label={`Reihenfolge umkehren, jetzt ${filters.order === "asc" ? "aufsteigend" : "absteigend"}`}
+                className={ICON_BUTTON}
+              >
+                {filters.order === "asc" ? <ArrowUp size={16} aria-hidden /> : <ArrowDown size={16} aria-hidden />}
+              </Link>
+            </div>
+          </div>
+          <ul className="md:hidden">
+            {rows.map((drill) => (
+              <li key={drill.id} className="flex items-start border-b border-neutral/40 pr-1 last:border-0">
+                <label className={CHECK_LABEL}>
+                  <input
+                    type="checkbox"
+                    aria-label={`${drill.title} auswählen`}
+                    checked={selectedIds.has(drill.id)}
+                    onChange={() => toggle(drill.id)}
+                    className={`size-4 cursor-pointer accent-primary ${FOCUS}`}
+                  />
+                </label>
+                <div className="min-w-0 flex-1 py-1.5">
+                  {titleLink(drill, "inline-flex min-h-11 items-center")}
+                  <p className="text-sm text-slate">
+                    {[
+                      drill.author.name,
+                      CATEGORY_LABELS[drill.category],
+                      LEVEL_LABELS[drill.level],
+                      `${drill.views} Aufrufe`,
+                      dateFormat.format(drill.deletedAt ?? drill.createdAt),
+                    ].join(" · ")}
+                  </p>
+                  <div className="mt-1.5">{statusControl(drill, "px-3 py-1.5 text-base")}</div>
+                </div>
+                <div className="flex shrink-0">{actions(drill)}</div>
+              </li>
+            ))}
+          </ul>
+          {/* relative: Sonst ragt der unsichtbare Text der letzten Spalte aus dem Scrollbereich */}
+          <div className="relative hidden overflow-x-auto md:block">
+            <table className="w-full text-sm">
+              <thead className="border-b border-neutral/60 bg-ice/50 text-slate">
+                <tr>
+                  <th scope="col" className="w-10 p-0">
+                    <label className={CHECK_LABEL}>{selectAllBox}</label>
+                  </th>
+                  {sortHeader("title", "Titel")}
+                  {sortHeader("author", "Coach", "hidden md:table-cell")}
+                  {sortHeader("category", "Kategorie", "hidden sm:table-cell")}
+                  {sortHeader("status", "Status")}
+                  {sortHeader("views", "Aufrufe", "hidden lg:table-cell")}
+                  {sortHeader("date", dateLabel, "hidden lg:table-cell")}
+                  <th scope="col" className="p-3">
+                    <span className="sr-only">Aktionen</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((drill) => (
+                  <tr key={drill.id} className="border-b border-neutral/40 last:border-0 hover:bg-ice/20">
+                    <td className="p-0">
+                      <label className={CHECK_LABEL}>
+                        <input
+                          type="checkbox"
+                          aria-label={`${drill.title} auswählen`}
+                          checked={selectedIds.has(drill.id)}
+                          onChange={() => toggle(drill.id)}
+                          className={`size-4 cursor-pointer accent-primary ${FOCUS}`}
+                        />
+                      </label>
+                    </td>
+                    <td className="min-w-40 p-3">
+                      {titleLink(drill, "max-lg:-my-3 max-lg:inline-block max-lg:py-3 pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3")}
+                      <span className="block text-xs text-slate">{LEVEL_LABELS[drill.level]}</span>
+                    </td>
+                    <td className="hidden p-3 text-slate md:table-cell">{drill.author.name}</td>
+                    <td className="hidden p-3 text-slate sm:table-cell">{CATEGORY_LABELS[drill.category]}</td>
+                    <td className="p-3">{statusControl(drill, "px-2 py-1.5 text-xs")}</td>
+                    <td className="hidden p-3 tabular-nums text-slate lg:table-cell">{drill.views}</td>
+                    <td className="hidden whitespace-nowrap p-3 text-slate lg:table-cell">
+                      {dateFormat.format(drill.deletedAt ?? drill.createdAt)}
+                    </td>
+                    <td className="p-1.5">
+                      <div className="flex justify-end">{actions(drill)}</div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {commenting && (
@@ -339,6 +430,8 @@ export function AdminContentTable({ drills, filters }: { drills: AdminDrill[]; f
               name="title"
               defaultValue={editing.title}
               required
+              autoComplete="off"
+              enterKeyHint="next"
               minLength={3}
               maxLength={DRILL_LIMITS.title}
               className={FIELD}

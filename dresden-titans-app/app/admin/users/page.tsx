@@ -26,7 +26,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
         <>
           <AdminUserFilters active={filters} total={result.total} />
           {/* key: Eine Meldung gehört zu genau dieser Ansicht */}
-          <AdminUserTable key={usersHref(filters)} users={result.users} />
+          <AdminUserTable key={usersHref(filters)} users={result.users} filters={filters} />
           {result.totalPages > 1 && (
             <Pagination
               current={result.page}

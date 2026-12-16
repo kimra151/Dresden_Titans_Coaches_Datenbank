@@ -7,7 +7,7 @@ import { INVITE_DAYS } from "@/lib/admin-users";
 import { ROLE_LABELS } from "@/lib/roles";
 import { AccessFields } from "./AccessFields";
 import { FormDialog, OFFLINE } from "./FormDialog";
-import { FIELD, FOCUS } from "./styles";
+import { FIELD, FOCUS, TOUCH } from "./styles";
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
 
@@ -36,7 +36,7 @@ export function AdminInvitations({ result }: { result: Awaited<ReturnType<typeof
       <button
         type="button"
         onClick={() => setIsInviting(true)}
-        className={`flex items-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary ${FOCUS}`}
+        className={`flex items-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-primary ${TOUCH} ${FOCUS}`}
       >
         <UserPlus size={16} aria-hidden /> Coach einladen
       </button>
@@ -74,7 +74,7 @@ export function AdminInvitations({ result }: { result: Awaited<ReturnType<typeof
                     type="button"
                     onClick={() => revoke(id, email)}
                     aria-label={`Einladung an ${email} zurückziehen`}
-                    className={`rounded-lg px-3 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50 ${FOCUS}`}
+                    className={`rounded-lg px-3 py-2.5 text-sm font-bold text-red-700 hover:bg-red-50 ${TOUCH} ${FOCUS}`}
                   >
                     Zurückziehen
                   </button>
@@ -100,7 +100,17 @@ export function AdminInvitations({ result }: { result: Awaited<ReturnType<typeof
         >
           <label className="block text-sm font-bold">
             E-Mail-Adresse
-            <input name="email" type="email" required autoComplete="off" className={FIELD} />
+            <input
+              name="email"
+              type="email"
+              inputMode="email"
+              enterKeyHint="next"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              autoComplete="off"
+              className={FIELD}
+            />
           </label>
           <AccessFields role="COACH" team="" />
           <p className="text-xs text-slate">Der Link in der E-Mail gilt {INVITE_DAYS} Tage.</p>

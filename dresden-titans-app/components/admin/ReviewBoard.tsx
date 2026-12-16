@@ -96,10 +96,10 @@ export function ReviewBoard({ board: savedBoard }: { board: Board }) {
         {message?.text}
       </p>
 
-      {/* Schmal wischt man von Spalte zu Spalte, ab lg stehen alle nebeneinander */}
+      {/* Unter md stehen die Spalten untereinander, ab md wischt man, ab lg stehen alle nebeneinander */}
       <div
         aria-busy={isPending}
-        className="-mx-4 grid snap-x snap-mandatory scroll-px-4 auto-cols-[85%] grid-flow-col items-start gap-4 overflow-x-auto px-4 pb-4 md:-mx-8 md:scroll-px-8 md:auto-cols-[45%] md:px-8 lg:mx-0 lg:auto-cols-fr lg:overflow-visible lg:px-0"
+        className="grid items-start max-md:grid-cols-1 gap-4 pb-4 md:-mx-8 md:snap-x md:snap-mandatory md:scroll-px-8 md:auto-cols-[45%] md:grid-flow-col md:overflow-x-auto md:px-8 lg:mx-0 lg:auto-cols-fr lg:overflow-visible lg:px-0"
       >
         {REVIEW_COLUMN_KEYS.map((column) => {
           const { total, drills } = board[column];
@@ -143,7 +143,7 @@ export function ReviewBoard({ board: savedBoard }: { board: Board }) {
               {total > drills.length && (
                 <Link
                   href={ALL_HREF[column]}
-                  className={`mt-3 block rounded-xl p-2 text-center text-sm font-bold text-primary hover:text-navy ${FOCUS}`}
+                  className={`mt-3 flex items-center justify-center rounded-xl p-2 max-lg:min-h-11 pointer-coarse:min-h-11 text-sm font-bold text-primary hover:text-navy ${FOCUS}`}
                 >
                   {column === "decided" ? "Alle Inhalte ansehen" : `Alle ${total} ansehen`}
                 </Link>
@@ -179,12 +179,12 @@ function ReviewCard({ drill, isPending, onMove, onDrag }: ReviewCardProps) {
     >
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         {isDecided && <DrillStatusBadge status={drill.status} />}
-        <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-[11px] font-bold text-white">
+        <span className="rounded-lg border border-navy bg-navy px-2.5 py-1 text-xs font-bold text-white">
           {CATEGORY_LABELS[drill.category]}
         </span>
         <LevelBadge level={drill.level} />
       </div>
-      <h3 className="line-clamp-2 break-words text-[15px] font-bold leading-snug text-navy">
+      <h3 className="line-clamp-2 break-words text-base font-bold leading-snug text-navy">
         {/* after: macht die ganze Karte klickbar, vorgelesen wird nur der Titel. Ziehen soll die Karte, nicht den Link. */}
         <Link
           href={`/admin/reviews/${drill.id}`}
@@ -195,19 +195,19 @@ function ReviewCard({ drill, isPending, onMove, onDrag }: ReviewCardProps) {
           {drill.title}
         </Link>
       </h3>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate">
         <DrillAuthorLine author={drill.author} />
         <span>{dateFormat.format(drill.createdAt)}</span>
       </div>
       {drill.adminComment && (
-        <p className="mt-2 line-clamp-2 break-words text-[13px] text-slate">
+        <p className="mt-2 line-clamp-2 break-words text-sm text-slate">
           <span className="font-bold text-navy">{isDecided ? "Rückmeldung:" : "Frühere Rückmeldung:"}</span>{" "}
           {drill.adminComment}
         </p>
       )}
       {!isDecided && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-[12px] font-semibold text-navy">
+          <p className="min-w-0 truncate text-xs font-semibold text-navy">
             {drill.reviewer && !isQueued && `Prüft: ${drill.reviewer}`}
           </p>
           {/* relative: liegt über der klickbaren Karte */}
@@ -216,7 +216,7 @@ function ReviewCard({ drill, isPending, onMove, onDrag }: ReviewCardProps) {
             disabled={isPending}
             onClick={() => onMove(drill, isQueued ? "IN_REVIEW" : "PENDING")}
             aria-label={`${drill.title} ${isQueued ? "übernehmen" : "zurücklegen"}`}
-            className={`relative flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral bg-white px-3 py-2 text-xs font-bold text-navy transition-colors hover:bg-ice disabled:opacity-50 ${FOCUS}`}
+            className={`relative flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral bg-white px-3 py-2 max-lg:min-h-11 pointer-coarse:min-h-11 text-xs font-bold text-navy transition-colors hover:bg-ice disabled:opacity-50 ${FOCUS}`}
           >
             <MoveIcon size={14} aria-hidden /> {isQueued ? "Übernehmen" : "Zurücklegen"}
           </button>

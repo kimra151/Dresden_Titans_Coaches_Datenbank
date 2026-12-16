@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 const SEARCH_DEBOUNCE_MS = 350;
 // text-base auf dem Handy: Darunter zoomt iOS beim Antippen in die Seite
 const FIELD =
-  "rounded-xl border border-neutral/80 bg-white px-3 py-2.5 text-base text-navy outline-none transition-colors focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/40 md:text-sm";
+  "rounded-xl border border-neutral/80 bg-white px-3 py-2.5 text-base text-navy max-lg:min-h-11 pointer-coarse:min-h-11 outline-none transition-colors focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/40 md:text-sm";
 
 interface AdminFiltersProps<F> {
   label: string;
@@ -66,6 +66,9 @@ export function AdminFilters<F extends { search: string; page: number }>({
     <search aria-label={label} aria-busy={isPending} className="mb-4 flex flex-wrap items-center gap-2">
       <input
         type="search"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
         maxLength={100}
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -79,7 +82,7 @@ export function AdminFilters<F extends { search: string; page: number }>({
           value={String(filters[name] ?? "")}
           onChange={(event) => apply({ [name]: parse({ [name]: event.target.value })[name] } as Partial<F>)}
           aria-label={allLabel}
-          className={FIELD}
+          className={`${FIELD} max-sm:w-[calc(50%-0.25rem)]`}
         >
           <option value="">{allLabel}</option>
           {options.map(([value, label]) => (
@@ -96,7 +99,7 @@ export function AdminFilters<F extends { search: string; page: number }>({
             setText("");
             apply({ search: "", ...Object.fromEntries(selects.map(({ name }) => [name, undefined])) } as Partial<F>);
           }}
-          className="rounded-xl px-3 py-2.5 text-sm font-bold text-primary outline-none hover:text-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"
+          className="rounded-xl px-3 py-2.5 text-sm font-bold text-primary max-lg:min-h-11 pointer-coarse:min-h-11 outline-none hover:text-navy focus-visible:ring-[3px] focus-visible:ring-primary/40"
         >
           Zurücksetzen
         </button>
