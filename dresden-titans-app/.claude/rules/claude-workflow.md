@@ -14,11 +14,13 @@ Der Nutzer wünscht ausdrücklich, dass Claude die folgenden Subagents von sich 
 | Schritt | Wer | Wann |
 |---|---|---|
 | Suchen | `scout` (Haiku) | mehr als drei Dateien zu durchsuchen |
-| Entwerfen, entscheiden, Fehler suchen | Hauptsitzung | immer |
+| Entwerfen, entscheiden, Fehler suchen | Hauptsitzung (Sonnet) | immer |
+| Schwieriges absichern | `advisor` (Opus) | Entwurf einer ganzen Ansicht, Architektur, Datenmodell, Rechte, oder nach zwei erfolglosen Versuchen an einem Fehler |
 | Umsetzen | `umsetzer` (Sonnet) | Plan steht, mehr als zwei Dateien |
 | Build, lange Läufe, Logs | `test-runner` (Haiku) | viel Ausgabe zu erwarten |
 | Prüfen | `reviewer` (Opus) | größere Änderung, sonst immer bei Auth, Rechten, Datenbank, Uploads |
 
+- `advisor` liest das ganze Gespräch mit. Bei Routine (Texte, Abstände, einzelne Korrekturen, Doku) nicht aufrufen.
 - Kleines direkt erledigen. Jeder Start kostet eigenen Kontext, für eine Datei oder einen Befehl lohnt er sich nicht.
 - Ein Auftrag nennt Ziel, Dateien, Grenzen und Fertig-Kriterium. Der Subagent kennt das Gespräch nicht.
 - Höchstens zwei `umsetzer` je Auftrag, verwandte Dateien in einem Paket.
