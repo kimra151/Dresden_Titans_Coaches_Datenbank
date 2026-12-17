@@ -1,6 +1,7 @@
 ## Stand (2026-12-17)
 Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt auf `epic-7-mobile`, nicht gepusht: Phasen 2 und 3a bis 3c sind committet. Geprüft wurde nur mit Testdaten und nachgestelltem Login, nie mit echter Datenbank, echtem Clerk, Safari oder echtem Handy. Einzelheiten, Messungen und Prüfliste: `docs/KARTEN.md`.
 ## In Arbeit
+- Claude-Setup sparsam eingestellt (außerhalb von Git): Sonnet Standard, Fenster 160.000, 20 Skills aus in `.claude/settings.local.json` und `~/.claude/settings.json`. Die App hat solche Werte einmal zurückgesetzt: nach `/clear` mit `claude -p "/context"` prüfen. Opus-Regel in `.claude/rules/claude-workflow.md` ist noch nicht committet.
 - **Epic 7, Phase 3c ist fertig und committet**, alle 41 Browser-Tests auf `test` grün. Nächster Schritt: Test am echten Handy, dann weiter nach `docs/responsive/PROMPT.md`.
 - Der Nutzer wollte nach 3b am echten Handy testen, das steht noch aus.
 - Nur die Testumgebung nutzen (Server `test`, Port 3100), nie `.env`.
