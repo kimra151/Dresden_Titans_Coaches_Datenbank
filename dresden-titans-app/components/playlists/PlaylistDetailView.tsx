@@ -1,6 +1,12 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -51,7 +57,15 @@ import { createPracticePlanFromPlaylist } from "@/lib/actions/practice-plans";
 import { shareCurrentPage } from "@/lib/share";
 import { formatMinutes } from "@/lib/training-plan";
 import { EmptyState } from "@/components/drills/EmptyState";
-import { DANGER, FIELD, FOCUS_RING, ICON_BUTTON, OFFLINE, PRIMARY, SECONDARY } from "@/components/practice-plans/styles";
+import {
+  DANGER,
+  FIELD,
+  FOCUS_RING,
+  ICON_BUTTON,
+  OFFLINE,
+  PRIMARY,
+  SECONDARY,
+} from "@/components/practice-plans/styles";
 import { DrillRowBody } from "./DrillRowBody";
 
 const VISIBILITY = {
@@ -92,7 +106,11 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
   const [isDeleting, startDeleting] = useTransition();
   const [isEditing, setIsEditing] = useState(false);
   const sheetRef = useRef<HTMLDialogElement>(null);
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const pressedBackdrop = useRef(false);
+  const [message, setMessage] = useState<{
+    text: string;
+    isError: boolean;
+  } | null>(null);
 
   const showError = (text: string) => setMessage({ text, isError: true });
 
@@ -100,7 +118,9 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
     setMessage(null);
     startSaving(async () => {
       setVisibility(next);
-      const result = await setPlaylistVisibility(playlist.id, next).catch(() => OFFLINE);
+      const result = await setPlaylistVisibility(playlist.id, next).catch(
+        () => OFFLINE,
+      );
       if (!result.success) showError(result.error);
     });
   }
@@ -109,7 +129,10 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
     setMessage(null);
     startSaving(async () => {
       setDrills(next);
-      const result = await reorderPlaylist(playlist.id, next.map(({ id }) => id)).catch(() => OFFLINE);
+      const result = await reorderPlaylist(
+        playlist.id,
+        next.map(({ id }) => id),
+      ).catch(() => OFFLINE);
       if (!result.success) showError(result.error);
     });
   }
@@ -118,7 +141,9 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
     setMessage(null);
     startSaving(async () => {
       setDrills((current) => current.filter(({ id }) => id !== drillId));
-      const result = await removeDrillFromPlaylist(playlist.id, drillId).catch(() => OFFLINE);
+      const result = await removeDrillFromPlaylist(playlist.id, drillId).catch(
+        () => OFFLINE,
+      );
       if (!result.success) showError(result.error);
     });
   }
@@ -126,7 +151,9 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
   function createPlan() {
     setMessage(null);
     startCreatingPlan(async () => {
-      const result = await createPracticePlanFromPlaylist(playlist.id).catch(() => OFFLINE);
+      const result = await createPracticePlanFromPlaylist(playlist.id).catch(
+        () => OFFLINE,
+      );
       if (result.success) router.push(`/practice-plans/${result.planId}`);
       else showError(result.error);
     });
@@ -134,7 +161,12 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
 
   function removePlaylist() {
     if (isDeleting) return; // das Sheet lässt sich währenddessen erneut öffnen
-    if (!confirm("Playlist wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.")) return;
+    if (
+      !confirm(
+        "Playlist wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      )
+    )
+      return;
     setMessage(null);
     startDeleting(async () => {
       const result = await deletePlaylist(playlist.id).catch(() => OFFLINE);
@@ -146,7 +178,9 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
   async function share() {
     // Der Link ist kein Freibrief: Wer die Playlist nicht sehen darf, bekommt „nicht gefunden“
     if (visibility === "PRIVATE") {
-      showError("Diese Playlist ist privat. Stelle sie auf „Team“ oder „Öffentlich“, damit andere den Link öffnen können.");
+      showError(
+        "Diese Playlist ist privat. Stelle sie auf „Team“ oder „Öffentlich“, damit andere den Link öffnen können.",
+      );
       return;
     }
     const text = await shareCurrentPage(playlist.title);
@@ -156,9 +190,18 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
   const VisibilityIcon = VISIBILITY[visibility].icon;
   // Unter md stehen Bearbeiten, Teilen und Löschen in einem Sheet
   const more = [
-    isOwner && { label: "Titel und Beschreibung bearbeiten", icon: Pencil, run: () => setIsEditing(true) },
+    isOwner && {
+      label: "Titel und Beschreibung bearbeiten",
+      icon: Pencil,
+      run: () => setIsEditing(true),
+    },
     { label: "Teilen", icon: Share2, run: share },
-    isOwner && { label: "Löschen", icon: Trash2, run: removePlaylist, isDanger: true },
+    isOwner && {
+      label: "Löschen",
+      icon: Trash2,
+      run: removePlaylist,
+      isDanger: true,
+    },
   ].filter((action) => action !== false);
 
   return (
@@ -177,7 +220,9 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
         ) : (
           <>
             <div className="flex items-start gap-2">
-              <h1 className="min-w-0 break-words font-montserrat text-xl font-bold text-navy md:text-3xl">{playlist.title}</h1>
+              <h1 className="min-w-0 break-words font-montserrat text-xl font-bold text-navy md:text-3xl">
+                {playlist.title}
+              </h1>
               {isOwner && (
                 <button
                   type="button"
@@ -205,7 +250,9 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
               <select
                 aria-label="Sichtbarkeit"
                 value={visibility}
-                onChange={(event) => changeVisibility(event.target.value as Visibility)}
+                onChange={(event) =>
+                  changeVisibility(event.target.value as Visibility)
+                }
                 className={`cursor-pointer rounded-lg border border-neutral bg-white px-2 py-1.5 text-base max-lg:min-h-11 pointer-coarse:min-h-11 md:text-sm ${FOCUS_RING}`}
               >
                 {Object.entries(VISIBILITY).map(([value, { label }]) => (
@@ -225,12 +272,19 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
           <span className="inline-flex items-center gap-1.5 tabular-nums">
             <Clock size={14} aria-hidden />
             <span className="sr-only">Gesamtdauer:</span>
-            {formatMinutes(drills.reduce((sum, drill) => sum + drill.duration, 0))}
+            {formatMinutes(
+              drills.reduce((sum, drill) => sum + drill.duration, 0),
+            )}
           </span>
         </div>
 
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={createPlan} disabled={isCreatingPlan || drills.length === 0} className={`${PRIMARY} max-md:flex-1`}>
+          <button
+            type="button"
+            onClick={createPlan}
+            disabled={isCreatingPlan || drills.length === 0}
+            className={`${PRIMARY} max-md:flex-1`}
+          >
             {isCreatingPlan ? (
               <Loader2 size={16} className="animate-spin" aria-hidden />
             ) : (
@@ -238,11 +292,20 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
             )}
             Als Trainingsplan verwenden
           </button>
-          <button type="button" onClick={share} className={`${SECONDARY} max-md:hidden`}>
+          <button
+            type="button"
+            onClick={share}
+            className={`${SECONDARY} max-md:hidden`}
+          >
             <Share2 size={16} aria-hidden /> Teilen
           </button>
           {isOwner && (
-            <button type="button" onClick={removePlaylist} disabled={isDeleting} className={`${DANGER} max-md:hidden`}>
+            <button
+              type="button"
+              onClick={removePlaylist}
+              disabled={isDeleting}
+              className={`${DANGER} max-md:hidden`}
+            >
               <Trash2 size={16} aria-hidden /> Löschen
             </button>
           )}
@@ -277,15 +340,24 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
           action={{ href: "/drills", label: "Zur Drill Library" }}
         />
       ) : (
-        <DrillList drills={drills} isOwner={isOwner} onReorder={reorder} onRemove={removeDrill} />
+        <DrillList
+          drills={drills}
+          isOwner={isOwner}
+          onReorder={reorder}
+          onRemove={removeDrill}
+        />
       )}
 
       <dialog
         ref={sheetRef}
         aria-labelledby="playlist-actions-title"
+        onMouseDown={(event) => {
+          pressedBackdrop.current = event.target === event.currentTarget;
+        }}
         onClick={(event) => {
           // Der Inhalt füllt den Dialog ganz aus, ein direkter Treffer ist also der Hintergrund
-          if (event.target === event.currentTarget) event.currentTarget.close();
+          if (pressedBackdrop.current && event.target === event.currentTarget)
+            event.currentTarget.close();
         }}
         className="sheet"
       >
@@ -294,7 +366,12 @@ export function PlaylistDetailView({ playlist }: PlaylistDetailViewProps) {
             <h2 id="playlist-actions-title" className="text-xl font-bold">
               Weitere Aktionen
             </h2>
-            <button type="button" onClick={() => sheetRef.current?.close()} aria-label="Schließen" className={`${ICON_BUTTON} -mr-2`}>
+            <button
+              type="button"
+              onClick={() => sheetRef.current?.close()}
+              aria-label="Schließen"
+              className={`${ICON_BUTTON} -mr-2`}
+            >
               <X size={18} aria-hidden />
             </button>
           </div>
@@ -382,17 +459,23 @@ function EditForm({
       )}
       <div className="flex gap-2">
         <button type="submit" disabled={isSaving} className={PRIMARY}>
-          {isSaving && <Loader2 size={16} className="animate-spin" aria-hidden />}
+          {isSaving && (
+            <Loader2 size={16} className="animate-spin" aria-hidden />
+          )}
           Speichern
         </button>
-        <button type="button" onClick={onClose} disabled={isSaving} className={SECONDARY}>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isSaving}
+          className={SECONDARY}
+        >
           <X size={16} aria-hidden /> Abbrechen
         </button>
       </div>
     </form>
   );
 }
-
 
 function DrillList({
   drills,
@@ -407,22 +490,33 @@ function DrillList({
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
   const [moved, setMoved] = useState("");
-  const position = (id: UniqueIdentifier) => drills.findIndex((drill) => drill.id === id);
+  const position = (id: UniqueIdentifier) =>
+    drills.findIndex((drill) => drill.id === id);
   const name = (id: UniqueIdentifier) => drills[position(id)]?.title ?? "Drill";
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `${name(active.id)} aufgenommen, Platz ${position(active.id) + 1} von ${drills.length}.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} auf Platz ${position(over.id) + 1}.` : undefined),
+    onDragStart: ({ active }) =>
+      `${name(active.id)} aufgenommen, Platz ${position(active.id) + 1} von ${drills.length}.`,
+    onDragOver: ({ active, over }) =>
+      over
+        ? `${name(active.id)} auf Platz ${position(over.id) + 1}.`
+        : undefined,
     onDragEnd: ({ active, over }) =>
-      over ? `${name(active.id)} auf Platz ${position(over.id) + 1} abgelegt.` : `${name(active.id)} abgelegt.`,
-    onDragCancel: ({ active }) => `Sortieren abgebrochen, ${name(active.id)} bleibt auf dem alten Platz.`,
+      over
+        ? `${name(active.id)} auf Platz ${position(over.id) + 1} abgelegt.`
+        : `${name(active.id)} abgelegt.`,
+    onDragCancel: ({ active }) =>
+      `Sortieren abgebrochen, ${name(active.id)} bleibt auf dem alten Platz.`,
   };
 
   function handleDragEnd({ active, over }: DragEndEvent) {
-    if (over && active.id !== over.id) onReorder(arrayMove(drills, position(active.id), position(over.id)));
+    if (over && active.id !== over.id)
+      onReorder(arrayMove(drills, position(active.id), position(over.id)));
   }
 
   return (
@@ -435,11 +529,16 @@ function DrillList({
       accessibility={{
         announcements,
         screenReaderInstructions: {
-          draggable: "Leertaste nimmt den Drill auf, Pfeiltasten verschieben ihn, Leertaste legt ihn ab, Escape bricht ab.",
+          draggable:
+            "Leertaste nimmt den Drill auf, Pfeiltasten verschieben ihn, Leertaste legt ihn ab, Escape bricht ab.",
         },
       }}
     >
-      <SortableContext items={drills} strategy={verticalListSortingStrategy} disabled={!isOwner}>
+      <SortableContext
+        items={drills}
+        strategy={verticalListSortingStrategy}
+        disabled={!isOwner}
+      >
         {/* Unter md randlos über die ganze Breite (AppShell hat dort p-4), wie die Drill-Liste */}
         <ol className="-mx-4 divide-y divide-neutral/60 bg-white md:mx-0 md:rounded-2xl md:border md:border-neutral/60">
           {drills.map((drill, index) => (
@@ -451,7 +550,9 @@ function DrillList({
               // Ohne Ziehen: Knöpfe, am Handy die einzige Möglichkeit neben dem Griff
               onMove={(step) => {
                 onReorder(arrayMove(drills, index, index + step));
-                setMoved(`${drill.title} auf Platz ${index + step + 1} von ${drills.length}.`);
+                setMoved(
+                  `${drill.title} auf Platz ${index + step + 1} von ${drills.length}.`,
+                );
               }}
               isFirst={index === 0}
               isLast={index === drills.length - 1}
@@ -481,7 +582,15 @@ function DrillRow({
   isFirst: boolean;
   isLast: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: drill.id,
     attributes: { roleDescription: "sortierbar" },
   });
@@ -490,19 +599,39 @@ function DrillRow({
     <li
       ref={setNodeRef}
       // x: 0, weil sich eine Liste nur nach oben und unten sortieren lässt
-      style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }}
+      style={{
+        transform: CSS.Translate.toString(transform && { ...transform, x: 0 }),
+        transition,
+      }}
       className={`px-4 py-3 md:flex md:items-center md:gap-3 ${isDragging ? "relative z-10 bg-white shadow-lg ring-1 ring-primary" : ""}`}
     >
-      <Link href={`/drills/${drill.id}`} className={`flex min-w-0 gap-3 rounded-lg md:flex-1 ${FOCUS_RING}`}>
+      <Link
+        href={`/drills/${drill.id}`}
+        className={`flex min-w-0 gap-3 rounded-lg md:flex-1 ${FOCUS_RING}`}
+      >
         <DrillRowBody drill={drill} />
       </Link>
 
       {isOwner && (
         <div className="mt-1 flex justify-end md:mt-0">
-          <button type="button" onClick={() => !isFirst && onMove(-1)} aria-disabled={isFirst} aria-label={`${drill.title} nach oben`} title="Nach oben" className={ICON_BUTTON}>
+          <button
+            type="button"
+            onClick={() => !isFirst && onMove(-1)}
+            aria-disabled={isFirst}
+            aria-label={`${drill.title} nach oben`}
+            title="Nach oben"
+            className={ICON_BUTTON}
+          >
             <ArrowUp size={18} aria-hidden />
           </button>
-          <button type="button" onClick={() => !isLast && onMove(1)} aria-disabled={isLast} aria-label={`${drill.title} nach unten`} title="Nach unten" className={ICON_BUTTON}>
+          <button
+            type="button"
+            onClick={() => !isLast && onMove(1)}
+            aria-disabled={isLast}
+            aria-label={`${drill.title} nach unten`}
+            title="Nach unten"
+            className={ICON_BUTTON}
+          >
             <ArrowDown size={18} aria-hidden />
           </button>
           {/* touch-none nur am Griff, damit die Seite am Handy sonst normal scrollt */}

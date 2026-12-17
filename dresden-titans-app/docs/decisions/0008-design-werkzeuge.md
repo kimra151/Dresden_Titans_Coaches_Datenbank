@@ -15,3 +15,5 @@ Die Oberfläche wirkt stellenweise generisch: 141 feste Schriftgrößen, 261-mal
 - Bestehende native Felder wurden nicht ersetzt.
 ## Wann neu bewerten
 Nach drei überarbeiteten Ansichten. Nutzt bis dahin keine Ansicht `components/ui/`, Ordner und Pakete wieder entfernen.
+## Nachtrag 2026-12-17 (Ende Epic 7)
+`components/ui/` wird nur von `components/practice-plans/DrillPickerModal.tsx` benutzt (Button, Input, Textarea, Popover, Combobox-Teile). `calendar`, `date-picker`, `input-group` und `combobox` sind in keiner Ansicht eingebunden. Vorschlag, vom Nutzer zu entscheiden: ungenutzte Dateien samt `react-day-picker` und `date-fns` entfernen, falls kein Datumswähler geplant ist. Bis zur Entscheidung bleibt alles stehen.

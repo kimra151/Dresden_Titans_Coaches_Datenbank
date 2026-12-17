@@ -8,8 +8,10 @@ import { Ellipsis, LogOut, X } from "lucide-react";
 import { useRole } from "@/app/hooks/useRole";
 import { MORE_ITEMS, TAB_ITEMS, activeTab } from "@/lib/navigation";
 
-const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
-const TAP = "select-none [-webkit-tap-highlight-color:transparent] active:bg-ice";
+const FOCUS_RING =
+  "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
+const TAP =
+  "select-none [-webkit-tap-highlight-color:transparent] active:bg-ice";
 const MAX_WAIT_MS = 3000;
 
 const storageKey = (path: string) => `scroll:${path}`;
@@ -38,7 +40,10 @@ export default function BottomNav() {
   useEffect(() => {
     const save = () => {
       try {
-        sessionStorage.setItem(storageKey(location.pathname), location.search ? "0" : String(window.scrollY));
+        sessionStorage.setItem(
+          storageKey(location.pathname),
+          location.search ? "0" : String(window.scrollY),
+        );
       } catch {}
     };
     window.addEventListener("scroll", save, { passive: true });
@@ -59,18 +64,26 @@ export default function BottomNav() {
     let frame = 0;
     const stop = () => {
       cancelAnimationFrame(frame);
-      for (const type of ["wheel", "touchstart", "keydown"]) window.removeEventListener(type, stop);
+      for (const type of ["wheel", "touchstart", "keydown"])
+        window.removeEventListener(type, stop);
       cancelRestore.current = null;
     };
     const tick = () => {
-      const loading = [...document.querySelectorAll("main .animate-pulse")].some((el) => el.getClientRects().length > 0);
-      if (!loading && document.documentElement.scrollHeight - window.innerHeight >= target.y) {
+      const loading = [
+        ...document.querySelectorAll("main .animate-pulse"),
+      ].some((el) => el.getClientRects().length > 0);
+      if (
+        !loading &&
+        document.documentElement.scrollHeight - window.innerHeight >= target.y
+      ) {
         window.scrollTo({ top: target.y, behavior: "instant" });
         stop();
-      } else if (performance.now() - start < MAX_WAIT_MS) frame = requestAnimationFrame(tick);
+      } else if (performance.now() - start < MAX_WAIT_MS)
+        frame = requestAnimationFrame(tick);
       else stop();
     };
-    for (const type of ["wheel", "touchstart", "keydown"]) window.addEventListener(type, stop, { passive: true });
+    for (const type of ["wheel", "touchstart", "keydown"])
+      window.addEventListener(type, stop, { passive: true });
     cancelRestore.current = stop;
     frame = requestAnimationFrame(tick);
     return stop;
@@ -79,12 +92,29 @@ export default function BottomNav() {
   // Zurück-Taste bei offenem Blatt
   useEffect(() => dialogRef.current?.close(), [pathname]);
 
+  // Ab md ist die Leiste weg, ein offenes Sheet würde die Seite sperren
+  useEffect(() => {
+    const query = matchMedia("(min-width: 768px)");
+    const close = () => query.matches && dialogRef.current?.close();
+    query.addEventListener("change", close);
+    return () => query.removeEventListener("change", close);
+  }, []);
+
   function handleTab(event: MouseEvent, href: string) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     cancelRestore.current?.();
     if (pathname === href) {
       event.preventDefault();
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
       return;
     }
@@ -104,7 +134,9 @@ export default function BottomNav() {
               key={href}
               href={href}
               onClick={(event) => handleTab(event, href)}
-              aria-current={pathname === href ? "page" : active ? "true" : undefined}
+              aria-current={
+                pathname === href ? "page" : active ? "true" : undefined
+              }
               className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 text-xs [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:gap-2 ${TAP} ${FOCUS_RING} ${active ? "font-semibold text-primary before:absolute before:top-0 before:h-[3px] before:w-10 before:rounded-b-[3px] before:bg-primary" : "font-medium text-slate"}`}
             >
               <Icon size={22} aria-hidden />
@@ -137,7 +169,8 @@ export default function BottomNav() {
           pressedBackdrop.current = event.target === event.currentTarget;
         }}
         onClick={(event) => {
-          if (pressedBackdrop.current && event.target === event.currentTarget) event.currentTarget.close();
+          if (pressedBackdrop.current && event.target === event.currentTarget)
+            event.currentTarget.close();
         }}
         className="sheet px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2"
       >
@@ -153,15 +186,27 @@ export default function BottomNav() {
           </button>
         </div>
         <ul className="divide-y divide-neutral">
-          {MORE_ITEMS.filter((item) => !item.permission || can(item.permission)).map(({ href, label, icon: Icon }) => (
+          {MORE_ITEMS.filter(
+            (item) => !item.permission || can(item.permission),
+          ).map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
                 onClick={() => dialogRef.current?.close()}
-                aria-current={pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined}
+                aria-current={
+                  pathname === href
+                    ? "page"
+                    : pathname.startsWith(`${href}/`)
+                      ? "true"
+                      : undefined
+                }
                 className={`group flex min-h-14 items-center gap-3 text-base font-semibold text-navy aria-[current]:text-primary ${TAP} ${FOCUS_RING}`}
               >
-                <Icon size={22} className="text-muted group-aria-[current]:text-primary" aria-hidden />
+                <Icon
+                  size={22}
+                  className="text-muted group-aria-[current]:text-primary"
+                  aria-hidden
+                />
                 {label}
               </Link>
             </li>

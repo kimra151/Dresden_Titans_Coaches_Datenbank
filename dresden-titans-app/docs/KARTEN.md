@@ -79,3 +79,6 @@ Keine Codeänderung nötig, alles stammt aus 3a bis 3c: Leiste links mit 80 px (
 ## Epic 7, Phase 5: Desktop
 `page-container` ist ab 1536 px 1800 px breit (`app/globals.css`), Drills, Playlists, Resources und Pläne haben dort vier statt drei Spalten (`2xl:grid-cols-4`). Formulare und Details behalten `max-w-5xl` und `max-w-4xl`. Angesehen bei 2560×1440 (`/drills`: vier Spalten, zwölf Karten je Seite passen glatt), E2E 16/16 grün. Nicht angesehen: 1536 bis 1900 px mit eingeklappter Sidebar, dort ändert sich die Spaltenzahl nicht (Container Queries bewusst weggelassen).
 
+
+## Epic 7, Phase 6: Abschluss
+Review ohne schwere Befunde, drei kleine Korrekturen (Lockout-Knöpfe 44 px, Mehr-Sheet schließt ab `md`, Hintergrund-Klick im Playlist-Sheet). E2E, Unit-Tests und `check.sh` gegen `test-prod` grün. Bericht: `docs/responsive/REPORT.md`, Entscheidung: ADR 0009.
