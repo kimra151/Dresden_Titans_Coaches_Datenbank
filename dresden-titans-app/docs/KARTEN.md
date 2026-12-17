@@ -75,3 +75,7 @@ Entwürfe 1a, 2b und 3a (`docs/responsive/RESPONSIVE_PLAN.md`, Abschnitt 9). Ser
 
 ## Epic 7, Phase 4: Tablet
 Keine Codeänderung nötig, alles stammt aus 3a bis 3c: Leiste links mit 80 px (`components/Sidebar.tsx`, `md`), Drills und Playlists zweispaltig (`md:grid-cols-2`), Plan-Ablauf einspaltig, bei `pointer: coarse` startet die Sidebar eingeklappt (`components/AppShell.tsx`). Angesehen: 768×1024 (`/drills`, `/practice-plans/tp1`) und 844×390 (Leiste scrollt, nichts verdeckt). `e2e/responsive.e2e.ts` 16/16 grün. 1024×768 mit Touch nur über den Code und die E2E-Größen geprüft, nicht am echten Tablet.
+
+## Epic 7, Phase 5: Desktop
+`page-container` ist ab 1536 px 1800 px breit (`app/globals.css`), Drills, Playlists, Resources und Pläne haben dort vier statt drei Spalten (`2xl:grid-cols-4`). Formulare und Details behalten `max-w-5xl` und `max-w-4xl`. Angesehen bei 2560×1440 (`/drills`: vier Spalten, zwölf Karten je Seite passen glatt), E2E 16/16 grün. Nicht angesehen: 1536 bis 1900 px mit eingeklappter Sidebar, dort ändert sich die Spaltenzahl nicht (Container Queries bewusst weggelassen).
+

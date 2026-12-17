@@ -62,10 +62,13 @@
   }
 }
 
-/* Breite und Abstand unten für alle Listen- und Übersichtsseiten. Den Rand außen setzt AppShell. */
+/* Breite und Abstand unten für alle Listen- und Übersichtsseiten. Den Rand außen setzt AppShell. Ab 1536 px breiter, damit die Karten-Grids vier Spalten bekommen. */
 @utility page-container {
   margin-inline: auto;
   max-width: 1400px;
+  @variant 2xl {
+    max-width: 1800px;
+  }
   padding-bottom: 4rem;
 }
 

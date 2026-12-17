@@ -40,7 +40,7 @@ export function PracticePlanList({ plans }: { plans: PlanSummary[] }) {
         </p>
       )}
       {/* Unter md eine randlose Liste mit Linien (AppShell hat dort p-4), ab md Karten, die man einzeln öffnet */}
-      <ul className="-mx-4 bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:bg-transparent lg:grid-cols-3">
+      <ul className="-mx-4 bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:bg-transparent lg:grid-cols-3 2xl:grid-cols-4">
         {plans.map((plan) => (
           <li
             key={plan.id}

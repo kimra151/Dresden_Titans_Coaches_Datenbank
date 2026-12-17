@@ -20,7 +20,7 @@ export function ResourcePageSkeleton({ scope }: { scope: Scope }) {
       <p className="sr-only">Einträge werden geladen…</p>
       <div aria-hidden className="animate-pulse motion-reduce:animate-none">
         <div className="mb-3 h-11 rounded-xl bg-navy/15 md:mb-6" />
-        <div className="-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3">
+        <div className="-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="border-b border-neutral/60 px-4 py-3 md:h-44 md:rounded-2xl md:border md:bg-navy/15 md:p-0">
               <div className="h-4 w-2/3 rounded bg-navy/15 md:hidden" />

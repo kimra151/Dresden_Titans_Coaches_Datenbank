@@ -41,7 +41,7 @@ export function PlaylistGrid({ data, shared = false }: PlaylistGridProps) {
   }
 
   return (
-    <ul className="-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3">
+    <ul className="-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3 2xl:grid-cols-4">
       {playlists.map((playlist) => {
         const image = playlist.drills.find((drill) => drill.posterImage)?.posterImage;
         const { label, icon: VisibilityIcon } = VISIBILITY[playlist.visibility];

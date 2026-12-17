@@ -24,7 +24,7 @@ export const CARD_CLASS =
 export const ROW_IMAGE_CLASS = "relative aspect-[16/10] w-[120px] shrink-0 self-start overflow-hidden rounded-lg bg-ice md:rounded-none";
 
 /** Umschlag der Treffer: unter md randlos über die ganze Breite (AppShell hat dort p-4), Raster oder Liste erst ab md */
-export const GRID_CLASS = "-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3";
+export const GRID_CLASS = "-mx-4 flex flex-col bg-white md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:bg-transparent xl:grid-cols-3 2xl:grid-cols-4";
 export const LIST_CLASS = "-mx-4 flex flex-col bg-white md:mx-0 md:gap-3 md:bg-transparent";
 
 /** Karten erscheinen nacheinander */

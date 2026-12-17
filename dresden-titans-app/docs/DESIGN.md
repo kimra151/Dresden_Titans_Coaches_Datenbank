@@ -32,7 +32,7 @@ Alles Tailwind-Standard, keine eigenen Werte.
 
 ## Seitenaufbau
 - `AppShell` setzt Ice-Hintergrund und Außenrand. Seiten setzen keinen eigenen Rand.
-- `page-container` (in `app/globals.css`): höchstens 1400 px breit, zentriert. Für Listen und Übersichten. Formulare bleiben schmaler.
+- `page-container` (in `app/globals.css`): höchstens 1400 px breit (ab 1536 px 1800 px), zentriert. Drills, Playlists, Resources und Pläne haben dann vier statt drei Spalten. Für Listen und Übersichten. Formulare bleiben schmaler.
 - Ebenen: Kopfzeile, Bottom Navigation und Tablet-Leiste `z-30`, Menü am Desktop und Popups aus `components/ui/` `z-50`, Sprunglink `z-[60]`. Dialoge als natives `<dialog>` liegen immer darüber.
 - Höhe der Leisten: `topbar` (56 px, ab `md` 72 px) und `bottomnav` (58 px, am Handy quer 44 px, ab `md` 0), beide samt Safe Area, als `h-topbar`, `top-topbar`, `pb-bottomnav` und so weiter. Was oben klebt, nimmt `top-topbar`. Was unten klebt oder fixiert ist, rechnet `var(--spacing-bottomnav)` zu seinem Abstand dazu. Feste Pixelwerte liegen sonst unter einer Leiste.
 - Kein `scroll-padding-top` auf `html`: Die Seite rutscht sonst beim Tippen in der Kopfzeile, und Next springt beim Öffnen eines Dialogs nach oben. Ziele in `main` haben stattdessen `scroll-margin-top` (`app/globals.css`).
