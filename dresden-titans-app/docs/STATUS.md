@@ -2,8 +2,8 @@
 Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt auf `epic-7-mobile`, nicht gepusht: Phasen 2, 3a bis 3c und 4 sind committet. Geprüft wurde nur mit Testdaten und nachgestelltem Login, nie mit echter Datenbank, echtem Clerk, Safari oder echtem Handy. Einzelheiten, Messungen und Prüfliste: `docs/KARTEN.md`.
 ## In Arbeit
 - Claude-Setup sparsam eingestellt (außerhalb von Git): Sonnet Standard, Fenster 160.000, 20 Skills aus in `.claude/settings.local.json` und `~/.claude/settings.json`. Die App hat solche Werte einmal zurückgesetzt: nach `/clear` mit `claude -p "/context"` prüfen. Opus-Regel in `.claude/rules/claude-workflow.md` ist noch nicht committet.
-- **Epic 7, Phase 4 (Tablet) ist fertig und committet** (227ad0c, nur Doku in `docs/KARTEN.md`): Leiste, zwei Spalten und Plan-Ablauf stammten schon aus 3a bis 3c. Angesehen bei 768×1024 und 844×390, E2E 16/16 grün. 1024×768 mit Touch nur über den Code (`components/AppShell.tsx:39`) belegt.
-- Nächster Schritt: Test am echten Handy (steht seit 3b aus), danach Phase 5 Desktop nach `docs/responsive/PROMPT.md`.
+- **Epic 7, Phase 4 (Tablet) und Phase 5 (Desktop) sind fertig und committet** (227ad0c, 8e4e2cc). Phase 5: `page-container` ab 1536 px 1800 px breit, vier Spalten bei Drills, Playlists, Resources, Plänen (`2xl:grid-cols-4`). E2E 16/16 grün, 2560×1440 angesehen, 1536 bis 1900 px mit eingeklappter Sidebar nicht.
+- Nächster Schritt: Phase 6 Abschluss nach `docs/responsive/PROMPT.md` (Review, Messung gegen `test-prod`, `REPORT.md`, ADR, Entwürfe löschen). Test am echten Handy steht seit 3b aus.
 - Der Nutzer wollte nach 3b am echten Handy testen, das steht noch aus.
 - Nur die Testumgebung nutzen (Server `test`, Port 3100), nie `.env`.
 ## Beim Nutzer
