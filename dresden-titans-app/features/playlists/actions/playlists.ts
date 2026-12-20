@@ -5,8 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath, updateTag, unstable_cache } from "next/cache";
 import { cache as reactCache } from "react";
 import type { Prisma, Visibility } from "@prisma/client";
-import { VISIBLE_DRILL, visiblePlaylistWhere } from "@/lib/playlist-access";
-import { mergeOrder } from "@/lib/playlist-order";
+import { VISIBLE_DRILL, visiblePlaylistWhere } from "@/features/playlists/access";
+import { mergeOrder } from "@/features/playlists/order";
 import {
   createPlaylistSchema,
   drillOrderSchema,

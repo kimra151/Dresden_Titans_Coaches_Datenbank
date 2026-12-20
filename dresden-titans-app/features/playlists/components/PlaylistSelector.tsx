@@ -9,7 +9,7 @@ import {
   getPlaylistIdsWithDrill,
   getUserPlaylists,
   removeDrillFromPlaylist,
-} from "@/lib/actions/playlists";
+} from "@/features/playlists/actions/playlists";
 
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-primary/40";
 const VISIBILITY_ICONS = { PRIVATE: Lock, TEAM: Users, PUBLIC: Globe };

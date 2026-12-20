@@ -1,6 +1,6 @@
 import { FolderHeart } from "lucide-react";
 import { PageHeader } from "@/components/drills/PageHeader";
-import { PlaylistSkeleton } from "@/components/playlists/PlaylistSkeleton";
+import { PlaylistSkeleton } from "@/features/playlists/components/PlaylistSkeleton";
 
 // Liegt in der Gruppe (list), damit /playlists/[id] und /playlists/new es nicht erben
 export default function PlaylistsLoading() {

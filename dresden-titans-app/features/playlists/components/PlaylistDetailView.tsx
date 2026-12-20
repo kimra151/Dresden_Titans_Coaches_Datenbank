@@ -52,7 +52,7 @@ import {
   reorderPlaylist,
   setPlaylistVisibility,
   updatePlaylist,
-} from "@/lib/actions/playlists";
+} from "@/features/playlists/actions/playlists";
 import { createPracticePlanFromPlaylist } from "@/features/practice-plans/actions/practice-plans";
 import { shareCurrentPage } from "@/lib/share";
 import { formatMinutes } from "@/features/practice-plans/training-plan";

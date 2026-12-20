@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Globe, Lock, Users } from "lucide-react";
 import { EmptyState } from "@/components/drills/EmptyState";
 import { CourtPlaceholder } from "@/components/drills/DrillCardParts";
-import type { getUserPlaylists } from "@/lib/actions/playlists";
+import type { getUserPlaylists } from "@/features/playlists/actions/playlists";
 
 interface PlaylistGridProps {
   data: ReturnType<typeof getUserPlaylists>;

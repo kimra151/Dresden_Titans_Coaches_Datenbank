@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { getPlaylistWithDrills } from "@/lib/actions/playlists";
-import { PlaylistDetailView } from "@/components/playlists/PlaylistDetailView";
+import { getPlaylistWithDrills } from "@/features/playlists/actions/playlists";
+import { PlaylistDetailView } from "@/features/playlists/components/PlaylistDetailView";
 
 interface PlaylistDetailPageProps {
   params: Promise<{ id: string }>;

@@ -7,7 +7,7 @@
       "count": 1
     }
   },
-  "lib/actions/playlists.ts": {
+  "features/playlists/actions/playlists.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     }

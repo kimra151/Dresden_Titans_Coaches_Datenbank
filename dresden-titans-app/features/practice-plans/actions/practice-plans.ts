@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { toDay } from "@/features/practice-plans/training-plan";
-import { VISIBLE_DRILL, visiblePlaylistWhere } from "@/lib/playlist-access";
+import { VISIBLE_DRILL, visiblePlaylistWhere } from "@/features/playlists/access";
 import {
   createPracticePlanSchema,
   idSchema,

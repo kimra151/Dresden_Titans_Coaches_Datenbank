@@ -36,7 +36,7 @@ flowchart LR
 | 2 | Der Routenschutz liegt unter `app/middleware.ts`. Next.js lädt ihn nur aus dem Projekt-Hauptordner (heute `proxy.ts`). Er schützt also nichts, und Clerks `auth()` funktioniert ohne ihn nicht. | `app/middleware.ts` |
 | 3 | Selbst am richtigen Ort fehlen `/playlists` und `/practice-plans` in der Schutzliste. | `app/middleware.ts` |
 | 4 | Upload-Links gibt es ohne Anmeldung (Test-User fest eingetragen). | `lib/actions/uploadFileToR2.ts` |
-| 5 | Playlists und Trainingspläne nutzen einen festen Test-User statt der echten Anmeldung. Alle teilen sich dieselben Daten. In einer neuen Datenbank gibt es diesen User nicht, dann laden beide gar nicht. | `lib/actions/playlists.ts`, `practice-plans.ts` |
+| 5 | Playlists und Trainingspläne nutzen einen festen Test-User statt der echten Anmeldung. Alle teilen sich dieselben Daten. In einer neuen Datenbank gibt es diesen User nicht, dann laden beide gar nicht. | `features/playlists/actions/playlists.ts`, `practice-plans.ts` |
 | 6 | Beim Speichern eines Plans werden die Einträge gelöscht, ohne zu prüfen, wem der Plan gehört. | `updatePracticePlan` |
 
 ### Funktioniert nicht
@@ -243,12 +243,12 @@ Ablauf: Liste → neu anlegen → im Drill-Detail per „In den Plan“ Drills h
 | `app/playlists/page.tsx` | Alle Playlists | `PlaylistsPage` |
 | `app/playlists/new/page.tsx` | Neue Playlist | `NewPlaylistPage`, `handleSubmit` |
 | `app/playlists/[id]/page.tsx` | Eine Playlist | `PlaylistDetailPage` |
-| `components/playlists/PlaylistGrid.tsx` | Kacheln | `PlaylistGrid`, `formatDate` |
-| `components/playlists/PlaylistDetailView.tsx` | Drill-Liste, entfernen, löschen | `handleRemoveDrill`, `handleDeletePlaylist` |
-| `components/playlists/PlaylistSelector.tsx` | Aufklappmenü im Drill-Detail | `loadPlaylists`, `togglePlaylist`, `handlePlaylistCreated` |
-| `components/playlists/CreatePlaylistModal.tsx` | Anlege-Fenster | `CreatePlaylistModal`, `handleSubmit` |
-| `components/playlists/PlaylistSkeleton.tsx` | Ladeplatzhalter | `PlaylistSkeleton` |
-| `lib/actions/playlists.ts` | Datenzugriff | `getUserPlaylists`, `getPlaylistWithDrills`, `createPlaylist`, `addDrillToPlaylist`, `removeDrillFromPlaylist`, `isDrillInPlaylist` (ungenutzt), `deletePlaylist` |
+| `features/playlists/components/PlaylistGrid.tsx` | Kacheln | `PlaylistGrid`, `formatDate` |
+| `features/playlists/components/PlaylistDetailView.tsx` | Drill-Liste, entfernen, löschen | `handleRemoveDrill`, `handleDeletePlaylist` |
+| `features/playlists/components/PlaylistSelector.tsx` | Aufklappmenü im Drill-Detail | `loadPlaylists`, `togglePlaylist`, `handlePlaylistCreated` |
+| `features/playlists/components/CreatePlaylistModal.tsx` | Anlege-Fenster | `CreatePlaylistModal`, `handleSubmit` |
+| `features/playlists/components/PlaylistSkeleton.tsx` | Ladeplatzhalter | `PlaylistSkeleton` |
+| `features/playlists/actions/playlists.ts` | Datenzugriff | `getUserPlaylists`, `getPlaylistWithDrills`, `createPlaylist`, `addDrillToPlaylist`, `removeDrillFromPlaylist`, `isDrillInPlaylist` (ungenutzt), `deletePlaylist` |
 
 ### G. Trainingspläne
 

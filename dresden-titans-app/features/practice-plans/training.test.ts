@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { visiblePlaylistWhere } from "../../lib/playlist-access";
-import { mergeOrder } from "../../lib/playlist-order";
+import { visiblePlaylistWhere } from "../playlists/access";
+import { mergeOrder } from "../playlists/order";
 import { parseTeam } from "../profile/profile";
 import { createPlaylistSchema, createPracticePlanSchema, idSchema, updatePlaylistSchema, updatePracticePlanSchema } from "./validation";
 

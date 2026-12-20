@@ -211,37 +211,16 @@
     "app/playlists/(list)/page.tsx",
     "app/playlists/[id]/page.tsx",
     "app/playlists/new/page.tsx",
-    "components/playlists/DrillRowBody.tsx",
-    "components/playlists/PlaylistDetailView.tsx",
-    "components/playlists/PlaylistGrid.tsx",
-    "components/playlists/PlaylistSelector.tsx",
-    "components/playlists/PlaylistSkeleton.tsx",
-    "lib/actions/playlists.ts",
-    "lib/playlist-access.ts",
-    "lib/playlist-order.ts"
+    "features/playlists/access.ts",
+    "features/playlists/actions/playlists.ts",
+    "features/playlists/components/DrillRowBody.tsx",
+    "features/playlists/components/PlaylistDetailView.tsx",
+    "features/playlists/components/PlaylistGrid.tsx",
+    "features/playlists/components/PlaylistSelector.tsx",
+    "features/playlists/components/PlaylistSkeleton.tsx",
+    "features/playlists/order.ts"
    ],
-   "exporte": {
-    "lib/actions/playlists.ts": [
-     "addDrillToPlaylist",
-     "createPlaylist",
-     "deletePlaylist",
-     "getPlaylistIdsWithDrill",
-     "getPlaylistWithDrills",
-     "getSharedPlaylists",
-     "getUserPlaylists",
-     "removeDrillFromPlaylist",
-     "reorderPlaylist",
-     "setPlaylistVisibility",
-     "updatePlaylist"
-    ],
-    "lib/playlist-access.ts": [
-     "VISIBLE_DRILL",
-     "visiblePlaylistWhere"
-    ],
-    "lib/playlist-order.ts": [
-     "mergeOrder"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "auth",
     "drills",

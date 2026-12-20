@@ -9,7 +9,7 @@ import { parseRole, ROLE_LABELS } from "@/features/auth/roles";
 import { shareCurrentPage } from "@/lib/share";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
 import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
-import { PlaylistSelector } from "@/components/playlists/PlaylistSelector";
+import { PlaylistSelector } from "@/features/playlists/components/PlaylistSelector";
 import { LevelBadge } from "./DrillCardParts";
 import { DrillDialog } from "./DrillDialog";
 import { DrillStatusBadge } from "./DrillStatusBadge";

@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Lock, Globe, Users } from "lucide-react";
 import { FIELD, FOCUS_RING, OFFLINE, PRIMARY, SECONDARY } from "@/features/practice-plans/components/styles";
-import { createPlaylist } from "@/lib/actions/playlists";
+import { createPlaylist } from "@/features/playlists/actions/playlists";
 import type { Visibility } from "@prisma/client";
 import Link from "next/link";
 

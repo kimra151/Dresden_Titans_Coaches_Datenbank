@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { FolderHeart, Plus } from "lucide-react";
-import { getSharedPlaylists, getUserPlaylists } from "@/lib/actions/playlists";
+import { getSharedPlaylists, getUserPlaylists } from "@/features/playlists/actions/playlists";
 import { PageHeader } from "@/components/drills/PageHeader";
-import { PlaylistGrid } from "@/components/playlists/PlaylistGrid";
-import { PlaylistSkeleton } from "@/components/playlists/PlaylistSkeleton";
+import { PlaylistGrid } from "@/features/playlists/components/PlaylistGrid";
+import { PlaylistSkeleton } from "@/features/playlists/components/PlaylistSkeleton";
 import { PRIMARY } from "@/features/practice-plans/components/styles";
 
 export default function PlaylistsPage() {

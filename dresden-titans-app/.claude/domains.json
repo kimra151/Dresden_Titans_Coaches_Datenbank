@@ -44,10 +44,10 @@
     "playlists": [
       "features/playlists/",
       "app/playlists/",
-      "components/playlists/",
-      "lib/actions/playlists.ts",
-      "lib/playlist-access.ts",
-      "lib/playlist-order.ts"
+      "features/playlists/components/",
+      "features/playlists/actions/playlists.ts",
+      "features/playlists/access.ts",
+      "features/playlists/order.ts"
     ],
     "practice-plans": [
       "features/practice-plans/",

@@ -17,7 +17,7 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 | Drill ansehen | `app/drills/[id]`, als Overlay `app/drills/@modal` | `DrillDetailModal`, `DrillDialog`, `components/video/CustomVideoPlayer` | `drills.ts` | – |
 | Drill einreichen | Formular in `AppShell` | `components/SubmitContentModal` | `drills.ts`, `uploadFileToR2.ts` | `drill-form`, `validations/drill`, `r2`, `video-poster` |
 | Resources, Fortbildungen | `app/resources`, `app/masterclasses` (je mit `(list)` und `[id]`) | `features/resources/components/` (`ResourcePage`, `ResourceBrowser`, `ResourceCard`, `ResourceForm`, `fresh.ts` zum Nachladen) | `resources.ts`, `uploadFileToR2.ts` (`getPdfUploadTarget`) | `resources`, `upload` (Browser) |
-| Playlists | `app/playlists` | `components/playlists/` | `playlists.ts` | `playlist-access`, `playlist-order`, `share` |
+| Playlists | `app/playlists` | `features/playlists/components/` | `playlists.ts` | `playlist-access`, `playlist-order`, `share` |
 | Trainingspläne | `app/practice-plans` | `features/practice-plans/components/` | `practice-plans.ts` | `training-plan`, `validations/training` |
 | Profil | `app/profile` | `features/profile/components/` | `profile.ts` | `profile` |
 | Admin: Übersicht | `app/admin` | `components/admin/ViewsChart` | – | `admin-dashboard` |
@@ -54,7 +54,7 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` 
 `.claude/scripts/testumgebung.sh` kopiert das Projekt ohne `.env` nach `~/Library/Caches`, die Server `test` und `test-prod` aus `.claude/launch.json` starten dort mit Wegwerf-Datenbank und nachgestelltem Login. Attrappen und Beispieldaten liegen in `.claude/testumgebung/`. Nutzt die App eine neue Funktion von Clerk oder eine neue Pflichtspalte, dort nachziehen.
 
 ## Ordnung halten
-- Ein Bereich heißt überall gleich: `app/playlists`, `components/playlists/`, `lib/actions/playlists.ts`. Nur bereichsübergreifende Komponenten liegen direkt in `components/`, Bausteine aus shadcn/ui in `components/ui/`.
+- Ein Bereich heißt überall gleich: `app/playlists`, `features/playlists/components/`, `features/playlists/actions/playlists.ts`. Nur bereichsübergreifende Komponenten liegen direkt in `components/`, Bausteine aus shadcn/ui in `components/ui/`.
 - Der Dateiname sagt, was drin ist. Importe immer über `@/`.
 - Ab etwa 300 Zeilen beim nächsten Umbau teilen, nicht auf Vorrat. Kandidaten: `SubmitContentModal` (gehört nach `components/drills/`), `FilterBar`, `lib/actions/drills.ts`, `PlaylistDetailView`.
 - Keine Testseiten in `app/`, jede wird eine echte Adresse. Ersetzter Code wird gelöscht, Git bewahrt ihn auf.
