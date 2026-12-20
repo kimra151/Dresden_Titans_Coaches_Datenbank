@@ -4,7 +4,7 @@ import { GraduationCap, Library } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { getResources, type ResourcesResult } from "@/features/resources/actions/resources";
 import { resourcesHref, type ResourceFilters, type Scope } from "@/features/resources/resources";
-import { FOCUS } from "@/components/admin/styles";
+import { FOCUS } from "@/features/admin/components/styles";
 import { PageHeader } from "@/components/drills/PageHeader";
 import { ReloadContext, useFresh } from "./fresh";
 import { AddResourceButton } from "./ResourceAdmin";

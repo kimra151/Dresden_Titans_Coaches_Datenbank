@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/validations/drill";
-import { AdminSystemSettings } from "@/components/admin/AdminSystemSettings";
+import { AdminSystemSettings } from "@/features/admin/components/AdminSystemSettings";
 
 export default async function AdminSettingsPage() {
   if ((await getCurrentUser())?.role !== "ADMIN") return notFound();

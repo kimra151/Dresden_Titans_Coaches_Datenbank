@@ -20,14 +20,14 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 | Playlists | `app/playlists` | `features/playlists/components/` | `playlists.ts` | `playlist-access`, `playlist-order`, `share` |
 | Trainingspläne | `app/practice-plans` | `features/practice-plans/components/` | `practice-plans.ts` | `training-plan`, `validations/training` |
 | Profil | `app/profile` | `features/profile/components/` | `profile.ts` | `profile` |
-| Admin: Übersicht | `app/admin` | `components/admin/ViewsChart` | – | `admin-dashboard` |
+| Admin: Übersicht | `app/admin` | `features/admin/components/ViewsChart` | – | `admin-dashboard` |
 | Admin: Inhalte | `app/admin/content` | `AdminContentTable`, `AdminContentFilters` | `admin.ts` | `admin-content` |
 | Admin: Review | `app/admin/reviews` | `ReviewBoard`, `ReviewPanel` | `admin.ts` | `review`, `review-mails`, `mail` |
 | Admin: Coaches | `app/admin/users` | `AdminUserTable`, `AdminInvitations` | `admin-users.ts` | `admin-users` |
 | Admin: Auswertung | `app/admin/analytics` (CSV: `export/route.ts`) | `AnalyticsPdfButton`, `AnalyticsPdf` | – | `admin-analytics`, `analytics` |
 | Admin: Einstellungen | `app/admin/settings` | `AdminSystemSettings` | `admin-settings.ts` | `system-settings`, `validations/settings` |
 
-Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` (`getCurrentUser`, `requireUser`, `actionError`), `lib/system-settings.ts` (Wartung, Ankündigung, Upload-Limit, Kategorien; im Client über `components/AppSettingsContext.tsx`), `components/useUnsavedWarning.ts` (Nachfrage bei offenen Änderungen), `features/auth/roles.ts` (Rollen und Rechte), `lib/prisma.ts`, `lib/utils/labels.ts` (deutsche Bezeichnungen).
+Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` (`getCurrentUser`, `requireUser`, `actionError`), `features/admin/system-settings.ts` (Wartung, Ankündigung, Upload-Limit, Kategorien; im Client über `components/AppSettingsContext.tsx`), `components/useUnsavedWarning.ts` (Nachfrage bei offenen Änderungen), `features/auth/roles.ts` (Rollen und Rechte), `lib/prisma.ts`, `lib/utils/labels.ts` (deutsche Bezeichnungen).
 
 ## Datenfluss
 1. `proxy.ts` lässt nur angemeldete User durch.

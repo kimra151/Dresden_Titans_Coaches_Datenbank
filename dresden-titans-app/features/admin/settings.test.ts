@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { systemSettingsSchema } from './validations/settings';
+import { systemSettingsSchema } from './validation';
 
 const valid = {
   maintenanceMode: false,

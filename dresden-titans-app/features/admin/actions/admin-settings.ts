@@ -5,7 +5,7 @@ import { z } from "zod";
 import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/validations/drill";
-import { systemSettingsSchema } from "@/lib/validations/settings";
+import { systemSettingsSchema } from "@/features/admin/validation";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
 
 export type UpdateSettingsResult =

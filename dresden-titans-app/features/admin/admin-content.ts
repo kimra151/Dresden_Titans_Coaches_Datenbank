@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
-import { needsComment, REVIEW_TEXT_MAX } from "@/lib/review";
+import { needsComment, REVIEW_TEXT_MAX } from "@/features/admin/review";
 import { CATEGORIES, createDrillSchema, LEVELS } from "@/lib/validations/drill";
 
 // Regeln der Seite /admin/content, gemeinsam für Oberfläche und Server

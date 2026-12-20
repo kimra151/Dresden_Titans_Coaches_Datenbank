@@ -3,10 +3,10 @@
 import { useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { Loader2, Save } from "lucide-react";
 import { useUnsavedWarning } from "@/components/useUnsavedWarning";
-import { updateSystemSettings } from "@/lib/actions/admin-settings";
+import { updateSystemSettings } from "@/features/admin/actions/admin-settings";
 import { CATEGORIES } from "@/lib/validations/drill";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
-import { MAX_ANNOUNCEMENT, MAX_TEMPLATE, MAX_UPLOAD_MB, MIN_UPLOAD_MB, TEMPLATE_PLACEHOLDERS, type SystemSettingsInput } from "@/lib/validations/settings";
+import { MAX_ANNOUNCEMENT, MAX_TEMPLATE, MAX_UPLOAD_MB, MIN_UPLOAD_MB, TEMPLATE_PLACEHOLDERS, type SystemSettingsInput } from "@/features/admin/validation";
 import { FIELD, FOCUS } from "./styles";
 
 export type SettingsValues = SystemSettingsInput;

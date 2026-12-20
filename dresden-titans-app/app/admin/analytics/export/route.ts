@@ -1,5 +1,5 @@
-import { drillsCsv, analyticsUrlSchema } from "@/lib/analytics";
-import { getAnalytics } from "@/lib/admin-analytics";
+import { drillsCsv, analyticsUrlSchema } from "@/features/admin/analytics";
+import { getAnalytics } from "@/features/admin/admin-analytics";
 
 // Das Admin-Layout gilt nicht für Route Handler, die Prüfung steckt in getAnalytics.
 // Der Pfad darf nicht auf .csv enden, weil proxy.ts solche Adressen auslässt.

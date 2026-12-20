@@ -4,7 +4,7 @@ import type { DrillStatus } from "@prisma/client";
 import { sendMails } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 import { parseNotifications, type NotificationKey } from "@/features/profile/profile";
-import { decisionMailText } from "@/lib/review";
+import { decisionMailText } from "@/features/admin/review";
 
 // Bewusst keine Server Actions: Sonst könnte jeder Login Mails auslösen.
 

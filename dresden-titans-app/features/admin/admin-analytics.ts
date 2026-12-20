@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { addDays, today } from "@/features/practice-plans/training-plan";
-import type { DrillStats } from "@/lib/analytics";
+import type { DrillStats } from "@/features/admin/analytics";
 
 /** Alle Zahlen der Auswertung. Die Rolle wird hier geprüft, auch Route Handler und Seiten laufen darüber. */
 export async function getAnalytics(days: number) {

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
-import { getAdminDrills } from "@/lib/actions/admin";
-import { contentHref, contentUrlSchema } from "@/lib/admin-content";
-import { AdminContentFilters } from "@/components/admin/AdminContentFilters";
-import { AdminContentTable } from "@/components/admin/AdminContentTable";
+import { getAdminDrills } from "@/features/admin/actions/admin";
+import { contentHref, contentUrlSchema } from "@/features/admin/admin-content";
+import { AdminContentFilters } from "@/features/admin/components/AdminContentFilters";
+import { AdminContentTable } from "@/features/admin/components/AdminContentTable";
 import { ErrorState } from "@/components/drills/ErrorState";
 import { Pagination } from "@/components/drills/Pagination";
 

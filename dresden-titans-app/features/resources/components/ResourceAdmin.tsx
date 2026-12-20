@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteResource, type ResourceItem } from "@/features/resources/actions/resources";
 import type { Scope } from "@/features/resources/resources";
-import { OFFLINE } from "@/components/admin/FormDialog";
-import { FOCUS } from "@/components/admin/styles";
+import { OFFLINE } from "@/features/admin/components/FormDialog";
+import { FOCUS } from "@/features/admin/components/styles";
 import { useReload } from "./fresh";
 import { ResourceForm } from "./ResourceForm";
 

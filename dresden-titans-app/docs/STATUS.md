@@ -29,7 +29,7 @@ Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt a
 
 - Mobil: Plus in der Top-Bar auf Plänen und Playlists ausblenden? „Verwaltung“ und „Admin“ angleichen? Desktop-Sidebar an `docs/DESIGN.md` angleichen? Nachfrage bei ungesendeten Eingaben im Einreichen-Dialog? Thema, Spieler, Felder und Hallenzeit auch im „Ablauf“ zeigen?
 - Startseite: echte Daten für Playlisten, neue Übungen und „Weiterlernen“?
-- Review-Entscheidungen im Feed des Dashboards (`lib/admin-dashboard.ts`)? Saisonbeginn für „Diese Saison“ in der Auswertung?
+- Review-Entscheidungen im Feed des Dashboards (`features/admin/admin-dashboard.ts`)? Saisonbeginn für „Diese Saison“ in der Auswertung?
 - Coaches wählen ihr Team selbst, „Team“ ist also kein strenger Schutz. Nur durch Admins ändern lassen?
 - Untertitel-Feld mit Upload für Drills (Migration nötig)?
 - Nicht bestätigte Abweichungen von den Karten: Liste in `docs/KARTEN.md`.

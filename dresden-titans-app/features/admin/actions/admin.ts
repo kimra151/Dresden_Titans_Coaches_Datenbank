@@ -12,15 +12,15 @@ import {
   statusChangeSchema,
   type ContentSort,
   type StatusChangeInput,
-} from "@/lib/admin-content";
-import { notifyAuthors } from "@/lib/review-mails";
+} from "@/features/admin/admin-content";
+import { notifyAuthors } from "@/features/admin/review-mails";
 import {
   REVIEW_COLUMNS,
   reviewNoteSchema,
   reviewSchema,
   type ReviewColumn,
   type ReviewInput,
-} from "@/lib/review";
+} from "@/features/admin/review";
 import type { DrillStatus, Prisma } from "@prisma/client";
 import type { z } from "zod";
 

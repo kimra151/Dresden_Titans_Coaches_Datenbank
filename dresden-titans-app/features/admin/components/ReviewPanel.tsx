@@ -4,8 +4,8 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Hand, Loader2, RotateCcw, Undo2, XCircle } from "lucide-react";
 import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
-import { addReviewNote, reviewDrill, type getReviewHistory } from "@/lib/actions/admin";
-import { isOpenReview, REVIEW_TEXT_MAX, reviewSchema, type ReviewStatus } from "@/lib/review";
+import { addReviewNote, reviewDrill, type getReviewHistory } from "@/features/admin/actions/admin";
+import { isOpenReview, REVIEW_TEXT_MAX, reviewSchema, type ReviewStatus } from "@/features/admin/review";
 import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
 import { OFFLINE } from "./FormDialog";
 import { FIELD, FOCUS } from "./styles";

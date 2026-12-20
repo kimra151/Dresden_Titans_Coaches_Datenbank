@@ -1,8 +1,8 @@
-import { getAdminUsers, getInvitations } from "@/lib/actions/admin-users";
-import { usersHref, usersUrlSchema } from "@/lib/admin-users";
-import { AdminInvitations } from "@/components/admin/AdminInvitations";
-import { AdminUserFilters } from "@/components/admin/AdminUserFilters";
-import { AdminUserTable } from "@/components/admin/AdminUserTable";
+import { getAdminUsers, getInvitations } from "@/features/admin/actions/admin-users";
+import { usersHref, usersUrlSchema } from "@/features/admin/admin-users";
+import { AdminInvitations } from "@/features/admin/components/AdminInvitations";
+import { AdminUserFilters } from "@/features/admin/components/AdminUserFilters";
+import { AdminUserTable } from "@/features/admin/components/AdminUserTable";
 import { ErrorState } from "@/components/drills/ErrorState";
 import { Pagination } from "@/components/drills/Pagination";
 

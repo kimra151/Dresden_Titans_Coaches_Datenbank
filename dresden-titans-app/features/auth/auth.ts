@@ -5,7 +5,7 @@ import { auth, clerkClient } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
 import { roleHas, parseRole, type Permission } from '@/features/auth/roles';
 import { parseTeam } from '@/features/profile/profile';
-import { getSystemSettings } from '@/lib/system-settings';
+import { getSystemSettings } from '@/features/admin/system-settings';
 import { MAINTENANCE_MESSAGE } from '@/lib/types/drill';
 import type { User } from '@prisma/client';
 

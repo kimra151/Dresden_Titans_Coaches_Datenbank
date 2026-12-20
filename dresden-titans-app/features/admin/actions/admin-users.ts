@@ -16,7 +16,7 @@ import {
   userIdSchema,
   USERS_PER_PAGE,
   usersUrlSchema,
-} from "@/lib/admin-users";
+} from "@/features/admin/admin-users";
 
 // Rolle, Team und Sperre stehen in Clerk, die DB hält eine Kopie. Deshalb immer Clerk zuerst:
 // Scheitert danach die DB, gleicht der Webhook sie an.

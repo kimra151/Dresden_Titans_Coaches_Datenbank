@@ -11,9 +11,9 @@ import {
   softDeleteDrills,
   updateDrillBasics,
   type getAdminDrills,
-} from "@/lib/actions/admin";
-import { contentHref, contentUrlSchema, DRILL_STATUSES, sortHref, type ContentFilters, type ContentSort } from "@/lib/admin-content";
-import { needsComment, REVIEW_TEXT_MAX } from "@/lib/review";
+} from "@/features/admin/actions/admin";
+import { contentHref, contentUrlSchema, DRILL_STATUSES, sortHref, type ContentFilters, type ContentSort } from "@/features/admin/admin-content";
+import { needsComment, REVIEW_TEXT_MAX } from "@/features/admin/review";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
 import { DRILL_LIMITS } from "@/lib/validations/drill";
 import { STATUS_BADGE } from "@/components/drills/DrillStatusBadge";

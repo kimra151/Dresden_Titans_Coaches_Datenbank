@@ -29,17 +29,17 @@
     "admin": [
       "features/admin/",
       "app/admin/",
-      "components/admin/",
+      "features/admin/components/",
       "re:^lib/actions/admin[\\w-]*\\.ts$",
       "re:^lib/admin-[\\w-]+(\\.test)?\\.ts$",
-      "lib/analytics.ts",
-      "lib/analytics.test.ts",
-      "lib/review.ts",
-      "lib/review.test.ts",
-      "lib/review-mails.ts",
-      "lib/system-settings.ts",
-      "lib/settings.test.ts",
-      "lib/validations/settings.ts"
+      "features/admin/analytics.ts",
+      "features/admin/analytics.test.ts",
+      "features/admin/review.ts",
+      "features/admin/review.test.ts",
+      "features/admin/review-mails.ts",
+      "features/admin/system-settings.ts",
+      "features/admin/settings.test.ts",
+      "features/admin/validation.ts"
     ],
     "playlists": [
       "features/playlists/",

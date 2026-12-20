@@ -1,5 +1,5 @@
-import { getReviewBoard } from "@/lib/actions/admin";
-import { ReviewBoard } from "@/components/admin/ReviewBoard";
+import { getReviewBoard } from "@/features/admin/actions/admin";
+import { ReviewBoard } from "@/features/admin/components/ReviewBoard";
 import { ErrorState } from "@/components/drills/ErrorState";
 
 export const metadata = { title: "Drills prüfen | Coaches Vault" };

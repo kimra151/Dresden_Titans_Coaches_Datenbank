@@ -6,9 +6,9 @@ import { cache as reactCache } from "react";
 import { actionError, authErrorMessage, requireUser } from "@/features/auth/auth";
 import { parseRole, roleHas } from "@/features/auth/roles";
 import { prisma } from "@/lib/prisma";
-import { getSystemSettings } from "@/lib/system-settings";
+import { getSystemSettings } from "@/features/admin/system-settings";
 import { isOwnUpload } from "@/lib/r2";
-import { notifyAdmins } from "@/lib/review-mails";
+import { notifyAdmins } from "@/features/admin/review-mails";
 import type { Prisma, DrillStatus } from "@prisma/client";
 import {
   createDrillSchema,

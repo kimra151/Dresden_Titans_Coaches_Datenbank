@@ -48,135 +48,35 @@
     "app/admin/reviews/page.tsx",
     "app/admin/settings/page.tsx",
     "app/admin/users/page.tsx",
-    "components/admin/AccessFields.tsx",
-    "components/admin/AdminContentFilters.tsx",
-    "components/admin/AdminContentTable.tsx",
-    "components/admin/AdminFilters.tsx",
-    "components/admin/AdminInvitations.tsx",
-    "components/admin/AdminSystemSettings.tsx",
-    "components/admin/AdminUserFilters.tsx",
-    "components/admin/AdminUserTable.tsx",
-    "components/admin/AnalyticsPdf.tsx",
-    "components/admin/AnalyticsPdfButton.tsx",
-    "components/admin/FormDialog.tsx",
-    "components/admin/ReviewBoard.tsx",
-    "components/admin/ReviewPanel.tsx",
-    "components/admin/ViewsChart.tsx",
-    "components/admin/styles.ts",
-    "lib/actions/admin-settings.ts",
-    "lib/actions/admin-users.ts",
-    "lib/actions/admin.ts",
-    "lib/admin-analytics.ts",
-    "lib/admin-content.ts",
-    "lib/admin-dashboard.ts",
-    "lib/admin-users.ts",
-    "lib/analytics.ts",
-    "lib/review-mails.ts",
-    "lib/review.ts",
-    "lib/system-settings.ts",
-    "lib/validations/settings.ts"
+    "features/admin/actions/admin-settings.ts",
+    "features/admin/actions/admin-users.ts",
+    "features/admin/actions/admin.ts",
+    "features/admin/admin-analytics.ts",
+    "features/admin/admin-content.ts",
+    "features/admin/admin-dashboard.ts",
+    "features/admin/admin-users.ts",
+    "features/admin/analytics.ts",
+    "features/admin/components/AccessFields.tsx",
+    "features/admin/components/AdminContentFilters.tsx",
+    "features/admin/components/AdminContentTable.tsx",
+    "features/admin/components/AdminFilters.tsx",
+    "features/admin/components/AdminInvitations.tsx",
+    "features/admin/components/AdminSystemSettings.tsx",
+    "features/admin/components/AdminUserFilters.tsx",
+    "features/admin/components/AdminUserTable.tsx",
+    "features/admin/components/AnalyticsPdf.tsx",
+    "features/admin/components/AnalyticsPdfButton.tsx",
+    "features/admin/components/FormDialog.tsx",
+    "features/admin/components/ReviewBoard.tsx",
+    "features/admin/components/ReviewPanel.tsx",
+    "features/admin/components/ViewsChart.tsx",
+    "features/admin/components/styles.ts",
+    "features/admin/review-mails.ts",
+    "features/admin/review.ts",
+    "features/admin/system-settings.ts",
+    "features/admin/validation.ts"
    ],
-   "exporte": {
-    "lib/actions/admin-settings.ts": [
-     "type UpdateSettingsResult",
-     "updateSystemSettings"
-    ],
-    "lib/actions/admin-users.ts": [
-     "getAdminUsers",
-     "getInvitations",
-     "inviteUser",
-     "revokeInvitation",
-     "setUserActive",
-     "updateUserAccess"
-    ],
-    "lib/actions/admin.ts": [
-     "addReviewNote",
-     "batchUpdateDrillStatus",
-     "getAdminDrills",
-     "getReviewBoard",
-     "getReviewHistory",
-     "restoreDrills",
-     "reviewDrill",
-     "softDeleteDrills",
-     "updateDrillBasics"
-    ],
-    "lib/admin-analytics.ts": [
-     "getAnalytics"
-    ],
-    "lib/admin-content.ts": [
-     "CONTENT_PER_PAGE",
-     "CONTENT_SORTS",
-     "DRILL_STATUSES",
-     "contentHref",
-     "contentUrlSchema",
-     "drillEditSchema",
-     "drillIdsSchema",
-     "sortHref",
-     "statusChangeSchema",
-     "type ContentFilters",
-     "type ContentSort",
-     "type StatusChangeInput"
-    ],
-    "lib/admin-dashboard.ts": [
-     "DASHBOARD_RANGES",
-     "dashboardUrlSchema",
-     "getAdminDashboard",
-     "type Activity"
-    ],
-    "lib/admin-users.ts": [
-     "INVITE_DAYS",
-     "NO_TEAM",
-     "USERS_PER_PAGE",
-     "USER_STATUS_LABELS",
-     "inviteSchema",
-     "type UserFilters",
-     "userEditSchema",
-     "userIdSchema",
-     "usersHref",
-     "usersUrlSchema"
-    ],
-    "lib/analytics.ts": [
-     "ANALYTICS_RANGES",
-     "analyticsUrlSchema",
-     "drillsCsv",
-     "summarize",
-     "toCsv",
-     "type DrillStats",
-     "type Summary"
-    ],
-    "lib/review-mails.ts": [
-     "notifyAdmins",
-     "notifyAuthors"
-    ],
-    "lib/review.ts": [
-     "REVIEW_COLUMNS",
-     "REVIEW_COLUMN_KEYS",
-     "REVIEW_TEXT_MAX",
-     "decisionMailText",
-     "fillTemplate",
-     "isOpenReview",
-     "needsComment",
-     "reviewColumnOf",
-     "reviewNoteSchema",
-     "reviewSchema",
-     "type ReviewColumn",
-     "type ReviewInput",
-     "type ReviewStatus"
-    ],
-    "lib/system-settings.ts": [
-     "getSystemSettings",
-     "type SystemSettings"
-    ],
-    "lib/validations/settings.ts": [
-     "MAX_ANNOUNCEMENT",
-     "MAX_TEMPLATE",
-     "MAX_UPLOAD_MB",
-     "MIN_UPLOAD_MB",
-     "TEMPLATE_PLACEHOLDERS",
-     "systemSettingsSchema",
-     "type SystemSettingsInput"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "auth",
     "drills",
@@ -197,13 +97,13 @@
     "User"
    ],
    "tests": [
-    "lib/admin-content.test.ts",
-    "lib/admin-users.test.ts",
-    "lib/analytics.test.ts",
-    "lib/review.test.ts",
-    "lib/settings.test.ts"
+    "features/admin/admin-content.test.ts",
+    "features/admin/admin-users.test.ts",
+    "features/admin/analytics.test.ts",
+    "features/admin/review.test.ts",
+    "features/admin/settings.test.ts"
    ],
-   "testBefehl": "pnpm exec tsx --test lib/admin-content.test.ts lib/admin-users.test.ts lib/analytics.test.ts lib/review.test.ts lib/settings.test.ts"
+   "testBefehl": "pnpm exec tsx --test features/admin/admin-content.test.ts features/admin/admin-users.test.ts features/admin/analytics.test.ts features/admin/review.test.ts features/admin/settings.test.ts"
   },
   "playlists": {
    "dateien": [

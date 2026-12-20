@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createUploadTarget, type UploadTarget } from "@/lib/r2";
 import { actionError, getCurrentUser, isLockedOut, requireUser } from "@/features/auth/auth";
 import { pdfFileError } from "@/features/resources/resources";
-import { getSystemSettings } from "@/lib/system-settings";
+import { getSystemSettings } from "@/features/admin/system-settings";
 import { parseRole, roleHas } from "@/features/auth/roles";
 import { posterFileError, videoFileError } from "@/lib/validations/drill";
 import { MAINTENANCE_MESSAGE } from "@/lib/types/drill";

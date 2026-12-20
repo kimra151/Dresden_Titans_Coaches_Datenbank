@@ -7,14 +7,14 @@ import {
   setUserActive,
   updateUserAccess,
   type getAdminUsers,
-} from "@/lib/actions/admin-users";
-import { contentHref, contentUrlSchema } from "@/lib/admin-content";
+} from "@/features/admin/actions/admin-users";
+import { contentHref, contentUrlSchema } from "@/features/admin/admin-content";
 import {
   USER_STATUS_LABELS,
   usersHref,
   usersUrlSchema,
   type UserFilters,
-} from "@/lib/admin-users";
+} from "@/features/admin/admin-users";
 import { ROLE_LABELS } from "@/features/auth/roles";
 import { AccessFields } from "./AccessFields";
 import { FormDialog, OFFLINE } from "./FormDialog";

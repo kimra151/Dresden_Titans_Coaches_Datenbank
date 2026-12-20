@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { setResourceSeen } from "@/features/resources/actions/resources";
-import { OFFLINE } from "@/components/admin/FormDialog";
-import { FOCUS } from "@/components/admin/styles";
+import { OFFLINE } from "@/features/admin/components/FormDialog";
+import { FOCUS } from "@/features/admin/components/styles";
 
 /** „Als gesehen markieren“. Die Action liefert den neuen Stand, die Seite muss ihn nicht erst neu laden. */
 export function SeenButton({ id, seen }: { id: string; seen: boolean }) {

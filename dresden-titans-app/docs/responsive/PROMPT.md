@@ -37,7 +37,7 @@ Im Zweifel entscheidet, was A bis C schneller macht.
 - **Breakpoints sind einheitlich** (nur Tailwind-Standard). Uneinheitlich sind Schriftgrößen (141 feste Werte wie `text-[9px]`) und die Breiten von Formular- und Detailseiten. Verläufe stehen noch in fünf Dateien, darunter Startseite und Sidebar.
 - **Seit der Messung neu gebaut, Zahlen dort veraltet:** `/resources` und `/masterclasses` laufen mit echten Daten (Liste, Detailseite `[id]`, Pflege nur für Admins, PDF-Upload, „Gesehen“ bei Fortbildungen, `features/resources/components/`). Die Startseite `/` zeigt echte Begrüßung und Trainingspläne.
 - **Noch Entwürfe mit Beispieldaten:** auf `/` die Bereiche „Weiterlernen“, „Meine Playlisten“ und „Neue Übungen“; `/toolbox/plans` ganz.
-- **Nur per Hover sichtbar:** Löschen in `app/toolbox/plans/page.tsx:256` (`opacity-0 group-hover:opacity-100`). Resources und Fortbildungen in Phase 0 neu prüfen. `components/admin/ReviewBoard.tsx` zieht mit HTML5-Drag, das auf Touch nicht zuverlässig geht, dort müssen die Knöpfe reichen.
+- **Nur per Hover sichtbar:** Löschen in `app/toolbox/plans/page.tsx:256` (`opacity-0 group-hover:opacity-100`). Resources und Fortbildungen in Phase 0 neu prüfen. `features/admin/components/ReviewBoard.tsx` zieht mit HTML5-Drag, das auf Touch nicht zuverlässig geht, dort müssen die Knöpfe reichen.
 
 ## 3. Vor dem Start
 

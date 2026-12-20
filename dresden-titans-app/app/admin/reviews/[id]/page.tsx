@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowLeft, Ban, Clock, Film, Swords, Target, Users } from "lucide-react";
-import { getReviewHistory } from "@/lib/actions/admin";
+import { getReviewHistory } from "@/features/admin/actions/admin";
 import { getDrillById } from "@/lib/actions/drills";
-import { reviewColumnOf } from "@/lib/review";
+import { reviewColumnOf } from "@/features/admin/review";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
-import { ReviewPanel } from "@/components/admin/ReviewPanel";
+import { ReviewPanel } from "@/features/admin/components/ReviewPanel";
 import { DrillAuthorLine, LevelBadge } from "@/components/drills/DrillCardParts";
 import { DrillTabs, InfoBox, MetaBadge } from "@/components/drills/DrillDetailModal";
 import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";

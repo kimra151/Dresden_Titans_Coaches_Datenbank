@@ -45,7 +45,7 @@ flowchart LR
 |---|---|---|
 | 7 | **Upload speichert keinen Drill:** gesendet wird `duration: "10 Min"`, die Datenbank erwartet eine Zahl. Das Video landet trotzdem in R2. | `SubmitContentModal.tsx`, `lib/validations/drill.ts`, `createDrill` |
 | 8 | Der Clerk-Webhook liegt unter `api/` statt `app/api/` und ist deshalb nicht erreichbar. | `api/webhooks/clerk/route.ts` |
-| 9 | Die Benutzerverwaltung fragt das Feld `team` ab, das es im Datenbankschema nicht gibt. Die Liste lädt nicht. | `lib/actions/admin-users.ts` |
+| 9 | Die Benutzerverwaltung fragt das Feld `team` ab, das es im Datenbankschema nicht gibt. Die Liste lädt nicht. | `features/admin/actions/admin-users.ts` |
 | 10 | Alte Links `/player-dev/...` führen ins Leere: nach „Neuer Plan“ und beim Klick auf eine Playlist-Karte. | `app/practice-plans/new/page.tsx`, `PlaylistGrid.tsx` |
 | 11 | Links ohne Seite: `/movement`, `/workouts` (Sidebar), `/plans` (Dashboard), `/login` (Einladungsmail). | `Sidebar.tsx`, `app/page.tsx`, `inviteUser` |
 | 12 | `revalidateTag` mit nur einem Argument ist in Next 16 veraltet und ein TypeScript-Fehler. Zusammen mit Nr. 9 bricht der Build voraussichtlich ab. | `drills.ts`, `admin-settings.ts` |

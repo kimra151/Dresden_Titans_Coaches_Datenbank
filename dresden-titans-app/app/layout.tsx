@@ -5,7 +5,7 @@ import { deDE } from '@clerk/localizations';
 import { Inter, Montserrat } from 'next/font/google';
 import { unstable_rethrow } from 'next/navigation';
 import { getCurrentUser } from '@/features/auth/auth';
-import { getSystemSettings } from '@/lib/system-settings';
+import { getSystemSettings } from '@/features/admin/system-settings';
 import { MAX_VIDEO_MB } from '@/lib/validations/drill';
 import { parseRole } from '@/features/auth/roles';
 import AppShell from '../components/AppShell'; // Import der neuen Shell
