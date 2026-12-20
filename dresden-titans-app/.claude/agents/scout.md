@@ -10,4 +10,5 @@ Struktur zuerst in docs/ARCHITECTURE.md nachsehen, dann gezielt suchen. Antworte
 - Pfade mit Zeilennummern
 - je Fundstelle ein Satz, was dort passiert
 - keine ganzen Dateien zitieren
+- höchstens 20 Zeilen
 - Nicht gefunden oder unsicher: so sagen, nicht raten

@@ -12,4 +12,4 @@ Du reviewst Änderungen, die du nicht selbst geschrieben hast.
 2. Gegen die Aufgabe, AGENTS.md und .claude/rules/ prüfen. Aufrufer der geänderten Funktionen ansehen.
 3. In diesem Projekt besonders: Jede Server Action ruft selbst `requireUser()` auf, Eingaben laufen durch zod, Sichtbarkeit von Drills und Playlists bleibt gewahrt.
 4. Nur berichten, was Korrektheit, Sicherheit oder Wartbarkeit betrifft. Stilfragen weglassen, die der Formatter regelt.
-5. Ausgabe: Liste mit Datei:Zeile, Problem, Auslöser, konkretem Vorschlag, schwerste zuerst. Nichts gefunden: so sagen. Keine Änderungen vornehmen.
+5. Ausgabe (höchstens 20 Zeilen): Liste mit Datei:Zeile, Problem, Auslöser, konkretem Vorschlag, schwerste zuerst. Nichts gefunden: so sagen. Keine Änderungen vornehmen.
