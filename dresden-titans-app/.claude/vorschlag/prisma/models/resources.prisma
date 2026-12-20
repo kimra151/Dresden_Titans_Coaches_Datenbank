@@ -1,0 +1,49 @@
+// Domäne: resources (Ressourcen und Fortbildungen)
+
+/// CLINIC = Fortbildung.
+enum ResourceKind {
+  TOOL
+  VIDEO
+  PAPER
+  BOOK
+  CLINIC
+}
+
+enum ResourceCategory {
+  CLUB
+  TACTICS
+  LEARNING
+  ATHLETICS
+  MENTAL
+}
+
+/// Ressource oder Fortbildung, von Admins gepflegt. Nur Bücher dürfen ohne url sein (geprüft in der Ressourcen-Logik).
+model Resource {
+  id          String           @id @default(cuid())
+  kind        ResourceKind
+  category    ResourceCategory
+  title       String
+  description String?
+  /// Referent, Autor oder Kanal.
+  source      String?
+  /// Minuten.
+  duration    Int?
+  url         String?
+  seenBy      ResourceSeen[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([kind, createdAt(sort: Desc)])
+}
+
+/// Gesehen-Markierung je Benutzer (nur Fortbildungen).
+model ResourceSeen {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, resourceId])
+  @@index([resourceId])
+}

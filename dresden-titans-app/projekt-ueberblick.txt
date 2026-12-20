@@ -1,0 +1,913 @@
+=== ORDNERSTRUKTUR ===
+.claude/agents/reviewer.md
+.claude/agents/scout.md
+.claude/agents/test-runner.md
+.claude/agents/umsetzer.md
+.claude/claude-security-guidance.md
+.claude/launch.json
+.claude/rules/claude-workflow.md
+.claude/rules/design.md
+.claude/rules/prisma.md
+.claude/rules/server-actions.md
+.claude/rules/tests.md
+.claude/scripts/check.sh
+.claude/scripts/context_guard.py
+.claude/scripts/format-file.sh
+.claude/scripts/setup-plugins.sh
+.claude/scripts/testumgebung.sh
+.claude/settings.json
+.claude/settings.local.json.example
+.claude/skills/adr/SKILL.md
+.claude/skills/design/SKILL.md
+.claude/skills/handoff/SKILL.md
+.claude/skills/projektkarte/SKILL.md
+.claude/skills/web-design-guidelines/SKILL.md
+.claude/skills/web-design-guidelines/references/command.md
+.claude/testumgebung/seed.sql
+.claude/testumgebung/serve.sh
+.claude/testumgebung/stub/client.tsx
+.claude/testumgebung/stub/mail.ts
+.claude/testumgebung/stub/server.ts
+.claude/testumgebung/stub/users.ts
+.dockerignore
+.editorconfig
+.gitignore
+.npmrc
+.nvmrc
+.vscode/extensions.json
+AGENTS.md
+CLAUDE.local.md.example
+CLAUDE.md
+Dockerfile
+app/admin/analytics/export/route.ts
+app/admin/analytics/page.tsx
+app/admin/content/page.tsx
+app/admin/layout.tsx
+app/admin/loading.tsx
+app/admin/page.tsx
+app/admin/reviews/[id]/page.tsx
+app/admin/reviews/page.tsx
+app/admin/settings/page.tsx
+app/admin/users/page.tsx
+app/api/webhooks/clerk/route.ts
+app/drills/(list)/loading.tsx
+app/drills/(list)/page.tsx
+app/drills/@modal/(.)[id]/loading.tsx
+app/drills/@modal/(.)[id]/page.tsx
+app/drills/@modal/default.tsx
+app/drills/[id]/loading.tsx
+app/drills/[id]/page.tsx
+app/drills/layout.tsx
+app/error.tsx
+app/favicon.ico
+app/globals.css
+app/hooks/useRole.ts
+app/layout.tsx
+app/manifest.ts
+app/masterclasses/(list)/loading.tsx
+app/masterclasses/(list)/page.tsx
+app/masterclasses/[id]/page.tsx
+app/not-found.tsx
+app/page.tsx
+app/playlists/(list)/loading.tsx
+app/playlists/(list)/page.tsx
+app/playlists/[id]/page.tsx
+app/playlists/new/page.tsx
+app/practice-plans/(list)/loading.tsx
+app/practice-plans/(list)/page.tsx
+app/practice-plans/[id]/page.tsx
+app/practice-plans/new/page.tsx
+app/profile/page.tsx
+app/resources/(list)/loading.tsx
+app/resources/(list)/page.tsx
+app/resources/[id]/page.tsx
+app/sign-in/[[...sign-in]]/page.tsx
+app/sign-up/[[...sign-up]]/page.tsx
+app/toolbox/plans/page.tsx
+components.json
+components/AppSettingsContext.tsx
+components/AppShell.tsx
+components/BottomNav.tsx
+components/Header.tsx
+components/Sidebar.tsx
+components/SubmitContentModal.tsx
+components/admin/AccessFields.tsx
+components/admin/AdminContentFilters.tsx
+components/admin/AdminContentTable.tsx
+components/admin/AdminFilters.tsx
+components/admin/AdminInvitations.tsx
+components/admin/AdminSystemSettings.tsx
+components/admin/AdminUserFilters.tsx
+components/admin/AdminUserTable.tsx
+components/admin/AnalyticsPdf.tsx
+components/admin/AnalyticsPdfButton.tsx
+components/admin/FormDialog.tsx
+components/admin/ReviewBoard.tsx
+components/admin/ReviewPanel.tsx
+components/admin/ViewsChart.tsx
+components/admin/styles.ts
+components/auth/AuthHero.tsx
+components/auth/titansAppearance.ts
+components/drills/DrillCard.tsx
+components/drills/DrillCardParts.tsx
+components/drills/DrillDetailModal.tsx
+components/drills/DrillDialog.tsx
+components/drills/DrillGrid.tsx
+components/drills/DrillListCard.tsx
+components/drills/DrillStatusBadge.tsx
+components/drills/EmptyState.tsx
+components/drills/ErrorState.tsx
+components/drills/FilterBar.tsx
+components/drills/FilterPresets.tsx
+components/drills/Highlight.tsx
+components/drills/PageHeader.tsx
+components/drills/Pagination.tsx
+components/drills/RecentSearches.tsx
+components/drills/skeletons.tsx
+components/pdf.ts
+components/playlists/DrillRowBody.tsx
+components/playlists/PlaylistDetailView.tsx
+components/playlists/PlaylistGrid.tsx
+components/playlists/PlaylistSelector.tsx
+components/playlists/PlaylistSkeleton.tsx
+components/practice-plans/DrillPickerModal.tsx
+components/practice-plans/DuplicatePlanButton.tsx
+components/practice-plans/PlanCalendar.tsx
+components/practice-plans/PlanItemCard.tsx
+components/practice-plans/PlanListSkeleton.tsx
+components/practice-plans/PlanPdf.tsx
+components/practice-plans/PlanReadView.tsx
+components/practice-plans/PracticePlanBuilder.tsx
+components/practice-plans/PracticePlanList.tsx
+components/practice-plans/styles.ts
+components/profile/MySubmissions.tsx
+components/profile/NotificationSettings.tsx
+components/profile/ProfileForm.tsx
+components/profile/ReviseDrillButton.tsx
+components/resources/ResourceAdmin.tsx
+components/resources/ResourceBrowser.tsx
+components/resources/ResourceCard.tsx
+components/resources/ResourceDetail.tsx
+components/resources/ResourceFilters.tsx
+components/resources/ResourceForm.tsx
+components/resources/ResourceList.tsx
+components/resources/ResourcePage.tsx
+components/resources/ResourceSearch.tsx
+components/resources/SeenButton.tsx
+components/resources/fresh.ts
+components/ui/button.tsx
+components/ui/calendar.tsx
+components/ui/combobox.tsx
+components/ui/date-picker.tsx
+components/ui/input-group.tsx
+components/ui/input.tsx
+components/ui/popover.tsx
+components/ui/textarea.tsx
+components/ui/use-dialog-container.ts
+components/useUnsavedWarning.ts
+components/video/CustomVideoPlayer.tsx
+docker-compose.yml
+docs/ARCHITECTURE.md
+docs/CLAUDE-SETUP.md
+docs/DESIGN.md
+docs/EMAIL.md
+docs/KARTEN.md
+docs/PLUGINS.md
+docs/PROBLEME.md
+docs/PRODUCT.md
+docs/R2.md
+docs/STATUS.md
+docs/archiv/projektuebersicht-2026-12-12.md
+docs/decisions/0001-claude-code-setup.md
+docs/decisions/0002-sparen-ab-tag-eins.md
+docs/decisions/0003-community-plugins.md
+docs/decisions/0004-auth-mit-clerk.md
+docs/decisions/0005-drill-datenbank-mit-prisma.md
+docs/decisions/0006-volltextsuche.md
+docs/decisions/0007-modelle-arbeiten-zusammen.md
+docs/decisions/0008-design-werkzeuge.md
+docs/decisions/0009-navigation-und-scroll.md
+docs/responsive/BEWERTUNG.md
+docs/responsive/MESSUNG.md
+docs/responsive/PROMPT.md
+docs/responsive/REPORT.md
+docs/responsive/RESPONSIVE_PLAN.md
+e2e/ablauf.e2e.ts
+e2e/navigation.e2e.ts
+e2e/resources.e2e.ts
+e2e/responsive.e2e.ts
+eslint-suppressions.json
+eslint.config.mjs
+lib/actions/admin-settings.ts
+lib/actions/admin-users.ts
+lib/actions/admin.ts
+lib/actions/drills.ts
+lib/actions/filter-presets.ts
+lib/actions/playlists.ts
+lib/actions/practice-plans.ts
+lib/actions/profile.ts
+lib/actions/resources.ts
+lib/actions/uploadFileToR2.ts
+lib/admin-analytics.ts
+lib/admin-content.test.ts
+lib/admin-content.ts
+lib/admin-dashboard.ts
+lib/admin-users.test.ts
+lib/admin-users.ts
+lib/analytics.test.ts
+lib/analytics.ts
+lib/auth.ts
+lib/breadcrumbs.test.ts
+lib/breadcrumbs.ts
+lib/drill-filters.test.ts
+lib/drill-filters.ts
+lib/drill-form.test.ts
+lib/drill-form.ts
+lib/drill-search.test.ts
+lib/drill-search.ts
+lib/filter-presets.test.ts
+lib/filter-presets.ts
+lib/highlight.test.ts
+lib/highlight.ts
+lib/mail.test.ts
+lib/mail.ts
+lib/manifest.test.ts
+lib/navigation.test.ts
+lib/navigation.ts
+lib/playlist-access.ts
+lib/playlist-order.ts
+lib/prisma.ts
+lib/profile.test.ts
+lib/profile.ts
+lib/r2.test.ts
+lib/r2.ts
+lib/recent-searches.ts
+lib/resources.test.ts
+lib/resources.ts
+lib/review-mails.ts
+lib/review.test.ts
+lib/review.ts
+lib/roles.test.ts
+lib/roles.ts
+lib/settings.test.ts
+lib/share.ts
+lib/system-settings.ts
+lib/training-plan.test.ts
+lib/training-plan.ts
+lib/training.test.ts
+lib/types/drill.ts
+lib/upload.ts
+lib/utils/labels.ts
+lib/validations/drill.ts
+lib/validations/settings.ts
+lib/validations/training.ts
+lib/video-poster.ts
+next.config.ts
+package.json
+postcss.config.mjs
+prisma/migrations/0_init/migration.sql
+prisma/migrations/20261212120000_drill_datenbank/migration.sql
+prisma/migrations/20261212180000_favoriten/migration.sql
+prisma/migrations/20261213120000_playlists_trainingsplaene/migration.sql
+prisma/migrations/20261213150000_user_team/migration.sql
+prisma/migrations/20261213180000_trainingsplan_editor/migration.sql
+prisma/migrations/20261213200000_volltextsuche/migration.sql
+prisma/migrations/20261213220000_filter_presets/migration.sql
+prisma/migrations/20261213233000_review_verlauf/migration.sql
+prisma/migrations/20261214120000_system_einstellungen/migration.sql
+prisma/migrations/20261214150000_fortbildungen_ressourcen/migration.sql
+prisma/schema.prisma
+proxy.ts
+public/file.svg
+public/fonts/Geist-Regular.ttf
+public/globe.svg
+public/icon-192.png
+public/icon-512.png
+public/icon-apple-180.png
+public/icon-maskable-512.png
+public/next.svg
+public/vercel.svg
+public/window.svg
+tsconfig.json
+
+=== GRÖSSTE DATEIEN (Zeilen) ===
+   19825 total
+     843 components/SubmitContentModal.tsx
+     662 components/playlists/PlaylistDetailView.tsx
+     613 components/drills/FilterBar.tsx
+     570 e2e/responsive.e2e.ts
+     509 lib/actions/drills.ts
+     464 components/admin/AdminContentTable.tsx
+     397 lib/actions/playlists.ts
+     395 components/practice-plans/PracticePlanBuilder.tsx
+     378 components/video/CustomVideoPlayer.tsx
+     373 components/drills/DrillDetailModal.tsx
+     338 components/admin/AdminUserTable.tsx
+     314 components/ui/combobox.tsx
+     302 components/drills/FilterPresets.tsx
+     301 components/practice-plans/DrillPickerModal.tsx
+     290 e2e/navigation.e2e.ts
+     289 lib/actions/resources.ts
+     288 lib/actions/practice-plans.ts
+     273 app/toolbox/plans/page.tsx
+     271 lib/actions/admin.ts
+     266 components/playlists/PlaylistSelector.tsx
+     265 lib/resources.ts
+     233 app/admin/page.tsx
+     228 components/BottomNav.tsx
+     227 components/admin/ReviewBoard.tsx
+     223 components/ui/calendar.tsx
+     217 components/admin/ReviewPanel.tsx
+     210 e2e/ablauf.e2e.ts
+     199 components/admin/AdminSystemSettings.tsx
+     196 lib/validations/drill.ts
+
+=== package.json ===
+{
+  "name": "dresden-titans-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.2",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "node server.js",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "type-check": "tsc --noEmit",
+    "test": "tsx --test lib/*.test.ts",
+    "test:e2e": "tsx --test --test-concurrency=1 e2e/*.e2e.ts",
+    "analyze": "cross-env ANALYZE=true next build",
+    "clean": "rm -rf .next node_modules/.cache",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts",
+    "security:audit": "pnpm audit --audit-level=moderate",
+    "security:fix": "pnpm audit --fix"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1092.0",
+    "@aws-sdk/s3-request-presigner": "^3.1092.0",
+    "@base-ui/react": "^1.9.0",
+    "@clerk/localizations": "~4.15.4",
+    "@clerk/nextjs": "^7.9.1",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@prisma/client": "^6.19.3",
+    "@react-pdf/renderer": "^4.9.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
+    "framer-motion": "^13.0.0",
+    "lucide-react": "^1.24.0",
+    "next": "16.5.1",
+    "react": "19.2.4",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "19.2.4",
+    "recharts": "^3.10.1",
+    "sharp": "^0.33.5",
+    "svix": "^2.3.0",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@clerk/shared": "^4.31.0",
+    "@next/bundle-analyzer": "16.5.1",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.12.1",
+    "cross-env": "^7.0.3",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.5.0",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4",
+    "tsx": "^4.19.0",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "react": "$react",
+    "react-dom": "$react-dom",
+    "next": "$next"
+  },
+  "browserslist": [
+    "defaults and fully supports es6-module",
+    "maintained node versions"
+  ]
+}
+
+=== tsconfig.json ===
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
+
+=== prisma/schema.prisma ===
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ═══════════════════════════════════════════════════════════
+// ENUMS
+// ═══════════════════════════════════════════════════════════
+
+enum Category {
+  SHOOTING
+  FINISHING
+  BALLHANDLING
+  DEFENSE
+  ATHLETICS
+  TEAM_OFFENSE
+  TEAM_DEFENSE
+}
+
+enum Level {
+  U10_U12
+  U13_U14
+  JBBL
+  NBBL
+  PRO
+  ALL
+}
+
+enum Visibility {
+  PRIVATE
+  TEAM
+  PUBLIC
+}
+
+enum DrillStatus {
+  DRAFT
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  REVISION_REQUESTED
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODELS
+// ═══════════════════════════════════════════════════════════
+
+model User {
+  id        String     @id @default(cuid())
+  clerkId   String     @unique
+  // NEU: Email aus Clerk. Nullable, damit bestehende Rows ohne Backfill migrieren
+  // und Clerk-Accounts ohne Mail NULL behalten können. NULLs verletzen @unique nicht.
+  // Achtung: zwei Clerk-Accounts mit identischer Mail → Unique-Error beim Insert.
+  email     String?    @unique
+  name      String
+  role      String
+  // Kopie aus den Clerk-Metadaten (wie role), entscheidet über Team-Playlists
+  team      String?
+  avatar    String?
+  status      UserStatus @default(ACTIVE) // NEU
+  lastLoginAt DateTime?  // Letzter Tag mit Aktivität, gesetzt in lib/auth.ts
+
+  drills         Drill[]
+  playlists      Playlist[]
+  practicePlans  PracticePlan[]
+  drillViews     DrillView[]
+  favorites      Favorite[]
+  drillReviews   DrillReview[]
+  resourcesSeen  ResourceSeen[]
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Drill {
+  id          String   @id @default(cuid())
+  title       String
+  category    Category
+  level       Level
+
+  status      DrillStatus @default(PENDING)
+  views       Int         @default(0)
+
+  adminComment  String?   // Letzte Rückmeldung, sieht der Author. Der Verlauf steht in DrillReview.
+
+  deletedAt DateTime? // NEU: Wenn gesetzt, ist der Drill im Papierkorb
+  
+  // Feld für taktische Spielformen (1v1, 2v2, etc.)
+  subcategories String[] 
+  
+  duration    Int   // z.B. "10 Min" oder "20-30"
+  players     String   // z.B. "ca 10-16" oder "2+"
+  objective   String   // "Wofür" / Zweck
+  description String?  // Ausführlicher Text, optional
+
+  videoUrl    String
+  posterImage String?
+
+  // Bewusst Arrays statt eigener Tabellen: werden immer komplett mit dem Drill
+  // geladen, die Reihenfolge steckt im Array. Siehe docs/decisions/0005.
+  execution   String[] // "Aufbau/Wie"
+  keyPoints   String[] // "Cues, TPs"
+  constraints String?  // z.B. "No Dribble Tag"
+
+  // Generierte Spalte für die Volltextsuche, Inhalt und Gewichtung stehen in der
+  // Migration volltextsuche. Postgres füllt sie, Prisma liest und schreibt sie nie.
+  searchVector Unsupported("tsvector")? @default(dbgenerated())
+
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  playlists         PlaylistDrill[]
+  practicePlanItems PracticePlanItem[]
+  mistakes          Mistake[]
+  tags              DrillTag[]
+  viewEvents        DrillView[]
+  favorites         Favorite[]
+  reviews           DrillReview[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([level])
+  @@index([authorId]) 
+  @@index([createdAt])
+  // GIN statt B-Tree: has/hasSome-Filter übersetzen zu Postgres-Array-Operatoren
+  // (@>/&&), die ein B-Tree-Index nicht abdecken kann (→ Seq-Scan).
+  // Benötigt Prisma 5+.
+  @@index([subcategories], type: Gin)
+  @@index([category, deletedAt])
+  // Bibliothek: freigegeben, nicht gelöscht, neueste zuerst
+  @@index([status, deletedAt, createdAt(sort: Desc)])
+  // Wortstämme und Relevanz
+  @@index([searchVector], type: Gin)
+  // Trigram zusätzlich: findet Wortteile ("wurf" in "Sprungwurf"), die tsvector nicht
+  // kennt. Braucht die Extension pg_trgm (Migration).
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([objective(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+// Verlauf der Prüfung: Statuswechsel und interne Notizen, nur für Admins sichtbar
+model DrillReview {
+  id        String       @id @default(cuid())
+  drillId   String
+  drill     Drill        @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  authorId  String?
+  // SetNull: Der Verlauf bleibt, auch wenn der Account gelöscht wird
+  author    User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  status    DrillStatus? // neuer Status, leer bei einer Notiz
+  comment   String?      // Rückmeldung an den Coach oder Text der Notiz
+  createdAt DateTime     @default(now())
+
+  @@index([drillId, createdAt])
+  @@index([authorId])
+}
+
+// Typischer Fehler mit Korrektur, mehrere pro Drill
+model Mistake {
+  id      String  @id @default(cuid())
+  drillId String
+  drill   Drill   @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  order   Int     @default(0)
+  error   String
+  fix     String?
+
+  @@index([drillId, order])
+}
+
+model Tag {
+  id     String     @id @default(cuid())
+  name   String     @unique
+  drills DrillTag[]
+}
+
+model DrillTag {
+  drillId String
+  drill   Drill  @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  tagId   String
+  tag     Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([drillId, tagId])
+  @@index([tagId])
+}
+
+model Favorite {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drillId   String
+  drill     Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, drillId])
+  @@index([drillId])
+}
+
+// Schnellfilter der Bibliothek, vom Admin für alle Coaches angelegt.
+// Die eigenen Suchen der Coaches liegen nur im Browser (lib/filter-presets.ts).
+model FilterPreset {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  query     String   // wie in der Adresse von /drills, ohne Seite und Ansicht
+  createdAt DateTime @default(now())
+}
+
+// Resources und Fortbildungen (CLINIC), von Admins gepflegt. Nur Bücher dürfen ohne url sein (prüft lib/resources.ts).
+enum ResourceKind {
+  TOOL
+  VIDEO
+  PAPER
+  BOOK
+  CLINIC
+}
+
+enum ResourceCategory {
+  CLUB
+  TACTICS
+  LEARNING
+  ATHLETICS
+  MENTAL
+}
+
+model Resource {
+  id          String           @id @default(cuid())
+  kind        ResourceKind
+  category    ResourceCategory
+  title       String
+  description String?
+  source      String? // Referent, Autor oder Kanal
+  duration    Int? // Minuten
+  url         String?
+  seenBy      ResourceSeen[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([kind, createdAt(sort: Desc)])
+}
+
+// Gesehen-Markierung je User (nur Fortbildungen)
+model ResourceSeen {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, resourceId])
+  @@index([resourceId])
+}
+
+model Playlist {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  visibility  Visibility @default(PRIVATE)
+
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  drills      PlaylistDrill[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([visibility, updatedAt(sort: Desc)]) // geteilte Playlists, neueste zuerst
+}
+
+// Eintrag einer Playlist (auf der Karte "PlaylistItem"). Jeder Drill höchstens einmal.
+model PlaylistDrill {
+  playlistId  String
+  playlist    Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  drillId     String
+  drill       Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
+
+  order       Int
+
+  createdAt   DateTime @default(now())
+
+  @@id([playlistId, drillId])
+  @@index([playlistId, order])
+  // "In welchen Playlists steckt dieser Drill?" und das Löschen eines Drills
+  @@index([drillId])
+}
+
+// Trainingsplan (auf der Karte "TrainingPlan"). Mit Datum ist er eine Trainingseinheit im Kalender.
+model PracticePlan {
+  id          String   @id @default(cuid())
+  title       String
+  team        String?
+  date        DateTime? // Tag als Mitternacht UTC
+  startTime   String   @default("18:00") // Ortszeit der Halle, "HH:MM"
+  playerCount String?  // "ca 10-16"
+  courtCount  String?  // "1"
+  duration    String?  // "90+30"
+  theme       String?  // "Pässe aus Dribble..."
+  notes       String?
+
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  items       PracticePlanItem[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([authorId])
+}
+
+model PracticePlanItem {
+  id          String   @id @default(cuid())
+  planId      String
+  plan        PracticePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  
+  // Drill Referenz (optional, kann auch freier Text sein)
+  drillId     String?
+  // SetNull verhindert, dass ein Trainingsplan kaputtgeht,
+  // wenn ein Drill aus der Bibliothek gelöscht wird.
+  // Die manuellen Felder unten bleiben erhalten!
+  drill       Drill?   @relation(fields: [drillId], references: [id], onDelete: SetNull)
+  
+  // Manuelle Felder / Overrides. Bei einem Drill enthält customTitle dessen Titel
+  // vom letzten Speichern, damit der Eintrag nach dem Löschen nicht namenlos ist.
+  customTitle String?
+  customSetup String?
+  customCues  String?
+  
+  // Zeit & Reihenfolge
+  duration    Int // Minuten
+  order       Int
+  
+  @@index([planId, order])
+  // Ohne ihn liest das Löschen eines Drills (SetNull) die ganze Tabelle
+  @@index([drillId])
+}
+
+model DrillView {
+  id        String   @id @default(cuid())
+  drillId   String
+  drill     Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  userId    String?
+  // SetNull: Aufrufe zählen weiter, auch wenn der Account gelöscht wird
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([drillId, createdAt])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SystemSetting {
+  id                    String   @id @default("singleton") // Immer "singleton"
+  maintenanceMode       Boolean  @default(false)
+  announcementText      String?
+  announcementActive    Boolean  @default(false)
+  maxUploadSizeMB       Int      @default(50)
+  emailTemplateApproved String   @default("Hallo {{name}}, dein Drill '{{title}}' wurde freigegeben!")
+  emailTemplateRejected String   @default("Hallo {{name}}, dein Drill '{{title}}' wurde abgelehnt. Grund: {{comment}}")
+  emailTemplateRevision String   @default("Hallo {{name}}, bitte überarbeite deinen Drill '{{title}}'. Das soll sich ändern: {{comment}}")
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// NEU: Um Kategorien dynamisch zu machen (nur aktiv/inaktiv speichern)
+model CategoryConfig {
+  id        String  @id @default(cuid())
+  key       String  @unique // z.B. "SHOOTING"
+  label     String
+  isActive  Boolean @default(true)
+}
+=== ESLint-Konfiguration ===
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    ".claude/**",
+  ]),
+]);
+
+export default eslintConfig;
+
+=== Bestehende Agent-Dateien ===
+@AGENTS.md
+
+# Coaches Vault
+
+## Befehle
+- Nur `pnpm`, nie `npm` oder `yarn`.
+- Einzelner Test: `pnpm exec tsx --test lib/roles.test.ts`. Alle: `pnpm test`.
+- Typen, Lint und Tests zusammen: `bash .claude/scripts/check.sh --force`
+- `pnpm lint` meldet alte Warnungen und schlägt deshalb immer fehl. Maßgeblich ist `check.sh`.
+
+## Stolperfallen
+- Schema nur über `pnpm db:migrate` ändern, nie `prisma db push`.
+- `DATABASE_URL` in `.env` kann die echte Datenbank sein. Befehle, die sie verändern, nur nach Rückfrage.
+- Fehler aus `.next/dev/types` nach dem Löschen einer Seite sind veraltete Dateien: Dev-Server stoppen, Ordner löschen.
+- Texte der Oberfläche, Kommentare und Doku auf Deutsch.
+
+## Nachschlagen, nur bei Bedarf
+- Wo liegt was: `docs/ARCHITECTURE.md`
+- Bekannte Probleme, vor jeder Fehlersuche: `docs/PROBLEME.md`
+- Details je Karte, vor Änderungen daran: `docs/KARTEN.md`
+- Gründe für Entscheidungen: `docs/decisions/`
+<!-- BEGIN:nextjs-agent-rules -->
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+<!-- END:nextjs-agent-rules -->
+
+=== Häufig gemeinsam geänderte Dateien (letzte 300 Commits) ===
+   2 package.json <-> pnpm-lock.yaml
+   2 docs/responsive/MESSUNG.md <-> e2e/responsive.e2e.ts
+   2 docs/STATUS.md <-> e2e/responsive.e2e.ts
+   2 docs/STATUS.md <-> docs/responsive/RESPONSIVE_PLAN.md
+   2 docs/STATUS.md <-> docs/responsive/MESSUNG.md
+   1 e2e/responsive.e2e.ts <-> pnpm-lock.yaml
+   1 e2e/responsive.e2e.ts <-> package.json
+   1 docs/responsive/RESPONSIVE_PLAN.md <-> pnpm-lock.yaml
+   1 docs/responsive/RESPONSIVE_PLAN.md <-> package.json
+   1 docs/responsive/RESPONSIVE_PLAN.md <-> e2e/responsive.e2e.ts
+   1 docs/responsive/MESSUNG.md <-> pnpm-lock.yaml
+   1 docs/responsive/MESSUNG.md <-> package.json
+   1 docs/responsive/MESSUNG.md <-> docs/responsive/RESPONSIVE_PLAN.md
+   1 docs/STATUS.md <-> pnpm-lock.yaml
+   1 docs/STATUS.md <-> package.json
+   1 docs/STATUS.md <-> e2e/navigation.e2e.ts
+   1 docs/PRODUCT.md <-> docs/STATUS.md
+   1 docs/PROBLEME.md <-> e2e/navigation.e2e.ts
+   1 docs/PROBLEME.md <-> docs/STATUS.md
+   1 docs/DESIGN.md <-> docs/responsive/RESPONSIVE_PLAN.md
+   1 docs/DESIGN.md <-> docs/STATUS.md
+   1 components/drills/Pagination.tsx <-> pnpm-lock.yaml
+   1 components/drills/Pagination.tsx <-> package.json
+   1 components/drills/FilterBar.tsx <-> pnpm-lock.yaml
+   1 components/drills/FilterBar.tsx <-> package.json

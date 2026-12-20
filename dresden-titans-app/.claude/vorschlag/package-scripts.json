@@ -1,0 +1,23 @@
+{
+  "//": "In package.json ergänzen. pnpm reicht Argumente direkt durch: pnpm map drills, pnpm cochange features/drills/actions/drills.ts. Das test-Skript wird in Phase U0 ersetzt (siehe PROMPTS.md).",
+  "scripts": {
+    "map": "node .claude/scripts/domain-map.mjs --show",
+    "map:wo": "node .claude/scripts/domain-map.mjs --wo",
+    "map:build": "node .claude/scripts/domain-map.mjs",
+    "map:check": "node .claude/scripts/domain-map.mjs --check",
+    "sizes": "node .claude/scripts/file-size-report.mjs",
+    "sizes:check": "node .claude/scripts/file-size-report.mjs --strict",
+    "cochange": "node .claude/scripts/cochange.mjs",
+    "agent:vergleich": "node .claude/scripts/agent-vergleich.mjs",
+    "umzug": "node .claude/scripts/umzug.mjs",
+    "umzug:pruefen": "node .claude/scripts/umzug.mjs --pruefen"
+  },
+  "test-waehrend-umbau": "tsx --test 'lib/**/*.test.ts' 'features/**/*.test.ts' 'shared/**/*.test.ts'",
+  "test-nach-umbau": "tsx --test 'features/**/*.test.ts' 'shared/**/*.test.ts'",
+  "prisma-multi-file": {
+    "prisma": {
+      "schema": "prisma"
+    },
+    "//": "Top-Level-Eintrag in package.json (Prisma 6). Bei Umstieg auf prisma.config.ts dort schema: \"prisma\" setzen und .env selbst laden (die Prisma-Doku zeigt import \"dotenv/config\")."
+  }
+}

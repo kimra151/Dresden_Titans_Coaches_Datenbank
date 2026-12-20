@@ -1,0 +1,14 @@
+// Haupt-Datei: nur Generator und Datenquelle.
+// Die Modelle liegen nach Domäne getrennt in prisma/models/ (Domänen wie in .claude/domains.json).
+// Prisma liest alle .prisma-Dateien des Ordners zusammen (Multi-File-Schema, GA seit Prisma 6.7).
+// Kommentare mit /// beschreiben Felder und landen im Schema-Modell; // ist nur für Leser der Datei.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}

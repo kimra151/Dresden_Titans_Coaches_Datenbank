@@ -1,0 +1,19 @@
+// Domäne: admin (Systemeinstellungen)
+
+/// Globale Einstellungen. Genau eine Zeile mit id "singleton".
+model SystemSetting {
+  id                    String  @id @default("singleton")
+  maintenanceMode       Boolean @default(false)
+  announcementText      String?
+  announcementActive    Boolean @default(false)
+  maxUploadSizeMB       Int     @default(50)
+  /// Platzhalter: {{name}}, {{title}}
+  emailTemplateApproved String  @default("Hallo {{name}}, dein Drill '{{title}}' wurde freigegeben!")
+  /// Platzhalter: {{name}}, {{title}}, {{comment}}
+  emailTemplateRejected String  @default("Hallo {{name}}, dein Drill '{{title}}' wurde abgelehnt. Grund: {{comment}}")
+  /// Platzhalter: {{name}}, {{title}}, {{comment}}
+  emailTemplateRevision String  @default("Hallo {{name}}, bitte überarbeite deinen Drill '{{title}}'. Das soll sich ändern: {{comment}}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

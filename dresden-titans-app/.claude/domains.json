@@ -1,0 +1,131 @@
+{
+  "//": "Zuordnung Datei -> Domäne. Reihenfolge zählt: die erste passende Domäne gewinnt. Einträge: Ordner mit / am Ende, exakte Datei, oder re:<RegExp> auf den Pfad.",
+  "pruefen": [
+    "app",
+    "components",
+    "lib",
+    "features",
+    "shared",
+    "proxy.ts"
+  ],
+  "ignorieren": [
+    "components/ui/"
+  ],
+  "kern": "shared",
+  "testBefehl": "pnpm exec tsx --test {dateien}",
+  "domaenen": {
+    "auth": [
+      "features/auth/",
+      "app/sign-in/",
+      "app/sign-up/",
+      "app/api/webhooks/clerk/",
+      "app/hooks/useRole.ts",
+      "components/auth/",
+      "lib/auth.ts",
+      "lib/roles.ts",
+      "lib/roles.test.ts",
+      "proxy.ts"
+    ],
+    "admin": [
+      "features/admin/",
+      "app/admin/",
+      "components/admin/",
+      "re:^lib/actions/admin[\\w-]*\\.ts$",
+      "re:^lib/admin-[\\w-]+(\\.test)?\\.ts$",
+      "lib/analytics.ts",
+      "lib/analytics.test.ts",
+      "lib/review.ts",
+      "lib/review.test.ts",
+      "lib/review-mails.ts",
+      "lib/system-settings.ts",
+      "lib/settings.test.ts",
+      "lib/validations/settings.ts"
+    ],
+    "playlists": [
+      "features/playlists/",
+      "app/playlists/",
+      "components/playlists/",
+      "lib/actions/playlists.ts",
+      "lib/playlist-access.ts",
+      "lib/playlist-order.ts"
+    ],
+    "practice-plans": [
+      "features/practice-plans/",
+      "app/practice-plans/",
+      "app/toolbox/",
+      "components/practice-plans/",
+      "lib/actions/practice-plans.ts",
+      "lib/training-plan.ts",
+      "lib/training-plan.test.ts",
+      "lib/training.test.ts",
+      "lib/validations/training.ts"
+    ],
+    "resources": [
+      "features/resources/",
+      "app/resources/",
+      "app/masterclasses/",
+      "components/resources/",
+      "lib/actions/resources.ts",
+      "lib/resources.ts",
+      "lib/resources.test.ts"
+    ],
+    "profile": [
+      "features/profile/",
+      "app/profile/",
+      "components/profile/",
+      "lib/actions/profile.ts",
+      "lib/profile.ts",
+      "lib/profile.test.ts"
+    ],
+    "drills": [
+      "features/drills/",
+      "app/drills/",
+      "components/drills/",
+      "components/video/",
+      "components/SubmitContentModal.tsx",
+      "lib/actions/drills.ts",
+      "lib/actions/filter-presets.ts",
+      "lib/actions/uploadFileToR2.ts",
+      "re:^lib/drill-[\\w-]+(\\.test)?\\.ts$",
+      "re:^lib/filter-presets(\\.test)?\\.ts$",
+      "lib/types/drill.ts",
+      "lib/validations/drill.ts",
+      "lib/highlight.ts",
+      "lib/highlight.test.ts",
+      "lib/recent-searches.ts",
+      "lib/video-poster.ts"
+    ],
+    "shell": [
+      "features/shell/",
+      "components/AppShell.tsx",
+      "components/AppSettingsContext.tsx",
+      "components/Header.tsx",
+      "components/Sidebar.tsx",
+      "components/BottomNav.tsx"
+    ],
+    "shared": [
+      "app/layout.tsx",
+      "app/page.tsx",
+      "app/error.tsx",
+      "app/not-found.tsx",
+      "app/manifest.ts",
+      "app/globals.css",
+      "components/pdf.ts",
+      "components/useUnsavedWarning.ts",
+      "lib/prisma.ts",
+      "lib/mail.ts",
+      "lib/mail.test.ts",
+      "lib/r2.ts",
+      "lib/r2.test.ts",
+      "lib/upload.ts",
+      "lib/share.ts",
+      "lib/navigation.ts",
+      "lib/navigation.test.ts",
+      "lib/breadcrumbs.ts",
+      "lib/breadcrumbs.test.ts",
+      "lib/manifest.test.ts",
+      "lib/utils/labels.ts",
+      "shared/"
+    ]
+  }
+}

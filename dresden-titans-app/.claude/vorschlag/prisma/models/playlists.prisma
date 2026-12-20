@@ -1,0 +1,46 @@
+// Domäne: playlists
+
+enum Visibility {
+  PRIVATE
+  TEAM
+  PUBLIC
+}
+
+/// Sammlung von Drills. TEAM = sichtbar für das Team des Autors, PUBLIC = für alle.
+model Playlist {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  visibility  Visibility @default(PRIVATE)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  drills PlaylistDrill[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  // geteilte Playlists, neueste zuerst
+  @@index([visibility, updatedAt(sort: Desc)])
+}
+
+/// Eintrag einer Playlist (in docs/KARTEN.md "PlaylistItem"). Jeder Drill höchstens einmal je Playlist.
+model PlaylistDrill {
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  drillId String
+  drill   Drill  @relation(fields: [drillId], references: [id], onDelete: Cascade)
+
+  /// Position in der Playlist.
+  order Int
+
+  createdAt DateTime @default(now())
+
+  @@id([playlistId, drillId])
+  @@index([playlistId, order])
+  // "In welchen Playlists steckt dieser Drill?" und Löschen eines Drills
+  @@index([drillId])
+}
