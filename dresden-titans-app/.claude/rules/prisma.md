@@ -1,6 +1,8 @@
 ---
 paths:
   - "prisma/**/*"
+  - "lib/actions/**"
+  - "features/**/actions/**"
 ---
 
 # Regeln für Datenbank und Migrationen

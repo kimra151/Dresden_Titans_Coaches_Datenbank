@@ -1,6 +1,8 @@
 ---
 paths:
   - "lib/actions/**/*.ts"
+  - "features/**/actions/**/*.ts"
+  - "shared/actions/**/*.ts"
 ---
 
 # Regeln für Server Actions

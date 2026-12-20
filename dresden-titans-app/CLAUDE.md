@@ -5,8 +5,12 @@
 ## Befehle
 - Nur `pnpm`, nie `npm` oder `yarn`.
 - Einzelner Test: `pnpm exec tsx --test lib/roles.test.ts`. Alle: `pnpm test`.
-- Typen, Lint und Tests zusammen: `bash .claude/scripts/check.sh --force`
+- Typen, Lint, Tests, Karte und Dateigrößen zusammen: `bash .claude/scripts/check.sh --force`
 - `pnpm lint` meldet alte Warnungen und schlägt deshalb immer fehl. Maßgeblich ist `check.sh`.
+- Domäne einer Datei: `pnpm map:wo <datei>`. Dateien, Nachbarn, Prisma-Modelle und Tests einer Domäne: `pnpm map <domäne>` (drills, playlists, practice-plans, resources, profile, admin, auth, shell, shared).
+- Vor Änderungen an bestehenden Dateien: `pnpm cochange <datei>`; Partner mit „KEIN Import“ mitprüfen.
+- Nach neuen oder verschobenen Dateien: `pnpm map:build`.
+- Lange Testläufe und Fehlersuche in Testausgaben an den Subagenten `test-runner` geben.
 
 ## Stolperfallen
 - Schema nur über `pnpm db:migrate` ändern, nie `prisma db push`.
