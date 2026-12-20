@@ -61,6 +61,7 @@ function newSpec(oldSpec, res, fromNew, targetNew) {
 if (process.argv.includes("--pruefen")) {
   const broken = [];
   for (const f of codeFiles()) {
+    if (f.startsWith(".claude/")) continue; // Werkzeug-Code, kein Anwendungscode
     const src = fs.readFileSync(path.join(ROOT, f), "utf8");
     for (const m of src.matchAll(IMPORT_RE)) {
       const spec = m[3];

@@ -4,6 +4,9 @@ Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt a
 
 ## In Arbeit
 
+- **Phase U0 (Umbau vorbereiten) fertig, nicht committet**: `package.json` `test` auf `test-waehrend-umbau` (103 Tests wie vorher), Schichten-Regeln in `eslint.config.mjs`, `umzug --pruefen` ignoriert `.claude/`. Alle 9 Gruppen im Dry-Run ohne Warnungen, Plan deckt alle 137 Dateien (außer `components/ui/`). check.sh grün. Nächster Schritt: U1 `resources`.
+- **Vor U-shared beachten**: `.claude/scripts/testumgebung.sh:47` mappt `@/lib/mail` auf den Stub, nach dem Umzug `@/shared/lib/mail`. `.claude/testumgebung/stub/mail.ts` importiert `../../lib/mail` (schon jetzt falscher Pfad).
+
 - Claude-Setup sparsam eingestellt (außerhalb von Git): Sonnet Standard, Fenster 160.000, 20 Skills aus in `.claude/settings.local.json` und `~/.claude/settings.json`. Die App hat solche Werte einmal zurückgesetzt: nach `/clear` mit `claude -p "/context"` prüfen. Opus-Regel in `.claude/rules/claude-workflow.md` ist noch nicht committet.
 - **Epic 7, Phase 4 (Tablet) und Phase 5 (Desktop) sind fertig und committet** (227ad0c, 8e4e2cc). Phase 5: `page-container` ab 1536 px 1800 px breit, vier Spalten bei Drills, Playlists, Resources, Plänen (`2xl:grid-cols-4`). E2E 16/16 grün, 2560×1440 angesehen, 1536 bis 1900 px mit eingeklappter Sidebar nicht.
 - **Epic 7 Phase 6 fertig** (Review, E2E 41/41 und check.sh gegen `test-prod` grün, REPORT.md, ADR 0009, ADR-0008-Nachtrag, `entwuerfe/` gelöscht). Lighthouse nur nachher gemessen (`/drills` 90, `/drills/d1` 86), Vorher von `main` fehlt. Epic 7 ist nicht gepusht.

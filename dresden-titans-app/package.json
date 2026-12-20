@@ -16,7 +16,7 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
-    "test": "tsx --test lib/*.test.ts",
+    "test": "tsx --test 'lib/**/*.test.ts' 'features/**/*.test.ts' 'shared/**/*.test.ts'",
     "test:e2e": "tsx --test --test-concurrency=1 e2e/*.e2e.ts",
     "analyze": "cross-env ANALYZE=true next build",
     "clean": "rm -rf .next node_modules/.cache",
