@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
-import { setResourceSeen } from "@/lib/actions/resources";
+import { setResourceSeen } from "@/features/resources/actions/resources";
 import { OFFLINE } from "@/components/admin/FormDialog";
 import { FOCUS } from "@/components/admin/styles";
 

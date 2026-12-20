@@ -22,7 +22,7 @@ Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt a
 ## Noch ungeprüft
 
 - Karten 10.4 bis 10.6 mit echten Diensten, CSV in Excel, Docker-Build, CI (`../.github/workflows/check.yml`, noch nie gelaufen, pnpm muss 9.15.2 sein).
-- Hydration-Abweichung auf `/drills`, Ursache unbekannt (`docs/responsive/MESSUNG.md`). Kann `components/resources/fresh.ts` seit Next 16.5.1 wegfallen?
+- Hydration-Abweichung auf `/drills`, Ursache unbekannt (`docs/responsive/MESSUNG.md`). Kann `features/resources/components/fresh.ts` seit Next 16.5.1 wegfallen?
 - `DatePicker` und `Combobox` aus `components/ui/` sind noch in keiner Ansicht benutzt.
 
 ## Entscheidungen nötig

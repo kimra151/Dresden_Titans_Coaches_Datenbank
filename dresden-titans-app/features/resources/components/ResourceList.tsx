@@ -1,5 +1,5 @@
-import type { ResourcesResult } from "@/lib/actions/resources";
-import { resourcesHref, type ResourceFilters, type Scope } from "@/lib/resources";
+import type { ResourcesResult } from "@/features/resources/actions/resources";
+import { resourcesHref, type ResourceFilters, type Scope } from "@/features/resources/resources";
 import type { ResourceKind } from "@prisma/client";
 import { EmptyState } from "@/components/drills/EmptyState";
 import { ErrorState } from "@/components/drills/ErrorState";

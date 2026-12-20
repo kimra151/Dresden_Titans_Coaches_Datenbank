@@ -377,54 +377,21 @@
     "app/resources/(list)/loading.tsx",
     "app/resources/(list)/page.tsx",
     "app/resources/[id]/page.tsx",
-    "components/resources/ResourceAdmin.tsx",
-    "components/resources/ResourceBrowser.tsx",
-    "components/resources/ResourceCard.tsx",
-    "components/resources/ResourceDetail.tsx",
-    "components/resources/ResourceFilters.tsx",
-    "components/resources/ResourceForm.tsx",
-    "components/resources/ResourceList.tsx",
-    "components/resources/ResourcePage.tsx",
-    "components/resources/ResourceSearch.tsx",
-    "components/resources/SeenButton.tsx",
-    "components/resources/fresh.ts",
-    "lib/actions/resources.ts",
-    "lib/resources.ts"
+    "features/resources/actions/resources.ts",
+    "features/resources/components/ResourceAdmin.tsx",
+    "features/resources/components/ResourceBrowser.tsx",
+    "features/resources/components/ResourceCard.tsx",
+    "features/resources/components/ResourceDetail.tsx",
+    "features/resources/components/ResourceFilters.tsx",
+    "features/resources/components/ResourceForm.tsx",
+    "features/resources/components/ResourceList.tsx",
+    "features/resources/components/ResourcePage.tsx",
+    "features/resources/components/ResourceSearch.tsx",
+    "features/resources/components/SeenButton.tsx",
+    "features/resources/components/fresh.ts",
+    "features/resources/resources.ts"
    ],
-   "exporte": {
-    "lib/actions/resources.ts": [
-     "deleteResource",
-     "getResource",
-     "getResources",
-     "saveResource",
-     "setResourceSeen",
-     "type ResourceItem",
-     "type ResourceResult",
-     "type ResourcesResult"
-    ],
-    "lib/resources.ts": [
-     "CATEGORIES",
-     "CATEGORY_LABELS",
-     "KINDS",
-     "KIND_LABELS",
-     "MAX_RESOURCES",
-     "PDF_MAX_BYTES",
-     "RESOURCE_KINDS",
-     "RESOURCE_LIMITS",
-     "SCOPE_PATHS",
-     "cardTarget",
-     "embedUrl",
-     "pdfFileError",
-     "resourceSchema",
-     "resourceUrlSchema",
-     "resourcesHref",
-     "scopeOf",
-     "type ResourceData",
-     "type ResourceFilters",
-     "type ResourceInput",
-     "type Scope"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "admin",
     "auth",
@@ -439,9 +406,9 @@
     "ResourceSeen"
    ],
    "tests": [
-    "lib/resources.test.ts"
+    "features/resources/resources.test.ts"
    ],
-   "testBefehl": "pnpm exec tsx --test lib/resources.test.ts"
+   "testBefehl": "pnpm exec tsx --test features/resources/resources.test.ts"
   },
   "profile": {
    "dateien": [

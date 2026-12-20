@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BookOpen, Check, Clock, FileText, GraduationCap, Play, Wrench, type LucideIcon } from "lucide-react";
 import type { ResourceKind } from "@prisma/client";
-import type { ResourceItem } from "@/lib/actions/resources";
-import { CATEGORY_LABELS, KIND_LABELS, cardTarget, scopeOf } from "@/lib/resources";
+import type { ResourceItem } from "@/features/resources/actions/resources";
+import { CATEGORY_LABELS, KIND_LABELS, cardTarget, scopeOf } from "@/features/resources/resources";
 import { CARD_CLASS, cardDelay } from "@/components/drills/DrillCardParts";
 import { ResourceAdminActions } from "./ResourceAdmin";
 

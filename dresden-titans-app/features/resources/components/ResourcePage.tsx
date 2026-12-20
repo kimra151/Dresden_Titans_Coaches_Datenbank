@@ -1,5 +1,5 @@
-import { getResources } from "@/lib/actions/resources";
-import { resourceUrlSchema, type Scope } from "@/lib/resources";
+import { getResources } from "@/features/resources/actions/resources";
+import { resourceUrlSchema, type Scope } from "@/features/resources/resources";
 import { ResourceBrowser, ResourceHeader } from "./ResourceBrowser";
 
 /** Beide Listen: Die Adresse ist die einzige Quelle der Filter */

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { createUploadTarget, type UploadTarget } from "@/lib/r2";
 import { actionError, getCurrentUser, isLockedOut, requireUser } from "@/lib/auth";
-import { pdfFileError } from "@/lib/resources";
+import { pdfFileError } from "@/features/resources/resources";
 import { getSystemSettings } from "@/lib/system-settings";
 import { parseRole, roleHas } from "@/lib/roles";
 import { posterFileError, videoFileError } from "@/lib/validations/drill";

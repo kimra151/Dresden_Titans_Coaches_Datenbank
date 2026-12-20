@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { getPdfUploadTarget } from "@/lib/actions/uploadFileToR2";
-import { saveResource, type ResourceItem } from "@/lib/actions/resources";
-import { CATEGORIES, CATEGORY_LABELS, KIND_LABELS, KINDS, PDF_MAX_BYTES, pdfFileError, RESOURCE_KINDS, RESOURCE_LIMITS, type Scope } from "@/lib/resources";
+import { saveResource, type ResourceItem } from "@/features/resources/actions/resources";
+import { CATEGORIES, CATEGORY_LABELS, KIND_LABELS, KINDS, PDF_MAX_BYTES, pdfFileError, RESOURCE_KINDS, RESOURCE_LIMITS, type Scope } from "@/features/resources/resources";
 import { uploadFile } from "@/lib/upload";
 import { FormDialog } from "@/components/admin/FormDialog";
 import { useReload } from "./fresh";

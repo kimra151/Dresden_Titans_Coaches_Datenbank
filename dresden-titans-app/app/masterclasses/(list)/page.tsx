@@ -1,4 +1,4 @@
-import { ResourcePage } from "@/components/resources/ResourcePage";
+import { ResourcePage } from "@/features/resources/components/ResourcePage";
 
 export const metadata = { title: "Fortbildungen | Coaches Vault" };
 

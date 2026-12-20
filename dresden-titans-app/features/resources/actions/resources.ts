@@ -11,7 +11,7 @@ import {
   RESOURCE_KINDS,
   resourceSchema,
   type ResourceInput,
-} from "@/lib/resources";
+} from "@/features/resources/resources";
 import { idSchema } from "@/lib/validations/training";
 import type { ResourceCategory, ResourceKind } from "@prisma/client";
 

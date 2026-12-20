@@ -3,7 +3,7 @@
 import { useOptimistic, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, CATEGORY_LABELS, RESOURCE_KINDS, resourcesHref, type ResourceFilters, type Scope } from "@/lib/resources";
+import { CATEGORIES, CATEGORY_LABELS, RESOURCE_KINDS, resourcesHref, type ResourceFilters, type Scope } from "@/features/resources/resources";
 import { ResourceSearch } from "./ResourceSearch";
 
 const KIND_FILTER_LABELS = { TOOL: "Tools", VIDEO: "Videos", PAPER: "Studien", BOOK: "Bücher" } as const;

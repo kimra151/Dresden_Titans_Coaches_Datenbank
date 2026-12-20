@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ArrowLeft, Clock, ExternalLink } from "lucide-react";
-import { getResource, type ResourceResult } from "@/lib/actions/resources";
-import { CATEGORY_LABELS, embedUrl, KIND_LABELS, SCOPE_PATHS, scopeOf } from "@/lib/resources";
+import { getResource, type ResourceResult } from "@/features/resources/actions/resources";
+import { CATEGORY_LABELS, embedUrl, KIND_LABELS, SCOPE_PATHS, scopeOf } from "@/features/resources/resources";
 import { ReloadContext, useFresh } from "./fresh";
 import { ResourceAdminActions } from "./ResourceAdmin";
 import { KIND_ICONS } from "./ResourceCard";

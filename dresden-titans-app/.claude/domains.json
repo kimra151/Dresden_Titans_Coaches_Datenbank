@@ -64,10 +64,10 @@
       "features/resources/",
       "app/resources/",
       "app/masterclasses/",
-      "components/resources/",
-      "lib/actions/resources.ts",
-      "lib/resources.ts",
-      "lib/resources.test.ts"
+      "features/resources/components/",
+      "features/resources/actions/resources.ts",
+      "features/resources/resources.ts",
+      "features/resources/resources.test.ts"
     ],
     "profile": [
       "features/profile/",

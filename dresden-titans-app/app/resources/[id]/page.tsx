@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { getResource } from "@/lib/actions/resources";
-import { scopeOf } from "@/lib/resources";
+import { getResource } from "@/features/resources/actions/resources";
+import { scopeOf } from "@/features/resources/resources";
 import { ErrorState } from "@/components/drills/ErrorState";
-import { ResourceDetail } from "@/components/resources/ResourceDetail";
+import { ResourceDetail } from "@/features/resources/components/ResourceDetail";
 
 export const metadata = { title: "Resources | Coaches Vault" };
 
