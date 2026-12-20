@@ -26,7 +26,17 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "security:audit": "pnpm audit --audit-level=moderate",
-    "security:fix": "pnpm audit --fix"
+    "security:fix": "pnpm audit --fix",
+    "map": "node .claude/scripts/domain-map.mjs --show",
+    "map:wo": "node .claude/scripts/domain-map.mjs --wo",
+    "map:build": "node .claude/scripts/domain-map.mjs",
+    "map:check": "node .claude/scripts/domain-map.mjs --check",
+    "sizes": "node .claude/scripts/file-size-report.mjs",
+    "sizes:check": "node .claude/scripts/file-size-report.mjs --strict",
+    "cochange": "node .claude/scripts/cochange.mjs",
+    "agent:vergleich": "node .claude/scripts/agent-vergleich.mjs",
+    "umzug": "node .claude/scripts/umzug.mjs",
+    "umzug:pruefen": "node .claude/scripts/umzug.mjs --pruefen"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1092.0",

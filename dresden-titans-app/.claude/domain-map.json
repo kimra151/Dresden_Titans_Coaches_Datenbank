@@ -1,0 +1,797 @@
+{
+ "domaenen": {
+  "auth": {
+   "dateien": [
+    "app/api/webhooks/clerk/route.ts",
+    "app/hooks/useRole.ts",
+    "app/sign-in/[[...sign-in]]/page.tsx",
+    "app/sign-up/[[...sign-up]]/page.tsx",
+    "components/auth/AuthHero.tsx",
+    "components/auth/titansAppearance.ts",
+    "lib/auth.ts",
+    "lib/roles.ts",
+    "proxy.ts"
+   ],
+   "exporte": {
+    "lib/auth.ts": [
+     "actionError",
+     "authErrorMessage",
+     "getCurrentUser",
+     "isLockedOut",
+     "requireUser"
+    ],
+    "lib/roles.ts": [
+     "DEFAULT_ROLE",
+     "PERMISSIONS",
+     "ROLES",
+     "ROLE_LABELS",
+     "parseRole",
+     "roleHas",
+     "type Permission",
+     "type Role"
+    ]
+   },
+   "nutzt": [
+    "admin",
+    "drills",
+    "profile"
+   ],
+   "genutztVon": [
+    "admin",
+    "drills",
+    "playlists",
+    "practice-plans",
+    "profile",
+    "resources",
+    "shared",
+    "shell"
+   ],
+   "prismaModelle": [
+    "User"
+   ],
+   "tests": [
+    "lib/roles.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/roles.test.ts"
+  },
+  "admin": {
+   "dateien": [
+    "app/admin/analytics/export/route.ts",
+    "app/admin/analytics/page.tsx",
+    "app/admin/content/page.tsx",
+    "app/admin/layout.tsx",
+    "app/admin/loading.tsx",
+    "app/admin/page.tsx",
+    "app/admin/reviews/[id]/page.tsx",
+    "app/admin/reviews/page.tsx",
+    "app/admin/settings/page.tsx",
+    "app/admin/users/page.tsx",
+    "components/admin/AccessFields.tsx",
+    "components/admin/AdminContentFilters.tsx",
+    "components/admin/AdminContentTable.tsx",
+    "components/admin/AdminFilters.tsx",
+    "components/admin/AdminInvitations.tsx",
+    "components/admin/AdminSystemSettings.tsx",
+    "components/admin/AdminUserFilters.tsx",
+    "components/admin/AdminUserTable.tsx",
+    "components/admin/AnalyticsPdf.tsx",
+    "components/admin/AnalyticsPdfButton.tsx",
+    "components/admin/FormDialog.tsx",
+    "components/admin/ReviewBoard.tsx",
+    "components/admin/ReviewPanel.tsx",
+    "components/admin/ViewsChart.tsx",
+    "components/admin/styles.ts",
+    "lib/actions/admin-settings.ts",
+    "lib/actions/admin-users.ts",
+    "lib/actions/admin.ts",
+    "lib/admin-analytics.ts",
+    "lib/admin-content.ts",
+    "lib/admin-dashboard.ts",
+    "lib/admin-users.ts",
+    "lib/analytics.ts",
+    "lib/review-mails.ts",
+    "lib/review.ts",
+    "lib/system-settings.ts",
+    "lib/validations/settings.ts"
+   ],
+   "exporte": {
+    "lib/actions/admin-settings.ts": [
+     "type UpdateSettingsResult",
+     "updateSystemSettings"
+    ],
+    "lib/actions/admin-users.ts": [
+     "getAdminUsers",
+     "getInvitations",
+     "inviteUser",
+     "revokeInvitation",
+     "setUserActive",
+     "updateUserAccess"
+    ],
+    "lib/actions/admin.ts": [
+     "addReviewNote",
+     "batchUpdateDrillStatus",
+     "getAdminDrills",
+     "getReviewBoard",
+     "getReviewHistory",
+     "restoreDrills",
+     "reviewDrill",
+     "softDeleteDrills",
+     "updateDrillBasics"
+    ],
+    "lib/admin-analytics.ts": [
+     "getAnalytics"
+    ],
+    "lib/admin-content.ts": [
+     "CONTENT_PER_PAGE",
+     "CONTENT_SORTS",
+     "DRILL_STATUSES",
+     "contentHref",
+     "contentUrlSchema",
+     "drillEditSchema",
+     "drillIdsSchema",
+     "sortHref",
+     "statusChangeSchema",
+     "type ContentFilters",
+     "type ContentSort",
+     "type StatusChangeInput"
+    ],
+    "lib/admin-dashboard.ts": [
+     "DASHBOARD_RANGES",
+     "dashboardUrlSchema",
+     "getAdminDashboard",
+     "type Activity"
+    ],
+    "lib/admin-users.ts": [
+     "INVITE_DAYS",
+     "NO_TEAM",
+     "USERS_PER_PAGE",
+     "USER_STATUS_LABELS",
+     "inviteSchema",
+     "type UserFilters",
+     "userEditSchema",
+     "userIdSchema",
+     "usersHref",
+     "usersUrlSchema"
+    ],
+    "lib/analytics.ts": [
+     "ANALYTICS_RANGES",
+     "analyticsUrlSchema",
+     "drillsCsv",
+     "summarize",
+     "toCsv",
+     "type DrillStats",
+     "type Summary"
+    ],
+    "lib/review-mails.ts": [
+     "notifyAdmins",
+     "notifyAuthors"
+    ],
+    "lib/review.ts": [
+     "REVIEW_COLUMNS",
+     "REVIEW_COLUMN_KEYS",
+     "REVIEW_TEXT_MAX",
+     "decisionMailText",
+     "fillTemplate",
+     "isOpenReview",
+     "needsComment",
+     "reviewColumnOf",
+     "reviewNoteSchema",
+     "reviewSchema",
+     "type ReviewColumn",
+     "type ReviewInput",
+     "type ReviewStatus"
+    ],
+    "lib/system-settings.ts": [
+     "getSystemSettings",
+     "type SystemSettings"
+    ],
+    "lib/validations/settings.ts": [
+     "MAX_ANNOUNCEMENT",
+     "MAX_TEMPLATE",
+     "MAX_UPLOAD_MB",
+     "MIN_UPLOAD_MB",
+     "TEMPLATE_PLACEHOLDERS",
+     "systemSettingsSchema",
+     "type SystemSettingsInput"
+    ]
+   },
+   "nutzt": [
+    "auth",
+    "drills",
+    "practice-plans",
+    "profile"
+   ],
+   "genutztVon": [
+    "auth",
+    "drills",
+    "resources",
+    "shared"
+   ],
+   "prismaModelle": [
+    "CategoryConfig",
+    "Drill",
+    "DrillReview",
+    "SystemSetting",
+    "User"
+   ],
+   "tests": [
+    "lib/admin-content.test.ts",
+    "lib/admin-users.test.ts",
+    "lib/analytics.test.ts",
+    "lib/review.test.ts",
+    "lib/settings.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/admin-content.test.ts lib/admin-users.test.ts lib/analytics.test.ts lib/review.test.ts lib/settings.test.ts"
+  },
+  "playlists": {
+   "dateien": [
+    "app/playlists/(list)/loading.tsx",
+    "app/playlists/(list)/page.tsx",
+    "app/playlists/[id]/page.tsx",
+    "app/playlists/new/page.tsx",
+    "components/playlists/DrillRowBody.tsx",
+    "components/playlists/PlaylistDetailView.tsx",
+    "components/playlists/PlaylistGrid.tsx",
+    "components/playlists/PlaylistSelector.tsx",
+    "components/playlists/PlaylistSkeleton.tsx",
+    "lib/actions/playlists.ts",
+    "lib/playlist-access.ts",
+    "lib/playlist-order.ts"
+   ],
+   "exporte": {
+    "lib/actions/playlists.ts": [
+     "addDrillToPlaylist",
+     "createPlaylist",
+     "deletePlaylist",
+     "getPlaylistIdsWithDrill",
+     "getPlaylistWithDrills",
+     "getSharedPlaylists",
+     "getUserPlaylists",
+     "removeDrillFromPlaylist",
+     "reorderPlaylist",
+     "setPlaylistVisibility",
+     "updatePlaylist"
+    ],
+    "lib/playlist-access.ts": [
+     "VISIBLE_DRILL",
+     "visiblePlaylistWhere"
+    ],
+    "lib/playlist-order.ts": [
+     "mergeOrder"
+    ]
+   },
+   "nutzt": [
+    "auth",
+    "drills",
+    "practice-plans"
+   ],
+   "genutztVon": [
+    "drills",
+    "practice-plans"
+   ],
+   "prismaModelle": [
+    "Drill",
+    "Playlist",
+    "PlaylistDrill"
+   ],
+   "tests": [],
+   "testBefehl": null
+  },
+  "practice-plans": {
+   "dateien": [
+    "app/practice-plans/(list)/loading.tsx",
+    "app/practice-plans/(list)/page.tsx",
+    "app/practice-plans/[id]/page.tsx",
+    "app/practice-plans/new/page.tsx",
+    "app/toolbox/plans/page.tsx",
+    "components/practice-plans/DrillPickerModal.tsx",
+    "components/practice-plans/DuplicatePlanButton.tsx",
+    "components/practice-plans/PlanCalendar.tsx",
+    "components/practice-plans/PlanItemCard.tsx",
+    "components/practice-plans/PlanListSkeleton.tsx",
+    "components/practice-plans/PlanPdf.tsx",
+    "components/practice-plans/PlanReadView.tsx",
+    "components/practice-plans/PracticePlanBuilder.tsx",
+    "components/practice-plans/PracticePlanList.tsx",
+    "components/practice-plans/styles.ts",
+    "lib/actions/practice-plans.ts",
+    "lib/training-plan.ts",
+    "lib/validations/training.ts"
+   ],
+   "exporte": {
+    "lib/actions/practice-plans.ts": [
+     "createPracticePlan",
+     "createPracticePlanFromPlaylist",
+     "deletePracticePlan",
+     "duplicatePracticePlan",
+     "getPlanDrills",
+     "getPracticePlan",
+     "getPracticePlans",
+     "type PlanDetail",
+     "type PlanDrill",
+     "type PlanSummary",
+     "updatePracticePlan"
+    ],
+    "lib/training-plan.ts": [
+     "addDays",
+     "addMinutes",
+     "calendarWeek",
+     "formatDay",
+     "formatMinutes",
+     "monthDays",
+     "parseDay",
+     "planItemText",
+     "startOfMonth",
+     "toDay",
+     "today",
+     "upcomingPlans",
+     "weekDays",
+     "withTimes"
+    ],
+    "lib/validations/training.ts": [
+     "MAX_PLAN_ITEMS",
+     "createPlaylistSchema",
+     "createPracticePlanSchema",
+     "drillOrderSchema",
+     "idSchema",
+     "planDateSchema",
+     "planDrillIdsSchema",
+     "type CreatePracticePlanInput",
+     "type UpdatePlaylistInput",
+     "type UpdatePracticePlanInput",
+     "updatePlaylistSchema",
+     "updatePracticePlanSchema",
+     "visibilitySchema"
+    ]
+   },
+   "nutzt": [
+    "auth",
+    "drills",
+    "playlists",
+    "shell"
+   ],
+   "genutztVon": [
+    "admin",
+    "drills",
+    "playlists",
+    "resources",
+    "shared"
+   ],
+   "prismaModelle": [
+    "Drill",
+    "Playlist",
+    "PracticePlan",
+    "PracticePlanItem"
+   ],
+   "tests": [
+    "lib/training-plan.test.ts",
+    "lib/training.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/training-plan.test.ts lib/training.test.ts"
+  },
+  "resources": {
+   "dateien": [
+    "app/masterclasses/(list)/loading.tsx",
+    "app/masterclasses/(list)/page.tsx",
+    "app/masterclasses/[id]/page.tsx",
+    "app/resources/(list)/loading.tsx",
+    "app/resources/(list)/page.tsx",
+    "app/resources/[id]/page.tsx",
+    "components/resources/ResourceAdmin.tsx",
+    "components/resources/ResourceBrowser.tsx",
+    "components/resources/ResourceCard.tsx",
+    "components/resources/ResourceDetail.tsx",
+    "components/resources/ResourceFilters.tsx",
+    "components/resources/ResourceForm.tsx",
+    "components/resources/ResourceList.tsx",
+    "components/resources/ResourcePage.tsx",
+    "components/resources/ResourceSearch.tsx",
+    "components/resources/SeenButton.tsx",
+    "components/resources/fresh.ts",
+    "lib/actions/resources.ts",
+    "lib/resources.ts"
+   ],
+   "exporte": {
+    "lib/actions/resources.ts": [
+     "deleteResource",
+     "getResource",
+     "getResources",
+     "saveResource",
+     "setResourceSeen",
+     "type ResourceItem",
+     "type ResourceResult",
+     "type ResourcesResult"
+    ],
+    "lib/resources.ts": [
+     "CATEGORIES",
+     "CATEGORY_LABELS",
+     "KINDS",
+     "KIND_LABELS",
+     "MAX_RESOURCES",
+     "PDF_MAX_BYTES",
+     "RESOURCE_KINDS",
+     "RESOURCE_LIMITS",
+     "SCOPE_PATHS",
+     "cardTarget",
+     "embedUrl",
+     "pdfFileError",
+     "resourceSchema",
+     "resourceUrlSchema",
+     "resourcesHref",
+     "scopeOf",
+     "type ResourceData",
+     "type ResourceFilters",
+     "type ResourceInput",
+     "type Scope"
+    ]
+   },
+   "nutzt": [
+    "admin",
+    "auth",
+    "drills",
+    "practice-plans"
+   ],
+   "genutztVon": [
+    "drills"
+   ],
+   "prismaModelle": [
+    "Resource",
+    "ResourceSeen"
+   ],
+   "tests": [
+    "lib/resources.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/resources.test.ts"
+  },
+  "profile": {
+   "dateien": [
+    "app/profile/page.tsx",
+    "components/profile/MySubmissions.tsx",
+    "components/profile/NotificationSettings.tsx",
+    "components/profile/ProfileForm.tsx",
+    "components/profile/ReviseDrillButton.tsx",
+    "lib/actions/profile.ts",
+    "lib/profile.ts"
+   ],
+   "exporte": {
+    "lib/actions/profile.ts": [
+     "type ProfileResult",
+     "updateAvatar",
+     "updateNotification",
+     "updateProfile"
+    ],
+    "lib/profile.ts": [
+     "AVATAR_ACCEPT",
+     "NOTIFICATIONS",
+     "TEAMS",
+     "avatarError",
+     "parseNotifications",
+     "parseTeam",
+     "profileSchema",
+     "type NotificationKey"
+    ]
+   },
+   "nutzt": [
+    "auth",
+    "drills"
+   ],
+   "genutztVon": [
+    "admin",
+    "auth"
+   ],
+   "prismaModelle": [
+    "User"
+   ],
+   "tests": [
+    "lib/profile.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/profile.test.ts"
+  },
+  "drills": {
+   "dateien": [
+    "app/drills/(list)/loading.tsx",
+    "app/drills/(list)/page.tsx",
+    "app/drills/@modal/(.)[id]/loading.tsx",
+    "app/drills/@modal/(.)[id]/page.tsx",
+    "app/drills/@modal/default.tsx",
+    "app/drills/[id]/loading.tsx",
+    "app/drills/[id]/page.tsx",
+    "app/drills/layout.tsx",
+    "components/SubmitContentModal.tsx",
+    "components/drills/DrillCard.tsx",
+    "components/drills/DrillCardParts.tsx",
+    "components/drills/DrillDetailModal.tsx",
+    "components/drills/DrillDialog.tsx",
+    "components/drills/DrillGrid.tsx",
+    "components/drills/DrillListCard.tsx",
+    "components/drills/DrillStatusBadge.tsx",
+    "components/drills/EmptyState.tsx",
+    "components/drills/ErrorState.tsx",
+    "components/drills/FilterBar.tsx",
+    "components/drills/FilterPresets.tsx",
+    "components/drills/Highlight.tsx",
+    "components/drills/PageHeader.tsx",
+    "components/drills/Pagination.tsx",
+    "components/drills/RecentSearches.tsx",
+    "components/drills/skeletons.tsx",
+    "components/video/CustomVideoPlayer.tsx",
+    "lib/actions/drills.ts",
+    "lib/actions/filter-presets.ts",
+    "lib/actions/uploadFileToR2.ts",
+    "lib/drill-filters.ts",
+    "lib/drill-form.ts",
+    "lib/drill-search.ts",
+    "lib/filter-presets.ts",
+    "lib/highlight.ts",
+    "lib/recent-searches.ts",
+    "lib/types/drill.ts",
+    "lib/validations/drill.ts",
+    "lib/video-poster.ts"
+   ],
+   "exporte": {
+    "lib/actions/drills.ts": [
+     "createDrill",
+     "deleteDrill",
+     "getDrillById",
+     "getDrillCategoryCounts",
+     "getDrills",
+     "getMyDrills",
+     "incrementDrillView",
+     "resubmitDrill",
+     "setFavorite",
+     "type CreateDrillResult",
+     "type DeleteDrillResult"
+    ],
+    "lib/actions/filter-presets.ts": [
+     "deleteFilterPreset",
+     "getFilterPresets",
+     "saveFilterPreset",
+     "type SharedPresets"
+    ],
+    "lib/actions/uploadFileToR2.ts": [
+     "getPdfUploadTarget",
+     "getUploadTargets",
+     "type PdfUploadTargetResult",
+     "type UploadTargetsResult"
+    ],
+    "lib/drill-filters.ts": [
+     "drillFiltersToQuery",
+     "drillsHref",
+     "visiblePages",
+     "withSearch"
+    ],
+    "lib/drill-form.ts": [
+     "EMPTY_DRILL_FORM",
+     "checkDrillForm",
+     "drillToForm",
+     "type DrillForm",
+     "type DrillFormData",
+     "type DrillFormErrors"
+    ],
+    "lib/drill-search.ts": [
+     "drillListArgs",
+     "drillSearchSql",
+     "searchStemsSql",
+     "searchWords"
+    ],
+    "lib/filter-presets.ts": [
+     "MAX_PRESETS",
+     "PRESET_NAME_MAX",
+     "deleteSearch",
+     "filterPresetSchema",
+     "isSameName",
+     "parsePresets",
+     "presetFilters",
+     "presetQuery",
+     "readSavedSearches",
+     "saveSearch",
+     "subscribeSavedSearches",
+     "type FilterPreset",
+     "upsertPreset"
+    ],
+    "lib/highlight.ts": [
+     "findSnippet",
+     "highlightTerms",
+     "splitHighlight"
+    ],
+    "lib/recent-searches.ts": [
+     "addRecentSearch",
+     "clearRecentSearches",
+     "getRecentSearches",
+     "mergeRecentSearch"
+    ],
+    "lib/types/drill.ts": [
+     "MAINTENANCE_MESSAGE",
+     "type CategoryCounts",
+     "type Drill",
+     "type DrillAuthor",
+     "type DrillErrorCode",
+     "type DrillFailure",
+     "type DrillListItem",
+     "type GetCategoryCountsResult",
+     "type GetDrillResult",
+     "type GetDrillsResult",
+     "type IncrementDrillViewResult",
+     "type PaginatedDrills",
+     "type SetFavoriteResult"
+    ],
+    "lib/validations/drill.ts": [
+     "CATEGORIES",
+     "DRILL_LIMITS",
+     "DRILL_SORTS",
+     "LEVELS",
+     "MAX_VIDEO_MB",
+     "POSTER_TYPE",
+     "SUBCATEGORIES",
+     "VIDEO_TYPES",
+     "createDrillSchema",
+     "defaultSort",
+     "drillUrlSchema",
+     "getDrillsSchema",
+     "posterFileError",
+     "type CreateDrillInput",
+     "type DrillFilters",
+     "type DrillQuery",
+     "type DrillSort",
+     "type GetDrillsInput",
+     "type Subcategory",
+     "videoFileError"
+    ],
+    "lib/video-poster.ts": [
+     "createPoster"
+    ]
+   },
+   "nutzt": [
+    "admin",
+    "auth",
+    "playlists",
+    "practice-plans",
+    "resources",
+    "shell"
+   ],
+   "genutztVon": [
+    "admin",
+    "auth",
+    "playlists",
+    "practice-plans",
+    "profile",
+    "resources",
+    "shared",
+    "shell"
+   ],
+   "prismaModelle": [
+    "Drill",
+    "DrillReview",
+    "Favorite",
+    "FilterPreset",
+    "Mistake"
+   ],
+   "tests": [
+    "lib/drill-filters.test.ts",
+    "lib/drill-form.test.ts",
+    "lib/drill-search.test.ts",
+    "lib/filter-presets.test.ts",
+    "lib/highlight.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/drill-filters.test.ts lib/drill-form.test.ts lib/drill-search.test.ts lib/filter-presets.test.ts lib/highlight.test.ts"
+  },
+  "shell": {
+   "dateien": [
+    "components/AppSettingsContext.tsx",
+    "components/AppShell.tsx",
+    "components/BottomNav.tsx",
+    "components/Header.tsx",
+    "components/Sidebar.tsx"
+   ],
+   "exporte": {},
+   "nutzt": [
+    "auth",
+    "drills"
+   ],
+   "genutztVon": [
+    "drills",
+    "practice-plans",
+    "shared"
+   ],
+   "prismaModelle": [],
+   "tests": [],
+   "testBefehl": null
+  },
+  "shared": {
+   "dateien": [
+    "app/error.tsx",
+    "app/layout.tsx",
+    "app/manifest.ts",
+    "app/not-found.tsx",
+    "app/page.tsx",
+    "components/pdf.ts",
+    "components/useUnsavedWarning.ts",
+    "lib/breadcrumbs.ts",
+    "lib/mail.ts",
+    "lib/navigation.ts",
+    "lib/prisma.ts",
+    "lib/r2.ts",
+    "lib/share.ts",
+    "lib/upload.ts",
+    "lib/utils/labels.ts"
+   ],
+   "exporte": {
+    "lib/breadcrumbs.ts": [
+     "breadcrumbs",
+     "topBar"
+    ],
+    "lib/mail.ts": [
+     "sendMails",
+     "type Mail"
+    ],
+    "lib/navigation.ts": [
+     "MORE_ITEMS",
+     "NAV_ITEMS",
+     "PROFILE_ITEM",
+     "TAB_ITEMS",
+     "activeTab",
+     "isActive",
+     "type NavItem"
+    ],
+    "lib/prisma.ts": [
+     "prisma"
+    ],
+    "lib/r2.ts": [
+     "createUploadTarget",
+     "isOwnUpload",
+     "type UploadTarget"
+    ],
+    "lib/share.ts": [
+     "shareCurrentPage"
+    ],
+    "lib/upload.ts": [
+     "uploadFile"
+    ],
+    "lib/utils/labels.ts": [
+     "ALL_CATEGORIES",
+     "ALL_SUBCATEGORIES",
+     "CATEGORY_LABELS",
+     "LEVEL_LABELS",
+     "SORT_LABELS"
+    ]
+   },
+   "nutzt": [
+    "admin",
+    "auth",
+    "drills",
+    "practice-plans",
+    "shell"
+   ],
+   "genutztVon": [],
+   "prismaModelle": [],
+   "tests": [
+    "lib/breadcrumbs.test.ts",
+    "lib/mail.test.ts",
+    "lib/manifest.test.ts",
+    "lib/navigation.test.ts",
+    "lib/r2.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test lib/breadcrumbs.test.ts lib/mail.test.ts lib/manifest.test.ts lib/navigation.test.ts lib/r2.test.ts"
+  }
+ },
+ "ohneDomaene": [],
+ "prismaModelle": [
+  "CategoryConfig",
+  "Drill",
+  "DrillReview",
+  "DrillTag",
+  "DrillView",
+  "Favorite",
+  "FilterPreset",
+  "Mistake",
+  "Playlist",
+  "PlaylistDrill",
+  "PracticePlan",
+  "PracticePlanItem",
+  "Resource",
+  "ResourceSeen",
+  "SystemSetting",
+  "Tag",
+  "User"
+ ]
+}

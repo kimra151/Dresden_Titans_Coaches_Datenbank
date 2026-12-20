@@ -36,6 +36,8 @@ step lint pnpm exec eslint . --quiet --cache --cache-location node_modules/.cach
 # Format fest vorgeben: Node 20 schreibt ohne Terminal TAP (gemessen, Node 24 nicht). Dann greift der Filter oben nicht
 # und ein später Fehler fehlt in der Kurzfassung.
 step test env NODE_OPTIONS="${NODE_OPTIONS:-} --test-reporter=spec" pnpm -s test
+step map pnpm -s map:check
+step sizes pnpm -s sizes:check
 
 echo "$state" > "$stamp"
 exit "$fail"
