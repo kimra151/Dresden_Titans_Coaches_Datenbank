@@ -4,9 +4,9 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { RotateCcw } from "lucide-react";
-import type { Drill } from "@/lib/types/drill";
+import type { Drill } from "@/features/drills/types";
 
-const SubmitContentModal = dynamic(() => import("@/components/SubmitContentModal"), { ssr: false });
+const SubmitContentModal = dynamic(() => import("@/features/drills/components/SubmitContentModal"), { ssr: false });
 
 /** Öffnet das Einreichformular mit den Angaben des Drills */
 export function ReviseDrillButton({ drill, feedback }: { drill: Drill; feedback: string | null }) {

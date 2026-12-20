@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { ArrowLeft, Ban, Clock, Film, Swords, Target, Users } from "lucide-react";
 import { getReviewHistory } from "@/features/admin/actions/admin";
-import { getDrillById } from "@/lib/actions/drills";
+import { getDrillById } from "@/features/drills/actions/drills";
 import { reviewColumnOf } from "@/features/admin/review";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
 import { ReviewPanel } from "@/features/admin/components/ReviewPanel";
-import { DrillAuthorLine, LevelBadge } from "@/components/drills/DrillCardParts";
-import { DrillTabs, InfoBox, MetaBadge } from "@/components/drills/DrillDetailModal";
-import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
-import { EmptyState } from "@/components/drills/EmptyState";
-import { ErrorState } from "@/components/drills/ErrorState";
-import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
+import { DrillAuthorLine, LevelBadge } from "@/features/drills/components/DrillCardParts";
+import { DrillTabs, InfoBox, MetaBadge } from "@/features/drills/components/DrillDetailModal";
+import { DrillStatusBadge } from "@/features/drills/components/DrillStatusBadge";
+import { EmptyState } from "@/features/drills/components/EmptyState";
+import { ErrorState } from "@/features/drills/components/ErrorState";
+import { CustomVideoPlayer } from "@/features/drills/components/video/CustomVideoPlayer";
 
 export const metadata = { title: "Drill prüfen | Coaches Vault" };
 

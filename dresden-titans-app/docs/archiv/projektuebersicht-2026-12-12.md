@@ -43,7 +43,7 @@ flowchart LR
 
 | # | Problem | Wo |
 |---|---|---|
-| 7 | **Upload speichert keinen Drill:** gesendet wird `duration: "10 Min"`, die Datenbank erwartet eine Zahl. Das Video landet trotzdem in R2. | `SubmitContentModal.tsx`, `lib/validations/drill.ts`, `createDrill` |
+| 7 | **Upload speichert keinen Drill:** gesendet wird `duration: "10 Min"`, die Datenbank erwartet eine Zahl. Das Video landet trotzdem in R2. | `SubmitContentModal.tsx`, `features/drills/validation.ts`, `createDrill` |
 | 8 | Der Clerk-Webhook liegt unter `api/` statt `app/api/` und ist deshalb nicht erreichbar. | `api/webhooks/clerk/route.ts` |
 | 9 | Die Benutzerverwaltung fragt das Feld `team` ab, das es im Datenbankschema nicht gibt. Die Liste lädt nicht. | `features/admin/actions/admin-users.ts` |
 | 10 | Alte Links `/player-dev/...` führen ins Leere: nach „Neuer Plan“ und beim Klick auf eine Playlist-Karte. | `app/practice-plans/new/page.tsx`, `PlaylistGrid.tsx` |
@@ -156,8 +156,8 @@ Automatisch erzeugt und nicht einzeln aufgeführt: `node_modules/` (Pakete), `.n
 | `lib/prisma.ts` | Eine gemeinsame DB-Verbindung | `prisma` |
 | `lib/r2.ts` | Verbindung zum Videospeicher | `s3Client` |
 | `lib/utils.ts` | leer | – |
-| `lib/types/drill.ts` | TypeScript-Typen | `Drill`, `DrillAuthor`, `DrillListItem`, `PaginatedDrills` |
-| `lib/validations/drill.ts` | Eingabeprüfung (Zod) | `CATEGORIES`, `LEVELS`, `SUBCATEGORIES`, `createDrillSchema`, `getDrillsSchema` |
+| `features/drills/types.ts` | TypeScript-Typen | `Drill`, `DrillAuthor`, `DrillListItem`, `PaginatedDrills` |
+| `features/drills/validation.ts` | Eingabeprüfung (Zod) | `CATEGORIES`, `LEVELS`, `SUBCATEGORIES`, `createDrillSchema`, `getDrillsSchema` |
 | `lib/utils/labels.ts` | Anzeigenamen | `CATEGORY_LABELS`, `LEVEL_LABELS`, `ALL_CATEGORIES`, `ALL_LEVELS`, `ALL_SUBCATEGORIES` |
 
 **Tabellen**
@@ -199,18 +199,18 @@ Ablauf: `drills/page.tsx` liest die Filter aus der Adresse, ruft `getDrills` auf
 |---|---|---|
 | `app/drills/page.tsx` | Übersichtsseite, 12 pro Seite | `DrillsPage` |
 | `app/drills/[id]/page.tsx` | Detailseite | `DrillDetailPage` |
-| `components/drills/PageHeader.tsx` | Überschrift | `PageHeader` |
-| `components/drills/FilterBar.tsx` | Suche, Kategorie, Level, Spielform (1v1 …) | `FilterBar`, `updateFilter`, `toggleSubcategory`, `handleSearchChange`, `clearAllFilters`, `FilterBadge` |
-| `components/drills/DrillGrid.tsx` | Kartenraster | `DrillGrid`, `DrillGridWithSuspense` (ungenutzt) |
-| `components/drills/DrillCard.tsx` | Eine Karte | `DrillCard`, `LevelBadge` |
-| `components/drills/Pagination.tsx` | Seiten blättern | `Pagination`, `goToPage`, `getVisiblePages` |
-| `components/drills/EmptyState.tsx` | „Keine Drills gefunden“ | `EmptyState` |
-| `components/drills/ErrorState.tsx` | Fehlermeldung | `ErrorState` |
-| `components/drills/skeletons.tsx` | Ladeplatzhalter | `DrillGridSkeleton` |
-| `components/drills/DrillDetailModal.tsx` | Video, Ablauf, Punkte, Fehler; Favorit ist nur lokal | `DrillDetailModal`, `handleClose`, `toggleFavorite`, `ActionButton`, `MetaBadge`, `RightPanel` |
-| `components/video/CustomVideoPlayer.tsx` | Eigener Videoplayer (Tasten: Leertaste/k, Pfeile, f, m) | `togglePlay`, `toggleMute`, `handleVolumeChange`, `skipTime`, `toggleFullscreen`, `handleSeek`, `updateProgress`, `formatTime`, `handleMouseMove` |
+| `features/drills/components/PageHeader.tsx` | Überschrift | `PageHeader` |
+| `features/drills/components/FilterBar.tsx` | Suche, Kategorie, Level, Spielform (1v1 …) | `FilterBar`, `updateFilter`, `toggleSubcategory`, `handleSearchChange`, `clearAllFilters`, `FilterBadge` |
+| `features/drills/components/DrillGrid.tsx` | Kartenraster | `DrillGrid`, `DrillGridWithSuspense` (ungenutzt) |
+| `features/drills/components/DrillCard.tsx` | Eine Karte | `DrillCard`, `LevelBadge` |
+| `features/drills/components/Pagination.tsx` | Seiten blättern | `Pagination`, `goToPage`, `getVisiblePages` |
+| `features/drills/components/EmptyState.tsx` | „Keine Drills gefunden“ | `EmptyState` |
+| `features/drills/components/ErrorState.tsx` | Fehlermeldung | `ErrorState` |
+| `features/drills/components/skeletons.tsx` | Ladeplatzhalter | `DrillGridSkeleton` |
+| `features/drills/components/DrillDetailModal.tsx` | Video, Ablauf, Punkte, Fehler; Favorit ist nur lokal | `DrillDetailModal`, `handleClose`, `toggleFavorite`, `ActionButton`, `MetaBadge`, `RightPanel` |
+| `features/drills/components/video/CustomVideoPlayer.tsx` | Eigener Videoplayer (Tasten: Leertaste/k, Pfeile, f, m) | `togglePlay`, `toggleMute`, `handleVolumeChange`, `skipTime`, `toggleFullscreen`, `handleSeek`, `updateProgress`, `formatTime`, `handleMouseMove` |
 
-**`lib/actions/drills.ts`**
+**`features/drills/actions/drills.ts`**
 
 | Funktion | Macht |
 |---|---|
@@ -228,7 +228,7 @@ Ablauf: Formular → `getPresignedUrl` (befristeter Link, 60 s) → Browser läd
 
 | Datei | Aufgabe | Funktionen |
 |---|---|---|
-| `components/SubmitContentModal.tsx` | Formular in zwei Schritten, max. 500 MB | `handleDrag`, `handleDrop`, `handleChange`, `validateFile`, `toggleSubCategory`, `handleAddPoint`, `handleRemovePoint`, `updateKeyPoint`, `handleUpload`, `resetForm`, `getFieldError` |
+| `features/drills/components/SubmitContentModal.tsx` | Formular in zwei Schritten, max. 500 MB | `handleDrag`, `handleDrop`, `handleChange`, `validateFile`, `toggleSubCategory`, `handleAddPoint`, `handleRemovePoint`, `updateKeyPoint`, `handleUpload`, `resetForm`, `getFieldError` |
 | `app/submit/page.tsx` | Zeigt das Formular als eigene Seite | `SubmitPage` |
 | `lib/actions/uploadFileToR2.ts` | Upload-Link erzeugen | `getPresignedUrl`, `checkRateLimit` (5 pro Minute), `sanitizeFileName` |
 

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { PageHeader } from "@/components/drills/PageHeader";
+import { PageHeader } from "@/features/drills/components/PageHeader";
 import { getPracticePlans } from "@/features/practice-plans/actions/practice-plans";
 import { PlanCalendar } from "@/features/practice-plans/components/PlanCalendar";
 import { PlanListSkeleton } from "@/features/practice-plans/components/PlanListSkeleton";

@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import type { DrillQuery, DrillSort } from "@/lib/validations/drill";
+import type { DrillQuery, DrillSort } from "@/features/drills/validation";
 
 /** Die einzelnen Suchwörter, ohne Doppelte */
 export function searchWords(search: string): string[] {

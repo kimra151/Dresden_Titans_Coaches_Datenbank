@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Drill } from "./types/drill";
-import { checkDrillForm, drillToForm, EMPTY_DRILL_FORM, type DrillForm } from "./drill-form";
-import { MAX_VIDEO_MB, posterFileError, videoFileError } from "./validations/drill";
+import type { Drill } from "./types";
+import { checkDrillForm, drillToForm, EMPTY_DRILL_FORM, type DrillForm } from "./form";
+import { MAX_VIDEO_MB, posterFileError, videoFileError } from "./validation";
 
 const valid: DrillForm = {
   ...EMPTY_DRILL_FORM,

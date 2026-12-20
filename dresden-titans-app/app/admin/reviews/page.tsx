@@ -1,6 +1,6 @@
 import { getReviewBoard } from "@/features/admin/actions/admin";
 import { ReviewBoard } from "@/features/admin/components/ReviewBoard";
-import { ErrorState } from "@/components/drills/ErrorState";
+import { ErrorState } from "@/features/drills/components/ErrorState";
 
 export const metadata = { title: "Drills prüfen | Coaches Vault" };
 

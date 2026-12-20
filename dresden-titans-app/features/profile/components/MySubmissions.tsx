@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getMyDrills } from "@/lib/actions/drills";
+import { getMyDrills } from "@/features/drills/actions/drills";
 import { ReviseDrillButton } from "./ReviseDrillButton";
-import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
+import { DrillStatusBadge } from "@/features/drills/components/DrillStatusBadge";
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
 

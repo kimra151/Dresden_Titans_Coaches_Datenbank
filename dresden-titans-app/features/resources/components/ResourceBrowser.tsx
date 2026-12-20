@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { getResources, type ResourcesResult } from "@/features/resources/actions/resources";
 import { resourcesHref, type ResourceFilters, type Scope } from "@/features/resources/resources";
 import { FOCUS } from "@/features/admin/components/styles";
-import { PageHeader } from "@/components/drills/PageHeader";
+import { PageHeader } from "@/features/drills/components/PageHeader";
 import { ReloadContext, useFresh } from "./fresh";
 import { AddResourceButton } from "./ResourceAdmin";
 import { ResourceFilterBar } from "./ResourceFilters";

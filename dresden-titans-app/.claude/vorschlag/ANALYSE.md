@@ -15,8 +15,8 @@ Grundlage: `projekt-ueberblick.txt` vom 20.12.2026. Inhalte von `.claude/rules`,
 ## 2. Was Tokens kostet oder riskant ist
 
 1. **`.claude/rules/` ohne `paths:`** werden bei jedem Start geladen. → Phase 1b.
-2. **Große Dateien:** `SubmitContentModal.tsx` 843, `PlaylistDetailView.tsx` 662, `FilterBar.tsx` 613, `lib/actions/drills.ts` 509, `AdminContentTable.tsx` 464 Zeilen. → Phasen 2/3.
-3. **Code eines Bereichs auf drei Ordner verteilt:** `components/<bereich>/`, `lib/actions/<bereich>.ts`, `lib/<bereich>-*.ts` plus Sammelordner `lib/validations/`, `lib/types/`. → Ordnerumbau (Abschnitt 3).
+2. **Große Dateien:** `SubmitContentModal.tsx` 843, `PlaylistDetailView.tsx` 662, `FilterBar.tsx` 613, `features/drills/actions/drills.ts` 509, `AdminContentTable.tsx` 464 Zeilen. → Phasen 2/3.
+3. **Code eines Bereichs auf drei Ordner verteilt:** `components/<bereich>/`, `lib/actions/<bereich>.ts`, `lib/<bereich>-*.ts` plus Sammelordner `features/drills/`, `features/drills/`. → Ordnerumbau (Abschnitt 3).
 4. **Prisma-Schema:** eine Datei mit 382 Zeilen, 0 `///`-Beschreibungen, einige veraltete oder widersprüchliche Kommentare. → Abschnitt 4.
 5. **`docs/STATUS.md`** wird sehr oft mitgeändert; Doku nach jeder Aufgabe kostet Output-Tokens. → Phase 0 prüft.
 6. **Next.js-Block** (Doku in node_modules vor dem Schreiben lesen): sinnvoll bei Next 16, kostet Lesevorgänge. Unverändert lassen.
@@ -37,7 +37,7 @@ components/ui/               shadcn, bleibt (components.json zeigt dorthin)
 prisma/schema.prisma + prisma/models/<domäne>.prisma
 ```
 
-Beispiel drills: `components/drills/FilterBar.tsx` → `features/drills/components/FilterBar.tsx`, `lib/actions/drills.ts` → `features/drills/actions/drills.ts`, `lib/drill-search.ts` + Test → `features/drills/search.ts` + `search.test.ts`, `lib/validations/drill.ts` → `features/drills/validation.ts`. Vollständige Liste: `.claude/umzug-plan.json` (137 Dateien, 9 Gruppen).
+Beispiel drills: `features/drills/components/FilterBar.tsx` → `features/drills/components/FilterBar.tsx`, `features/drills/actions/drills.ts` → `features/drills/actions/drills.ts`, `features/drills/search.ts` + Test → `features/drills/search.ts` + `search.test.ts`, `features/drills/validation.ts` → `features/drills/validation.ts`. Vollständige Liste: `.claude/umzug-plan.json` (137 Dateien, 9 Gruppen).
 
 ### Was die Belege sagen und was nicht
 

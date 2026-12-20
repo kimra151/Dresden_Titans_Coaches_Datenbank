@@ -3,12 +3,12 @@
 import { useEffect, useOptimistic, useState, useSyncExternalStore, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { Ban, Check, CheckCircle2, Film, Heart, Share2, Target } from "lucide-react";
 import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
-import { incrementDrillView, setFavorite } from "@/lib/actions/drills";
-import type { Drill } from "@/lib/types/drill";
+import { incrementDrillView, setFavorite } from "@/features/drills/actions/drills";
+import type { Drill } from "@/features/drills/types";
 import { parseRole, ROLE_LABELS } from "@/features/auth/roles";
 import { shareCurrentPage } from "@/lib/share";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
-import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
+import { CustomVideoPlayer } from "@/features/drills/components/video/CustomVideoPlayer";
 import { PlaylistSelector } from "@/features/playlists/components/PlaylistSelector";
 import { LevelBadge } from "./DrillCardParts";
 import { DrillDialog } from "./DrillDialog";

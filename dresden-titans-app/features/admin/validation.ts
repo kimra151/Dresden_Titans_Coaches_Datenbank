@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES } from "@/lib/validations/drill";
+import { CATEGORIES } from "@/features/drills/validation";
 
 export const MAX_ANNOUNCEMENT = 300;
 export const MAX_TEMPLATE = 2000;

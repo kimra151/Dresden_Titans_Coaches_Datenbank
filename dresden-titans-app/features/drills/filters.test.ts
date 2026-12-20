@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drillFiltersToQuery, drillsHref, visiblePages, withSearch } from "./drill-filters";
-import { drillListArgs } from "./drill-search";
-import { drillUrlSchema, getDrillsSchema } from "./validations/drill";
+import { drillFiltersToQuery, drillsHref, visiblePages, withSearch } from "./filters";
+import { drillListArgs } from "./search";
+import { drillUrlSchema, getDrillsSchema } from "./validation";
 
 const parse = (query: string) => drillUrlSchema.parse(Object.fromEntries(new URLSearchParams(query)));
 

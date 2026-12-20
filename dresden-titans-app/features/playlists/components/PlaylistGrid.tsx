@@ -3,8 +3,8 @@
 import { use } from "react";
 import Link from "next/link";
 import { Globe, Lock, Users } from "lucide-react";
-import { EmptyState } from "@/components/drills/EmptyState";
-import { CourtPlaceholder } from "@/components/drills/DrillCardParts";
+import { EmptyState } from "@/features/drills/components/EmptyState";
+import { CourtPlaceholder } from "@/features/drills/components/DrillCardParts";
 import type { getUserPlaylists } from "@/features/playlists/actions/playlists";
 
 interface PlaylistGridProps {

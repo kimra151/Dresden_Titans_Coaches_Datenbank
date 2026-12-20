@@ -1,5 +1,5 @@
 import type { Category, Level } from "@prisma/client";
-import type { DrillSort, Subcategory } from "@/lib/validations/drill";
+import type { DrillSort, Subcategory } from "@/features/drills/validation";
 
 // ═══════════════════════════════════════════════════════════
 // ENUM → LABEL Mapping (für die UI-Anzeige)

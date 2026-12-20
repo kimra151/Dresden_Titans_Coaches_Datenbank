@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drillListArgs, drillSearchSql, searchWords } from "./drill-search";
-import { DRILL_SORTS, getDrillsSchema } from "./validations/drill";
+import { drillListArgs, drillSearchSql, searchWords } from "./search";
+import { DRILL_SORTS, getDrillsSchema } from "./validation";
 
 test("Suchwörter: ohne Doppelte, Platzhalter von LIKE wörtlich", () => {
   assert.deepEqual(searchWords("  Ecke  sprungwurf ecke "), ["ecke", "sprungwurf"]);

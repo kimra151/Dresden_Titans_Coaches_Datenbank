@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Calendar, Clock, Trash2 } from "lucide-react";
 import { deletePracticePlan, type PlanSummary } from "@/features/practice-plans/actions/practice-plans";
 import { formatDay, formatMinutes } from "@/features/practice-plans/training-plan";
-import { EmptyState } from "@/components/drills/EmptyState";
+import { EmptyState } from "@/features/drills/components/EmptyState";
 import { DuplicatePlanButton } from "./DuplicatePlanButton";
 import { FOCUS_RING, ICON_BUTTON, OFFLINE } from "./styles";
 

@@ -12,7 +12,7 @@ import Header from "./Header";
 import { AppSettingsProvider } from "./AppSettingsContext";
 
 // Eigenes Bundle: Die meisten Seitenaufrufe brauchen das Formular nicht
-const SubmitContentModal = dynamic(() => import("./SubmitContentModal"), {
+const SubmitContentModal = dynamic(() => import("../features/drills/components/SubmitContentModal"), {
   ssr: false,
 });
 

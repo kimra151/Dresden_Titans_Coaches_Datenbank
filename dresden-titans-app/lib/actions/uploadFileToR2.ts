@@ -6,8 +6,8 @@ import { actionError, getCurrentUser, isLockedOut, requireUser } from "@/feature
 import { pdfFileError } from "@/features/resources/resources";
 import { getSystemSettings } from "@/features/admin/system-settings";
 import { parseRole, roleHas } from "@/features/auth/roles";
-import { posterFileError, videoFileError } from "@/lib/validations/drill";
-import { MAINTENANCE_MESSAGE } from "@/lib/types/drill";
+import { posterFileError, videoFileError } from "@/features/drills/validation";
+import { MAINTENANCE_MESSAGE } from "@/features/drills/types";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;

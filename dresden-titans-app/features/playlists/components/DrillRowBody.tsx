@@ -1,5 +1,5 @@
 import type { Category, Level } from "@prisma/client";
-import { CourtPlaceholder, LevelBadge } from "@/components/drills/DrillCardParts";
+import { CourtPlaceholder, LevelBadge } from "@/features/drills/components/DrillCardParts";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
 
 interface DrillRowBodyProps {

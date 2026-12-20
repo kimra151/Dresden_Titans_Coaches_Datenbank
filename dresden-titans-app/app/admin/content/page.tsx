@@ -4,8 +4,8 @@ import { getAdminDrills } from "@/features/admin/actions/admin";
 import { contentHref, contentUrlSchema } from "@/features/admin/admin-content";
 import { AdminContentFilters } from "@/features/admin/components/AdminContentFilters";
 import { AdminContentTable } from "@/features/admin/components/AdminContentTable";
-import { ErrorState } from "@/components/drills/ErrorState";
-import { Pagination } from "@/components/drills/Pagination";
+import { ErrorState } from "@/features/drills/components/ErrorState";
+import { Pagination } from "@/features/drills/components/Pagination";
 
 export const metadata = { title: "Inhalte verwalten | Coaches Vault" };
 

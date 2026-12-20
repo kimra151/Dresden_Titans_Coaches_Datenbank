@@ -1,5 +1,5 @@
 import { FolderHeart } from "lucide-react";
-import { PageHeader } from "@/components/drills/PageHeader";
+import { PageHeader } from "@/features/drills/components/PageHeader";
 import { PlaylistSkeleton } from "@/features/playlists/components/PlaylistSkeleton";
 
 // Liegt in der Gruppe (list), damit /playlists/[id] und /playlists/new es nicht erben

@@ -1,8 +1,8 @@
-import { getDrillById } from "@/lib/actions/drills";
-import { DrillDetailModal } from "@/components/drills/DrillDetailModal";
-import { DrillDialog } from "@/components/drills/DrillDialog";
-import { EmptyState } from "@/components/drills/EmptyState";
-import { ErrorState } from "@/components/drills/ErrorState";
+import { getDrillById } from "@/features/drills/actions/drills";
+import { DrillDetailModal } from "@/features/drills/components/DrillDetailModal";
+import { DrillDialog } from "@/features/drills/components/DrillDialog";
+import { EmptyState } from "@/features/drills/components/EmptyState";
+import { ErrorState } from "@/features/drills/components/ErrorState";
 
 export default async function DrillDetailPage({ params }: PageProps<"/drills/[id]">) {
   const { id } = await params;

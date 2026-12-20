@@ -25,9 +25,9 @@ import {
   X,
 } from "lucide-react";
 import type { Category } from "@prisma/client";
-import type { GetCategoryCountsResult } from "@/lib/types/drill";
-import type { DrillFilters } from "@/lib/validations/drill";
-import { drillFiltersToQuery, withSearch } from "@/lib/drill-filters";
+import type { GetCategoryCountsResult } from "@/features/drills/types";
+import type { DrillFilters } from "@/features/drills/validation";
+import { drillFiltersToQuery, withSearch } from "@/features/drills/filters";
 import {
   ALL_CATEGORIES,
   ALL_SUBCATEGORIES,
@@ -36,9 +36,9 @@ import {
   SORT_LABELS,
 } from "@/lib/utils/labels";
 
-import { addRecentSearch } from "@/lib/recent-searches";
-import { presetFilters } from "@/lib/filter-presets";
-import type { SharedPresets } from "@/lib/actions/filter-presets";
+import { addRecentSearch } from "@/features/drills/recent-searches";
+import { presetFilters } from "@/features/drills/filter-presets";
+import type { SharedPresets } from "@/features/drills/actions/filter-presets";
 import { FilterPresets } from "./FilterPresets";
 import { RecentSearches } from "./RecentSearches";
 

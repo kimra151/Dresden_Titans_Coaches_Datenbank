@@ -1,6 +1,6 @@
-import type { getDrills } from "@/lib/actions/drills";
-import { drillsHref } from "@/lib/drill-filters";
-import type { DrillFilters } from "@/lib/validations/drill";
+import type { getDrills } from "@/features/drills/actions/drills";
+import { drillsHref } from "@/features/drills/filters";
+import type { DrillFilters } from "@/features/drills/validation";
 import { DrillCard } from "./DrillCard";
 import { GRID_CLASS, LIST_CLASS } from "./DrillCardParts";
 import { DrillListCard } from "./DrillListCard";

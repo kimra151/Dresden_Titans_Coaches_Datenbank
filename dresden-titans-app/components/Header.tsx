@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { useRole } from "@/features/auth/useRole";
-import { addRecentSearch } from "@/lib/recent-searches";
+import { addRecentSearch } from "@/features/drills/recent-searches";
 import { breadcrumbs, topBar } from "@/lib/breadcrumbs";
 import { Search, Command, ChevronRight, ChevronLeft, Plus, X, CircleUser } from "lucide-react";
 

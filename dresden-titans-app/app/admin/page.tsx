@@ -3,8 +3,8 @@ import { ChartColumn, ClipboardCheck, FolderOpen, Settings, UserPlus, Users, Vid
 import { DASHBOARD_RANGES, dashboardUrlSchema, getAdminDashboard, type Activity } from "@/features/admin/admin-dashboard";
 import { formatDay } from "@/features/practice-plans/training-plan";
 import { ViewsChart } from "@/features/admin/components/ViewsChart";
-import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
-import { ErrorState } from "@/components/drills/ErrorState";
+import { DrillStatusBadge } from "@/features/drills/components/DrillStatusBadge";
+import { ErrorState } from "@/features/drills/components/ErrorState";
 
 export const metadata = { title: "Admin | Coaches Vault" };
 

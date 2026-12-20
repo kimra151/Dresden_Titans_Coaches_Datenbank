@@ -1,12 +1,12 @@
 import { Clock } from "lucide-react";
 import { Suspense } from "react";
-import { getDrillCategoryCounts, getDrills } from "@/lib/actions/drills";
-import { getFilterPresets } from "@/lib/actions/filter-presets";
-import { FilterBar } from "@/components/drills/FilterBar";
-import { DrillGrid } from "@/components/drills/DrillGrid";
-import { DrillGridSkeleton, DrillListSkeleton } from "@/components/drills/skeletons";
-import { PageHeader } from "@/components/drills/PageHeader";
-import { drillUrlSchema } from "@/lib/validations/drill";
+import { getDrillCategoryCounts, getDrills } from "@/features/drills/actions/drills";
+import { getFilterPresets } from "@/features/drills/actions/filter-presets";
+import { FilterBar } from "@/features/drills/components/FilterBar";
+import { DrillGrid } from "@/features/drills/components/DrillGrid";
+import { DrillGridSkeleton, DrillListSkeleton } from "@/features/drills/components/skeletons";
+import { PageHeader } from "@/features/drills/components/PageHeader";
+import { drillUrlSchema } from "@/features/drills/validation";
 
 export default async function DrillsPage({ searchParams }: PageProps<"/drills">) {
   const filters = drillUrlSchema.parse(await searchParams);

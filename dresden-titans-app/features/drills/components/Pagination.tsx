@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { visiblePages } from "@/lib/drill-filters";
+import { visiblePages } from "@/features/drills/filters";
 
 const ITEM =
   "min-w-11 h-11 flex items-center justify-center rounded-xl border text-sm font-bold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";

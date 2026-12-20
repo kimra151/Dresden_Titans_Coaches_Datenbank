@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { CATEGORIES } from "@/lib/validations/drill";
+import { CATEGORIES } from "@/features/drills/validation";
 import { systemSettingsSchema } from "@/features/admin/validation";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
 

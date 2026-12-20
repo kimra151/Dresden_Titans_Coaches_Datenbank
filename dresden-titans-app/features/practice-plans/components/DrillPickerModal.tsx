@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/combobox";
 import { DrillRowBody } from "@/features/playlists/components/DrillRowBody";
 import type { Category, Level } from "@prisma/client";
-import { getDrills } from "@/lib/actions/drills";
-import { defaultSort } from "@/lib/validations/drill";
+import { getDrills } from "@/features/drills/actions/drills";
+import { defaultSort } from "@/features/drills/validation";
 import { getPlaylistWithDrills, getSharedPlaylists, getUserPlaylists } from "@/features/playlists/actions/playlists";
 import { ALL_CATEGORIES, LEVEL_LABELS } from "@/lib/utils/labels";
 import { useAppSettings } from "@/components/AppSettingsContext";

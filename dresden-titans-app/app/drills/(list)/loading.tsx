@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
-import { PageHeader } from "@/components/drills/PageHeader";
-import { DrillGridSkeleton, FilterBarSkeleton } from "@/components/drills/skeletons";
+import { PageHeader } from "@/features/drills/components/PageHeader";
+import { DrillGridSkeleton, FilterBarSkeleton } from "@/features/drills/components/skeletons";
 
 // Liegt in der Gruppe (list), damit /drills/[id] dieses Skeleton nicht erbt.
 // Die Adresse ist hier nicht bekannt, deshalb immer Raster, die Standardansicht.

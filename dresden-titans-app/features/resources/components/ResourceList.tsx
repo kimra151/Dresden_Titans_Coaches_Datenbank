@@ -1,9 +1,9 @@
 import type { ResourcesResult } from "@/features/resources/actions/resources";
 import { resourcesHref, type ResourceFilters, type Scope } from "@/features/resources/resources";
 import type { ResourceKind } from "@prisma/client";
-import { EmptyState } from "@/components/drills/EmptyState";
-import { ErrorState } from "@/components/drills/ErrorState";
-import { GRID_CLASS as GRID } from "@/components/drills/DrillCardParts";
+import { EmptyState } from "@/features/drills/components/EmptyState";
+import { ErrorState } from "@/features/drills/components/ErrorState";
+import { GRID_CLASS as GRID } from "@/features/drills/components/DrillCardParts";
 import { ResourceCard } from "./ResourceCard";
 
 const SECTIONS: { kind: ResourceKind; title: string }[] = [

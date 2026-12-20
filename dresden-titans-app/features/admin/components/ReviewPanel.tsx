@@ -6,7 +6,7 @@ import { CheckCircle2, Hand, Loader2, RotateCcw, Undo2, XCircle } from "lucide-r
 import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
 import { addReviewNote, reviewDrill, type getReviewHistory } from "@/features/admin/actions/admin";
 import { isOpenReview, REVIEW_TEXT_MAX, reviewSchema, type ReviewStatus } from "@/features/admin/review";
-import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
+import { DrillStatusBadge } from "@/features/drills/components/DrillStatusBadge";
 import { OFFLINE } from "./FormDialog";
 import { FIELD, FOCUS } from "./styles";
 

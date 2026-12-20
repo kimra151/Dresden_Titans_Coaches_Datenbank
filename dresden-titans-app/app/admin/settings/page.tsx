@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { CATEGORIES } from "@/lib/validations/drill";
+import { CATEGORIES } from "@/features/drills/validation";
 import { AdminSystemSettings } from "@/features/admin/components/AdminSystemSettings";
 
 export default async function AdminSettingsPage() {

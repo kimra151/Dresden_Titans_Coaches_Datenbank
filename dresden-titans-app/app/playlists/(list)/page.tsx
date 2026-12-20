@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { FolderHeart, Plus } from "lucide-react";
 import { getSharedPlaylists, getUserPlaylists } from "@/features/playlists/actions/playlists";
-import { PageHeader } from "@/components/drills/PageHeader";
+import { PageHeader } from "@/features/drills/components/PageHeader";
 import { PlaylistGrid } from "@/features/playlists/components/PlaylistGrid";
 import { PlaylistSkeleton } from "@/features/playlists/components/PlaylistSkeleton";
 import { PRIMARY } from "@/features/practice-plans/components/styles";

@@ -16,7 +16,7 @@ import {
   type CreateDrillInput,
   type DrillQuery,
   type GetDrillsInput,
-} from "@/lib/validations/drill";
+} from "@/features/drills/validation";
 import type {
   CategoryCounts,
   Drill,
@@ -28,9 +28,9 @@ import type {
   IncrementDrillViewResult,
   PaginatedDrills,
   SetFavoriteResult,
-} from "@/lib/types/drill";
-import { drillListArgs, drillSearchSql, searchStemsSql } from "@/lib/drill-search";
-import { findSnippet, highlightTerms } from "@/lib/highlight";
+} from "@/features/drills/types";
+import { drillListArgs, drillSearchSql, searchStemsSql } from "@/features/drills/search";
+import { findSnippet, highlightTerms } from "@/features/drills/highlight";
 
 // ═══════════════════════════════════════════════════════════
 // HELFER

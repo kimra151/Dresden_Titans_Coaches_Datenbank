@@ -3,7 +3,7 @@ import { BookOpen, Check, Clock, FileText, GraduationCap, Play, Wrench, type Luc
 import type { ResourceKind } from "@prisma/client";
 import type { ResourceItem } from "@/features/resources/actions/resources";
 import { CATEGORY_LABELS, KIND_LABELS, cardTarget, scopeOf } from "@/features/resources/resources";
-import { CARD_CLASS, cardDelay } from "@/components/drills/DrillCardParts";
+import { CARD_CLASS, cardDelay } from "@/features/drills/components/DrillCardParts";
 import { ResourceAdminActions } from "./ResourceAdmin";
 
 export const KIND_ICONS: Record<ResourceKind, LucideIcon> = {

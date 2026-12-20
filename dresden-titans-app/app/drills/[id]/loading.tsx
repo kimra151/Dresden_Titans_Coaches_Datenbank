@@ -1,4 +1,4 @@
-import { DrillDetailSkeleton } from "@/components/drills/skeletons";
+import { DrillDetailSkeleton } from "@/features/drills/components/skeletons";
 
 export default function DrillDetailLoading() {
   return <DrillDetailSkeleton />;

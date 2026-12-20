@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getResource } from "@/features/resources/actions/resources";
 import { scopeOf } from "@/features/resources/resources";
-import { ErrorState } from "@/components/drills/ErrorState";
+import { ErrorState } from "@/features/drills/components/ErrorState";
 import { ResourceDetail } from "@/features/resources/components/ResourceDetail";
 
 export const metadata = { title: "Resources | Coaches Vault" };

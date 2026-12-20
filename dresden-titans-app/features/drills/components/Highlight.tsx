@@ -1,4 +1,4 @@
-import { splitHighlight } from "@/lib/highlight";
+import { splitHighlight } from "@/features/drills/highlight";
 
 /** Text mit markierten Suchbegriffen. React setzt ihn als Text ein, HTML darin bleibt wirkungslos. */
 export function Highlight({ text, terms }: { text?: string | null; terms?: string[] }) {

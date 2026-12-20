@@ -1,4 +1,4 @@
-import { POSTER_TYPE } from "@/lib/validations/drill";
+import { POSTER_TYPE } from "@/features/drills/validation";
 
 const MAX_WIDTH = 1280;
 const TIMEOUT_MS = 10_000;

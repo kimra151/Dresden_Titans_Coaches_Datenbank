@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { MAX_VIDEO_MB } from "@/lib/validations/drill";
+import { MAX_VIDEO_MB } from "@/features/drills/validation";
 
 export interface AppSettings {
   maxVideoMB: number;

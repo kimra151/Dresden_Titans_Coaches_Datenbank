@@ -1,4 +1,4 @@
-import { defaultSort, type DrillFilters } from "@/lib/validations/drill";
+import { defaultSort, type DrillFilters } from "@/features/drills/validation";
 
 /** Baut den Query-String für /drills. Standardwerte fehlen, damit Links kurz bleiben. */
 export function drillFiltersToQuery(filters: DrillFilters): string {

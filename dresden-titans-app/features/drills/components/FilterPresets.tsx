@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { BookmarkPlus, Loader2, X } from "lucide-react";
-import { deleteFilterPreset, saveFilterPreset, type SharedPresets } from "@/lib/actions/filter-presets";
+import { deleteFilterPreset, saveFilterPreset, type SharedPresets } from "@/features/drills/actions/filter-presets";
 import {
   deleteSearch,
   isSameName,
@@ -13,8 +13,8 @@ import {
   saveSearch,
   subscribeSavedSearches,
   type FilterPreset,
-} from "@/lib/filter-presets";
-import type { DrillFilters } from "@/lib/validations/drill";
+} from "@/features/drills/filter-presets";
+import type { DrillFilters } from "@/features/drills/validation";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS, LEVEL_LABELS, SORT_LABELS } from "@/lib/utils/labels";
 import { FIELD, OFFLINE, PRIMARY, SECONDARY } from "@/features/practice-plans/components/styles";
 

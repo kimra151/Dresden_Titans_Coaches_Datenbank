@@ -6,7 +6,7 @@
     {
       "id": "A1",
       "art": "lokal (eine Domäne)",
-      "prompt": "Ziel: <ein Satz>. Ort: <z. B. lib/drill-filters.ts und components/drills/FilterBar.tsx>. Regeln: <Werte, Grenzfälle>. Fertig, wenn: <Beispiele>; pnpm type-check und pnpm test grün. Nicht anfassen: Prisma-Schema.",
+      "prompt": "Ziel: <ein Satz>. Ort: <z. B. features/drills/filters.ts und features/drills/components/FilterBar.tsx>. Regeln: <Werte, Grenzfälle>. Fertig, wenn: <Beispiele>; pnpm type-check und pnpm test grün. Nicht anfassen: Prisma-Schema.",
       "abnahmeDatei": ".claude/vergleich/abnahme/A1.test.ts"
     },
     {

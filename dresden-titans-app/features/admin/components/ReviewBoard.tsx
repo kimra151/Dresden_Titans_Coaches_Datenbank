@@ -8,8 +8,8 @@ import { reviewDrill, type getReviewBoard } from "@/features/admin/actions/admin
 import { contentHref, contentUrlSchema } from "@/features/admin/admin-content";
 import { REVIEW_COLUMN_KEYS, REVIEW_COLUMNS, reviewColumnOf, type ReviewColumn, type ReviewStatus } from "@/features/admin/review";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
-import { DrillAuthorLine, LevelBadge } from "@/components/drills/DrillCardParts";
-import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
+import { DrillAuthorLine, LevelBadge } from "@/features/drills/components/DrillCardParts";
+import { DrillStatusBadge } from "@/features/drills/components/DrillStatusBadge";
 import { OFFLINE } from "./FormDialog";
 import { FOCUS } from "./styles";
 

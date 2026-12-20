@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { History } from "lucide-react";
-import { clearRecentSearches, getRecentSearches } from "@/lib/recent-searches";
+import { clearRecentSearches, getRecentSearches } from "@/features/drills/recent-searches";
 
 const ITEM =
   "min-h-11 rounded-lg px-3 py-2.5 text-left text-sm font-semibold outline-none transition-colors hover:bg-ice focus-visible:ring-[3px] focus-visible:ring-primary/40";

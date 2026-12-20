@@ -6,7 +6,7 @@ import { CATEGORY_LABELS } from "@/lib/utils/labels";
 import { formatDay } from "@/features/practice-plans/training-plan";
 import { AnalyticsPdfButton } from "@/features/admin/components/AnalyticsPdfButton";
 import { FOCUS } from "@/features/admin/components/styles";
-import { ErrorState } from "@/components/drills/ErrorState";
+import { ErrorState } from "@/features/drills/components/ErrorState";
 
 export const metadata = { title: "Auswertung | Coaches Vault" };
 

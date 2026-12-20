@@ -4,18 +4,18 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent, ty
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { AlertCircle, Ban, CheckCircle2, Clock, FileVideo, Plus, Swords, Target, Trash2, UploadCloud, Users, X } from "lucide-react";
-import { createDrill, resubmitDrill } from "@/lib/actions/drills";
+import { createDrill, resubmitDrill } from "@/features/drills/actions/drills";
 import { getUploadTargets } from "@/lib/actions/uploadFileToR2";
-import type { Drill } from "@/lib/types/drill";
-import { checkDrillForm, drillToForm, EMPTY_DRILL_FORM, type DrillForm, type DrillFormData, type DrillFormErrors } from "@/lib/drill-form";
-import { createPoster } from "@/lib/video-poster";
+import type { Drill } from "@/features/drills/types";
+import { checkDrillForm, drillToForm, EMPTY_DRILL_FORM, type DrillForm, type DrillFormData, type DrillFormErrors } from "@/features/drills/form";
+import { createPoster } from "@/features/drills/video-poster";
 import { uploadFile } from "@/lib/upload";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
-import { DRILL_LIMITS, VIDEO_TYPES, videoFileError } from "@/lib/validations/drill";
+import { DRILL_LIMITS, VIDEO_TYPES, videoFileError } from "@/features/drills/validation";
 import { useAppSettings } from "@/components/AppSettingsContext";
-import { LevelBadge } from "@/components/drills/DrillCardParts";
-import { DrillTabs, InfoBox, MetaBadge } from "@/components/drills/DrillDetailModal";
-import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
+import { LevelBadge } from "@/features/drills/components/DrillCardParts";
+import { DrillTabs, InfoBox, MetaBadge } from "@/features/drills/components/DrillDetailModal";
+import { CustomVideoPlayer } from "@/features/drills/components/video/CustomVideoPlayer";
 
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";
 const LABEL = "block text-sm font-bold text-navy";

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { drillFiltersToQuery } from "@/lib/drill-filters";
-import { drillUrlSchema, type DrillFilters } from "@/lib/validations/drill";
+import { drillFiltersToQuery } from "@/features/drills/filters";
+import { drillUrlSchema, type DrillFilters } from "@/features/drills/validation";
 
 export const PRESET_NAME_MAX = 40;
 /** Gilt für die eigenen Suchen und für die Schnellfilter jeweils einzeln */

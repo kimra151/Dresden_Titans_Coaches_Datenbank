@@ -3,8 +3,8 @@ import { usersHref, usersUrlSchema } from "@/features/admin/admin-users";
 import { AdminInvitations } from "@/features/admin/components/AdminInvitations";
 import { AdminUserFilters } from "@/features/admin/components/AdminUserFilters";
 import { AdminUserTable } from "@/features/admin/components/AdminUserTable";
-import { ErrorState } from "@/components/drills/ErrorState";
-import { Pagination } from "@/components/drills/Pagination";
+import { ErrorState } from "@/features/drills/components/ErrorState";
+import { Pagination } from "@/features/drills/components/Pagination";
 
 export const metadata = { title: "Coaches & Rollen | Coaches Vault" };
 

@@ -56,7 +56,7 @@ import {
 import { createPracticePlanFromPlaylist } from "@/features/practice-plans/actions/practice-plans";
 import { shareCurrentPage } from "@/lib/share";
 import { formatMinutes } from "@/features/practice-plans/training-plan";
-import { EmptyState } from "@/components/drills/EmptyState";
+import { EmptyState } from "@/features/drills/components/EmptyState";
 import {
   DANGER,
   FIELD,

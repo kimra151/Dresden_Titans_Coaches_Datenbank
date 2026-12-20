@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Play, Clock } from "lucide-react";
 import type { Level } from "@prisma/client"; // type-only → nichts im Bundle
-import type { DrillListItem } from "@/lib/types/drill";
+import type { DrillListItem } from "@/features/drills/types";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
 
 // Gemeinsame Bausteine von DrillCard (Raster) und DrillListCard (Liste)

@@ -1,5 +1,5 @@
-import type { Drill } from "@/lib/types/drill";
-import { createDrillSchema, SUBCATEGORIES, type CreateDrillInput, type Subcategory } from "@/lib/validations/drill";
+import type { Drill } from "@/features/drills/types";
+import { createDrillSchema, SUBCATEGORIES, type CreateDrillInput, type Subcategory } from "@/features/drills/validation";
 
 /** Eingaben im Formular „Drill einreichen“. Alles Text, so wie es in den Feldern steht. */
 export interface DrillForm {

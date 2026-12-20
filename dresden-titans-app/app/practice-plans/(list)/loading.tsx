@@ -1,5 +1,5 @@
 import { CalendarDays } from "lucide-react";
-import { PageHeader } from "@/components/drills/PageHeader";
+import { PageHeader } from "@/features/drills/components/PageHeader";
 import { PlanListSkeleton } from "@/features/practice-plans/components/PlanListSkeleton";
 
 // Liegt in der Gruppe (list), damit /practice-plans/[id] und /new es nicht erben.

@@ -13,8 +13,8 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 | Bereich | Seiten | Komponenten | Server Actions | Logik in `lib/` |
 |---|---|---|---|---|
 | Startseite | `app/page.tsx` (teils noch Beispieldaten) | – | `practice-plans.ts` | `training-plan` |
-| Drill-Bibliothek | `app/drills/(list)` | `components/drills/` (`FilterBar`, `DrillGrid`) | `drills.ts`, `filter-presets.ts` | `drill-search`, `drill-filters`, `filter-presets`, `highlight`, `recent-searches` |
-| Drill ansehen | `app/drills/[id]`, als Overlay `app/drills/@modal` | `DrillDetailModal`, `DrillDialog`, `components/video/CustomVideoPlayer` | `drills.ts` | – |
+| Drill-Bibliothek | `app/drills/(list)` | `features/drills/components/` (`FilterBar`, `DrillGrid`) | `drills.ts`, `filter-presets.ts` | `drill-search`, `drill-filters`, `filter-presets`, `highlight`, `recent-searches` |
+| Drill ansehen | `app/drills/[id]`, als Overlay `app/drills/@modal` | `DrillDetailModal`, `DrillDialog`, `features/drills/components/video/CustomVideoPlayer` | `drills.ts` | – |
 | Drill einreichen | Formular in `AppShell` | `components/SubmitContentModal` | `drills.ts`, `uploadFileToR2.ts` | `drill-form`, `validations/drill`, `r2`, `video-poster` |
 | Resources, Fortbildungen | `app/resources`, `app/masterclasses` (je mit `(list)` und `[id]`) | `features/resources/components/` (`ResourcePage`, `ResourceBrowser`, `ResourceCard`, `ResourceForm`, `fresh.ts` zum Nachladen) | `resources.ts`, `uploadFileToR2.ts` (`getPdfUploadTarget`) | `resources`, `upload` (Browser) |
 | Playlists | `app/playlists` | `features/playlists/components/` | `playlists.ts` | `playlist-access`, `playlist-order`, `share` |
@@ -45,7 +45,7 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` 
 ## Wo was hinkommt
 - Neue Seite: `app/<bereich>/page.tsx`, ist automatisch geschützt
 - Neue Aktion: `lib/actions/<bereich>.ts`, beginnt mit `requireUser()`. Wer `getCurrentUser()` nutzt, muss den Wartungsmodus mit `isLockedOut()` selbst prüfen
-- Prüfregeln: `lib/validations/`; reine Logik: `lib/<thema>.ts` mit Test `lib/<thema>.test.ts` (nur dort sucht `pnpm test`)
+- Prüfregeln: `features/drills/`; reine Logik: `lib/<thema>.ts` mit Test `lib/<thema>.test.ts` (nur dort sucht `pnpm test`)
 - Browser-Abläufe: `e2e/<thema>.e2e.ts`, Regeln in `.claude/rules/tests.md`
 - Farben, Schrift, Abstände, Seitenbreite, Fokusring: `docs/DESIGN.md`
 - Entscheidungen: `docs/decisions/`; Details je Karte: `docs/KARTEN.md`
@@ -56,7 +56,7 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` 
 ## Ordnung halten
 - Ein Bereich heißt überall gleich: `app/playlists`, `features/playlists/components/`, `features/playlists/actions/playlists.ts`. Nur bereichsübergreifende Komponenten liegen direkt in `components/`, Bausteine aus shadcn/ui in `components/ui/`.
 - Der Dateiname sagt, was drin ist. Importe immer über `@/`.
-- Ab etwa 300 Zeilen beim nächsten Umbau teilen, nicht auf Vorrat. Kandidaten: `SubmitContentModal` (gehört nach `components/drills/`), `FilterBar`, `lib/actions/drills.ts`, `PlaylistDetailView`.
+- Ab etwa 300 Zeilen beim nächsten Umbau teilen, nicht auf Vorrat. Kandidaten: `SubmitContentModal` (gehört nach `features/drills/components/`), `FilterBar`, `features/drills/actions/drills.ts`, `PlaylistDetailView`.
 - Keine Testseiten in `app/`, jede wird eine echte Adresse. Ersetzter Code wird gelöscht, Git bewahrt ihn auf.
 - Jede Information hat einen Ort: Struktur hier, Stand in `docs/STATUS.md`, Fehler in `docs/PROBLEME.md`, Gründe in `docs/decisions/`, Überholtes in `docs/archiv/`.
 

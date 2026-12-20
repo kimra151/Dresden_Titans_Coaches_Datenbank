@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { roleHas, parseRole, type Permission } from '@/features/auth/roles';
 import { parseTeam } from '@/features/profile/profile';
 import { getSystemSettings } from '@/features/admin/system-settings';
-import { MAINTENANCE_MESSAGE } from '@/lib/types/drill';
+import { MAINTENANCE_MESSAGE } from '@/features/drills/types';
 import type { User } from '@prisma/client';
 
 /** Angemeldeter, nicht gesperrter User – sonst null. */

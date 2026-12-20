@@ -1,7 +1,7 @@
 "use server";
 
 import { actionError, requireUser } from "@/features/auth/auth";
-import { filterPresetSchema, MAX_PRESETS, type FilterPreset } from "@/lib/filter-presets";
+import { filterPresetSchema, MAX_PRESETS, type FilterPreset } from "@/features/drills/filter-presets";
 import { prisma } from "@/lib/prisma";
 import { parseRole, roleHas } from "@/features/auth/roles";
 import { idSchema } from "@/features/practice-plans/validation";
