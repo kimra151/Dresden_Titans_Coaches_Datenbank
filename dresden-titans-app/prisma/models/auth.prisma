@@ -1,0 +1,37 @@
+// Domäne: auth (Benutzer, Rollen, Clerk-Anbindung)
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+/// Benutzer, angelegt und aktualisiert aus Clerk (Webhook und lib/auth.ts).
+model User {
+  id          String     @id @default(cuid())
+  /// ID des Clerk-Accounts; Verbindung zu Clerk.
+  clerkId     String     @unique
+  /// E-Mail aus Clerk. Optional, weil ältere Einträge und Clerk-Accounts ohne Mail NULL haben.
+  /// Zwei Clerk-Accounts mit derselben Mail lösen beim Anlegen einen Unique-Fehler aus.
+  email       String?    @unique
+  name        String
+  /// Rolle als Kopie aus den Clerk-Metadaten. Erlaubte Werte: JUGENDCOACH, COACH, HEADCOACH, ADMIN (ROLES in lib/roles.ts).
+  role        String
+  /// Team als Kopie aus den Clerk-Metadaten; entscheidet über Team-Playlists.
+  team        String?
+  avatar      String?
+  /// BANNED sperrt den Zugang.
+  status      UserStatus @default(ACTIVE)
+  /// Letzter Tag mit Aktivität, gesetzt in lib/auth.ts.
+  lastLoginAt DateTime?
+
+  drills        Drill[]
+  playlists     Playlist[]
+  practicePlans PracticePlan[]
+  drillViews    DrillView[]
+  favorites     Favorite[]
+  drillReviews  DrillReview[]
+  resourcesSeen ResourceSeen[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

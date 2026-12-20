@@ -1,0 +1,56 @@
+// Domäne: practice-plans (Trainingspläne)
+
+/// Trainingsplan (in docs/KARTEN.md "TrainingPlan"). Mit Datum ist er eine Trainingseinheit im Kalender.
+model PracticePlan {
+  id          String    @id @default(cuid())
+  title       String
+  team        String?
+  /// Tag als Mitternacht UTC.
+  date        DateTime?
+  /// Ortszeit der Halle als "HH:MM".
+  startTime   String    @default("18:00")
+  /// Freitext, z. B. "ca 10-16".
+  playerCount String?
+  /// Freitext, z. B. "1".
+  courtCount  String?
+  /// Freitext, z. B. "90+30".
+  duration    String?
+  /// Schwerpunkt, z. B. "Pässe aus Dribble".
+  theme       String?
+  notes       String?
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  items PracticePlanItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+}
+
+/// Eintrag eines Trainingsplans: ein Drill aus der Bibliothek oder freier Text.
+model PracticePlanItem {
+  id     String       @id @default(cuid())
+  planId String
+  plan   PracticePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  /// Optionaler Drill. SetNull: Wird der Drill gelöscht, bleibt der Eintrag mit den eigenen Feldern erhalten.
+  drillId String?
+  drill   Drill?  @relation(fields: [drillId], references: [id], onDelete: SetNull)
+
+  /// Bei einem Drill: dessen Titel vom letzten Speichern, damit der Eintrag nach dem Löschen nicht namenlos ist.
+  customTitle String?
+  customSetup String?
+  customCues  String?
+
+  /// Minuten.
+  duration Int
+  /// Position im Plan.
+  order    Int
+
+  @@index([planId, order])
+  // Ohne ihn liest das Löschen eines Drills (SetNull) die ganze Tabelle
+  @@index([drillId])
+}

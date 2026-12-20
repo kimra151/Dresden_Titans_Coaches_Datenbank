@@ -1,0 +1,195 @@
+// Domäne: drills (Bibliothek, Prüfung, Suche, Favoriten, Aufrufe)
+
+/// Fachliche Kategorie eines Drills. Ob eine Kategorie aktiv ist, steht in CategoryConfig.
+enum Category {
+  SHOOTING
+  FINISHING
+  BALLHANDLING
+  DEFENSE
+  ATHLETICS
+  TEAM_OFFENSE
+  TEAM_DEFENSE
+}
+
+enum Level {
+  U10_U12
+  U13_U14
+  JBBL
+  NBBL
+  PRO
+  ALL
+}
+
+/// Prüfstatus. Nur APPROVED und nicht gelöschte Drills erscheinen in der Bibliothek.
+enum DrillStatus {
+  DRAFT
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  REVISION_REQUESTED
+}
+
+/// Übung der Drill-Bibliothek, von Coaches eingereicht und von Admins geprüft.
+model Drill {
+  id       String      @id @default(cuid())
+  title    String
+  category Category
+  level    Level
+
+  status DrillStatus @default(PENDING)
+  /// Aufrufzähler; einzelne Aufrufe stehen in DrillView.
+  views  Int         @default(0)
+
+  /// Letzte Rückmeldung an den Autor. Der vollständige Verlauf steht in DrillReview.
+  adminComment String?
+
+  /// Gesetzt = Drill liegt im Papierkorb. Abfragen der Bibliothek filtern auf deletedAt = null.
+  deletedAt DateTime?
+
+  /// Taktische Spielformen, z. B. "1v1", "2v2".
+  subcategories String[]
+
+  /// Dauer in ganzen Minuten (1 bis 240, siehe DRILL_LIMITS in lib/validations/drill.ts).
+  duration    Int
+  /// Spielerzahl als Freitext, z. B. "ca 10-16" oder "2+".
+  players     String
+  /// Zweck des Drills ("Wofür").
+  objective   String
+  /// Ausführliche Beschreibung, optional.
+  description String?
+
+  videoUrl    String
+  posterImage String?
+
+  /// Ablauf ("Aufbau/Wie"). Bewusst Array statt Tabelle: wird immer komplett geladen, Reihenfolge = Array (docs/decisions/0005).
+  execution   String[]
+  /// Coaching-Punkte ("Cues, TPs"), Array wie execution.
+  keyPoints   String[]
+  /// Einschränkungen, z. B. "No Dribble Tag".
+  constraints String?
+
+  /// Generierte Spalte für die Volltextsuche. Inhalt und Gewichtung stehen in der Migration volltextsuche.
+  /// Postgres füllt sie; Prisma liest und schreibt sie nie.
+  searchVector Unsupported("tsvector")? @default(dbgenerated())
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  playlists         PlaylistDrill[]
+  practicePlanItems PracticePlanItem[]
+  mistakes          Mistake[]
+  tags              DrillTag[]
+  viewEvents        DrillView[]
+  favorites         Favorite[]
+  reviews           DrillReview[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([level])
+  @@index([authorId])
+  @@index([createdAt])
+  // GIN statt B-Tree: has/hasSome übersetzen zu Postgres-Array-Operatoren (@>, &&), die ein B-Tree nicht abdeckt.
+  @@index([subcategories], type: Gin)
+  @@index([category, deletedAt])
+  // Bibliothek: freigegeben, nicht gelöscht, neueste zuerst
+  @@index([status, deletedAt, createdAt(sort: Desc)])
+  // Volltextsuche: Wortstämme und Relevanz
+  @@index([searchVector], type: Gin)
+  // Trigramme finden Wortteile ("wurf" in "Sprungwurf"), die tsvector nicht kennt. Braucht die Extension pg_trgm.
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([objective(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+/// Prüfverlauf: Statuswechsel und interne Notizen, nur für Admins sichtbar.
+model DrillReview {
+  id        String       @id @default(cuid())
+  drillId   String
+  drill     Drill        @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  /// SetNull: Der Verlauf bleibt, auch wenn der Account gelöscht wird.
+  authorId  String?
+  author    User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  /// Neuer Status; leer bei einer reinen Notiz.
+  status    DrillStatus?
+  /// Rückmeldung an den Coach oder Text der Notiz.
+  comment   String?
+  createdAt DateTime     @default(now())
+
+  @@index([drillId, createdAt])
+  @@index([authorId])
+}
+
+/// Typischer Fehler mit Korrektur, mehrere pro Drill.
+model Mistake {
+  id      String  @id @default(cuid())
+  drillId String
+  drill   Drill   @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  order   Int     @default(0)
+  error   String
+  fix     String?
+
+  @@index([drillId, order])
+}
+
+model Tag {
+  id     String     @id @default(cuid())
+  name   String     @unique
+  drills DrillTag[]
+}
+
+model DrillTag {
+  drillId String
+  drill   Drill  @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  tagId   String
+  tag     Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([drillId, tagId])
+  @@index([tagId])
+}
+
+model Favorite {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drillId   String
+  drill     Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, drillId])
+  @@index([drillId])
+}
+
+/// Einzelner Aufruf eines Drills (für Statistiken).
+model DrillView {
+  id        String   @id @default(cuid())
+  drillId   String
+  drill     Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  /// SetNull: Aufrufe zählen weiter, auch wenn der Account gelöscht wird.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([drillId, createdAt])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+/// Schnellfilter der Bibliothek, vom Admin für alle Coaches angelegt.
+/// Eigene Suchen der Coaches liegen nur im Browser (Filter-Presets-Logik der Domäne drills).
+model FilterPreset {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  /// Query-String wie in der Adresse von /drills, ohne Seite und Ansicht.
+  query     String
+  createdAt DateTime @default(now())
+}
+
+/// Aktiv/Inaktiv-Schalter und Anzeigename je Category-Wert.
+model CategoryConfig {
+  id       String  @id @default(cuid())
+  /// Name des Category-Enum-Werts, z. B. "SHOOTING".
+  key      String  @unique
+  label    String
+  isActive Boolean @default(true)
+}

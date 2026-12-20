@@ -50,7 +50,7 @@ model Drill {
   /// Taktische Spielformen, z. B. "1v1", "2v2".
   subcategories String[]
 
-  /// Dauer als Zahl. PRÜFEN: Einheit (vermutlich Minuten) gegen Formular und Validierung bestätigen.
+  /// Dauer in ganzen Minuten (1 bis 240, siehe DRILL_LIMITS in lib/validations/drill.ts).
   duration    Int
   /// Spielerzahl als Freitext, z. B. "ca 10-16" oder "2+".
   players     String

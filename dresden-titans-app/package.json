@@ -38,6 +38,9 @@
     "umzug": "node .claude/scripts/umzug.mjs",
     "umzug:pruefen": "node .claude/scripts/umzug.mjs --pruefen"
   },
+  "prisma": {
+    "schema": "prisma"
+  },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1092.0",
     "@aws-sdk/s3-request-presigner": "^3.1092.0",

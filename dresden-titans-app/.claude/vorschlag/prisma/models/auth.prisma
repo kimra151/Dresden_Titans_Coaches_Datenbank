@@ -14,7 +14,7 @@ model User {
   /// Zwei Clerk-Accounts mit derselben Mail lösen beim Anlegen einen Unique-Fehler aus.
   email       String?    @unique
   name        String
-  /// Rolle als Kopie aus den Clerk-Metadaten. Erlaubte Werte: siehe Rollen-Logik (lib/roles.ts).
+  /// Rolle als Kopie aus den Clerk-Metadaten. Erlaubte Werte: JUGENDCOACH, COACH, HEADCOACH, ADMIN (ROLES in lib/roles.ts).
   role        String
   /// Team als Kopie aus den Clerk-Metadaten; entscheidet über Team-Playlists.
   team        String?
