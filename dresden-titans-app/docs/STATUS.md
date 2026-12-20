@@ -4,7 +4,7 @@ Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt a
 
 ## In Arbeit
 
-- **Phase U0 (Umbau vorbereiten) fertig, nicht committet**: `package.json` `test` auf `test-waehrend-umbau` (103 Tests wie vorher), Schichten-Regeln in `eslint.config.mjs`, `umzug --pruefen` ignoriert `.claude/`. Alle 9 Gruppen im Dry-Run ohne Warnungen, Plan deckt alle 137 Dateien (außer `components/ui/`). check.sh grün. Nächster Schritt: U1 `resources`.
+- **Umbau: U0 bis U3 fertig.** U0 uncommittet-Stand ist in `bb37c31` aufgegangen; U1 `resources` (54b16b2), U2 `profile` (3339361), U3 `auth` (47c46c9), check.sh jeweils grün. `package.json` `test` steht noch auf `test-waehrend-umbau`. Nächster Schritt: U4 `practice-plans`, danach playlists, admin, drills, shell, shared, U10 (Reihenfolge und Prompts: `.claude/vorschlag/PROMPTS.md`). Nach jeder Gruppe Dev-Server starten und betroffene Seiten öffnen; für U1 bis U3 noch nicht geschehen.
 - **Vor U-shared beachten**: `.claude/scripts/testumgebung.sh:47` mappt `@/lib/mail` auf den Stub, nach dem Umzug `@/shared/lib/mail`. `.claude/testumgebung/stub/mail.ts` importiert `../../lib/mail` (schon jetzt falscher Pfad).
 
 - Claude-Setup sparsam eingestellt (außerhalb von Git): Sonnet Standard, Fenster 160.000, 20 Skills aus in `.claude/settings.local.json` und `~/.claude/settings.json`. Die App hat solche Werte einmal zurückgesetzt: nach `/clear` mit `claude -p "/context"` prüfen. Opus-Regel in `.claude/rules/claude-workflow.md` ist noch nicht committet.
