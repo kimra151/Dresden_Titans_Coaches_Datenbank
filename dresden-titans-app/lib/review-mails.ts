@@ -3,7 +3,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import type { DrillStatus } from "@prisma/client";
 import { sendMails } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
-import { parseNotifications, type NotificationKey } from "@/lib/profile";
+import { parseNotifications, type NotificationKey } from "@/features/profile/profile";
 import { decisionMailText } from "@/lib/review";
 
 // Bewusst keine Server Actions: Sonst könnte jeder Login Mails auslösen.

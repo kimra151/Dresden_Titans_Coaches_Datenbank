@@ -6,7 +6,7 @@ import type { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { parseTeam } from "@/lib/profile";
+import { parseTeam } from "@/features/profile/profile";
 import { parseRole } from "@/lib/roles";
 import {
   INVITE_DAYS,

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { visiblePlaylistWhere } from "./playlist-access";
 import { mergeOrder } from "./playlist-order";
-import { parseTeam } from "./profile";
+import { parseTeam } from "../features/profile/profile";
 import { createPlaylistSchema, createPracticePlanSchema, idSchema, updatePlaylistSchema, updatePracticePlanSchema } from "./validations/training";
 
 test("IDs: keine Prisma-Filter, nichts Leeres", () => {

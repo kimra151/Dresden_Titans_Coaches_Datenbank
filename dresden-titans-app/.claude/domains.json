@@ -72,10 +72,10 @@
     "profile": [
       "features/profile/",
       "app/profile/",
-      "components/profile/",
-      "lib/actions/profile.ts",
-      "lib/profile.ts",
-      "lib/profile.test.ts"
+      "features/profile/components/",
+      "features/profile/actions/profile.ts",
+      "features/profile/profile.ts",
+      "features/profile/profile.test.ts"
     ],
     "drills": [
       "features/drills/",

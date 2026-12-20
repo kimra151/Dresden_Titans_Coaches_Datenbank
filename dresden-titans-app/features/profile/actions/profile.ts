@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { clerkClient } from "@clerk/nextjs/server";
 import { actionError, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { avatarError, NOTIFICATIONS, parseTeam, profileSchema, type NotificationKey } from "@/lib/profile";
+import { avatarError, NOTIFICATIONS, parseTeam, profileSchema, type NotificationKey } from "@/features/profile/profile";
 
 // Alle Actions ändern nur den angemeldeten User, nie eine übergebene ID.
 // Clerk zuerst, dann die DB: Der Webhook überschreibt die DB mit den Clerk-Werten.

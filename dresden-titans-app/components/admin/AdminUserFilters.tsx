@@ -1,7 +1,7 @@
 "use client";
 
 import { NO_TEAM, USER_STATUS_LABELS, usersHref, usersUrlSchema, type UserFilters } from "@/lib/admin-users";
-import { TEAMS } from "@/lib/profile";
+import { TEAMS } from "@/features/profile/profile";
 import { ROLE_LABELS } from "@/lib/roles";
 import { AdminFilters } from "./AdminFilters";
 

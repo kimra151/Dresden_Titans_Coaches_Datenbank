@@ -1,8 +1,8 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { updateNotification } from "@/lib/actions/profile";
-import { NOTIFICATIONS, type NotificationKey } from "@/lib/profile";
+import { updateNotification } from "@/features/profile/actions/profile";
+import { NOTIFICATIONS, type NotificationKey } from "@/features/profile/profile";
 
 export function NotificationSettings({ settings, isAdmin }: { settings: Record<NotificationKey, boolean>; isAdmin: boolean }) {
   // Fällt bei einem Fehler von selbst auf den gespeicherten Stand zurück

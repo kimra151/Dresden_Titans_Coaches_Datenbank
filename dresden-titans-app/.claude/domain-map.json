@@ -413,31 +413,14 @@
   "profile": {
    "dateien": [
     "app/profile/page.tsx",
-    "components/profile/MySubmissions.tsx",
-    "components/profile/NotificationSettings.tsx",
-    "components/profile/ProfileForm.tsx",
-    "components/profile/ReviseDrillButton.tsx",
-    "lib/actions/profile.ts",
-    "lib/profile.ts"
+    "features/profile/actions/profile.ts",
+    "features/profile/components/MySubmissions.tsx",
+    "features/profile/components/NotificationSettings.tsx",
+    "features/profile/components/ProfileForm.tsx",
+    "features/profile/components/ReviseDrillButton.tsx",
+    "features/profile/profile.ts"
    ],
-   "exporte": {
-    "lib/actions/profile.ts": [
-     "type ProfileResult",
-     "updateAvatar",
-     "updateNotification",
-     "updateProfile"
-    ],
-    "lib/profile.ts": [
-     "AVATAR_ACCEPT",
-     "NOTIFICATIONS",
-     "TEAMS",
-     "avatarError",
-     "parseNotifications",
-     "parseTeam",
-     "profileSchema",
-     "type NotificationKey"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "auth",
     "drills"
@@ -450,9 +433,9 @@
     "User"
    ],
    "tests": [
-    "lib/profile.test.ts"
+    "features/profile/profile.test.ts"
    ],
-   "testBefehl": "pnpm exec tsx --test lib/profile.test.ts"
+   "testBefehl": "pnpm exec tsx --test features/profile/profile.test.ts"
   },
   "drills": {
    "dateien": [

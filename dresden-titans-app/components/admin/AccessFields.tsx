@@ -1,4 +1,4 @@
-import { TEAMS } from "@/lib/profile";
+import { TEAMS } from "@/features/profile/profile";
 import { ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
 import { FIELD } from "./styles";
 

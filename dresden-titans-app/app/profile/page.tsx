@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getCurrentUser, isLockedOut } from "@/lib/auth";
-import { parseNotifications } from "@/lib/profile";
+import { parseNotifications } from "@/features/profile/profile";
 import { parseRole, ROLE_LABELS } from "@/lib/roles";
-import { MySubmissions } from "@/components/profile/MySubmissions";
-import { NotificationSettings } from "@/components/profile/NotificationSettings";
-import { ProfileForm } from "@/components/profile/ProfileForm";
+import { MySubmissions } from "@/features/profile/components/MySubmissions";
+import { NotificationSettings } from "@/features/profile/components/NotificationSettings";
+import { ProfileForm } from "@/features/profile/components/ProfileForm";
 
 export const metadata = { title: "Mein Profil | Coaches Vault" };
 
