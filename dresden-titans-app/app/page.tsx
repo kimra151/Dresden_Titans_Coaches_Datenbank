@@ -1,7 +1,7 @@
 import { Play, PlusCircle, ChevronRight, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { getPracticePlans } from '@/lib/actions/practice-plans';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser } from '@/features/auth/auth';
 import { addDays, formatDay, today, upcomingPlans } from '@/lib/training-plan';
 
 // --- Beispieldaten für Playlisten, Masterclass und neue Übungen, noch nicht angebunden ---

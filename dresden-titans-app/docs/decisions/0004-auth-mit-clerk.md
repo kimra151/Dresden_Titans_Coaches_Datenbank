@@ -9,8 +9,8 @@ Die App braucht Login, Sitzungen, vier Rollen, Routenschutz und Passwort-Reset. 
 Clerk. Passwort-Reset, Einladungen, Sperren und das Beenden von Sitzungen sind enthalten. Mit NextAuth.js müssten wir Passwörter, Reset-Mails und Einladungen selbst bauen und absichern.
 
 - `proxy.ts` schützt alle Seiten außer Login, Registrierung und Webhook.
-- Jede Server Action prüft zusätzlich selbst mit `requireUser()` aus `lib/auth.ts`.
-- Rollen und Rechte stehen in `lib/roles.ts`. Maßgeblich ist `publicMetadata.role` in Clerk; der Webhook überträgt sie in die Datenbank, gegen die der Server prüft.
+- Jede Server Action prüft zusätzlich selbst mit `requireUser()` aus `features/auth/auth.ts`.
+- Rollen und Rechte stehen in `features/auth/roles.ts`. Maßgeblich ist `publicMetadata.role` in Clerk; der Webhook überträgt sie in die Datenbank, gegen die der Server prüft.
 - Das Team steht nur in den Clerk-Metadaten. Coaches ändern es selbst im Profil, also keine Rechte daran knüpfen.
 - Die Benachrichtigungs-Einstellungen stehen in `privateMetadata.notifications`; ohne Eintrag sind sie an.
 - Die eigene Rolle zeigt das Profil nur an; ändern können sie nur Admins.

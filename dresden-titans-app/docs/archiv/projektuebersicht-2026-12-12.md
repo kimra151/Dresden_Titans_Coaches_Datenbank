@@ -182,12 +182,12 @@ Rollen: `JUGENDCOACH`, `COACH`, `HEADCOACH`, `ADMIN`. Der Admin-Bereich prüft d
 |---|---|---|
 | `app/sign-in/…/page.tsx` | Anmeldeseite | `SignInPage` |
 | `app/sign-up/…/page.tsx` | Registrierung | `SignUpPage` |
-| `components/auth/AuthHero.tsx` | Werbetext neben dem Formular | `AuthHero` |
+| `features/auth/components/AuthHero.tsx` | Werbetext neben dem Formular | `AuthHero` |
 | `app/middleware.ts` | Sollte Seiten schützen (falscher Ort, Problem 2) | `clerkMiddleware`, `isProtectedRoute` |
 | `api/webhooks/clerk/route.ts` | Sollte Clerk-Benutzer in die DB übernehmen (falscher Ort, Problem 8) | `POST`, `displayName` |
-| `lib/roles.ts` | Rollen und Rechte (Upload, Löschen, Rollen vergeben) | `parseRole`, `roleHas`, `PERMISSIONS` |
-| `lib/auth.ts` | Aktuellen Benutzer holen. **Wird nirgends importiert** | `getCurrentUser`, `hasPermission` |
-| `app/hooks/useRole.ts` | Rolle im Browser. **Wird nirgends benutzt** | `useRole` |
+| `features/auth/roles.ts` | Rollen und Rechte (Upload, Löschen, Rollen vergeben) | `parseRole`, `roleHas`, `PERMISSIONS` |
+| `features/auth/auth.ts` | Aktuellen Benutzer holen. **Wird nirgends importiert** | `getCurrentUser`, `hasPermission` |
+| `features/auth/useRole.ts` | Rolle im Browser. **Wird nirgends benutzt** | `useRole` |
 
 Die Rechte aus `roles.ts` werden beim Hochladen und Löschen noch nicht geprüft.
 

@@ -3,34 +3,16 @@
   "auth": {
    "dateien": [
     "app/api/webhooks/clerk/route.ts",
-    "app/hooks/useRole.ts",
     "app/sign-in/[[...sign-in]]/page.tsx",
     "app/sign-up/[[...sign-up]]/page.tsx",
-    "components/auth/AuthHero.tsx",
-    "components/auth/titansAppearance.ts",
-    "lib/auth.ts",
-    "lib/roles.ts",
+    "features/auth/auth.ts",
+    "features/auth/components/AuthHero.tsx",
+    "features/auth/components/titansAppearance.ts",
+    "features/auth/roles.ts",
+    "features/auth/useRole.ts",
     "proxy.ts"
    ],
-   "exporte": {
-    "lib/auth.ts": [
-     "actionError",
-     "authErrorMessage",
-     "getCurrentUser",
-     "isLockedOut",
-     "requireUser"
-    ],
-    "lib/roles.ts": [
-     "DEFAULT_ROLE",
-     "PERMISSIONS",
-     "ROLES",
-     "ROLE_LABELS",
-     "parseRole",
-     "roleHas",
-     "type Permission",
-     "type Role"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "admin",
     "drills",
@@ -50,9 +32,9 @@
     "User"
    ],
    "tests": [
-    "lib/roles.test.ts"
+    "features/auth/roles.test.ts"
    ],
-   "testBefehl": "pnpm exec tsx --test lib/roles.test.ts"
+   "testBefehl": "pnpm exec tsx --test features/auth/roles.test.ts"
   },
   "admin": {
    "dateien": [

@@ -1,9 +1,9 @@
 "use server";
 
-import { actionError, requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/features/auth/auth";
 import { filterPresetSchema, MAX_PRESETS, type FilterPreset } from "@/lib/filter-presets";
 import { prisma } from "@/lib/prisma";
-import { parseRole, roleHas } from "@/lib/roles";
+import { parseRole, roleHas } from "@/features/auth/roles";
 import { idSchema } from "@/lib/validations/training";
 
 export interface SharedPresets {

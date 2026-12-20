@@ -1,7 +1,7 @@
 'use client';
 
 import { useUser } from '@clerk/nextjs';
-import { parseRole, roleHas, type Permission } from '@/lib/roles';
+import { parseRole, roleHas, type Permission } from '@/features/auth/roles';
 
 export function useRole() {
   const { isLoaded, isSignedIn, user } = useUser();

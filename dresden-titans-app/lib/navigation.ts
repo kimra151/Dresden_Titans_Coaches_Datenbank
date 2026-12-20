@@ -2,7 +2,7 @@ import {
   BookOpen, Calendar, GraduationCap, House, LayoutDashboard, ListVideo,
   PlayCircle, Settings, ShieldCheck, User, type LucideIcon,
 } from "lucide-react";
-import type { Permission } from "@/lib/roles";
+import type { Permission } from "@/features/auth/roles";
 
 export interface NavItem {
   href: string;

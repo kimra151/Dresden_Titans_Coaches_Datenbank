@@ -2,7 +2,7 @@
 
 Quelle der Werte ist `app/globals.css` (`@theme`, Tailwind v4). Hier steht nur, wie sie zu benutzen sind. Farben nie als Hex-Wert in Komponenten schreiben, sondern als Klasse (`bg-navy`, `shadow-navy/10`) oder `var(--color-navy)`.
 
-Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `components/pdf.ts`, `components/practice-plans/PlanPdf.tsx`, `components/admin/AnalyticsPdf.tsx` (PDF kennt kein CSS), `components/auth/titansAppearance.ts` (Login), `components/admin/ViewsChart.tsx` (Diagramm) sowie `app/manifest.ts` und `viewport` in `app/layout.tsx` (Farben der installierten App). Ändert sich `navy`, auch `public/icon-*.png` und `app/favicon.ico` neu erzeugen: Pokal von lucide in Weiß auf Navy.
+Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `components/pdf.ts`, `components/practice-plans/PlanPdf.tsx`, `components/admin/AnalyticsPdf.tsx` (PDF kennt kein CSS), `features/auth/components/titansAppearance.ts` (Login), `components/admin/ViewsChart.tsx` (Diagramm) sowie `app/manifest.ts` und `viewport` in `app/layout.tsx` (Farben der installierten App). Ändert sich `navy`, auch `public/icon-*.png` und `app/favicon.ico` neu erzeugen: Pokal von lucide in Weiß auf Navy.
 
 ## Farben
 

@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { actionError, requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { parseRole, roleHas } from "@/lib/roles";
+import { parseRole, roleHas } from "@/features/auth/roles";
 import {
   CATEGORIES,
   MAX_RESOURCES,

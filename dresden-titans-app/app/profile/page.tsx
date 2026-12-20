@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { clerkClient } from "@clerk/nextjs/server";
-import { getCurrentUser, isLockedOut } from "@/lib/auth";
+import { getCurrentUser, isLockedOut } from "@/features/auth/auth";
 import { parseNotifications } from "@/features/profile/profile";
-import { parseRole, ROLE_LABELS } from "@/lib/roles";
+import { parseRole, ROLE_LABELS } from "@/features/auth/roles";
 import { MySubmissions } from "@/features/profile/components/MySubmissions";
 import { NotificationSettings } from "@/features/profile/components/NotificationSettings";
 import { ProfileForm } from "@/features/profile/components/ProfileForm";

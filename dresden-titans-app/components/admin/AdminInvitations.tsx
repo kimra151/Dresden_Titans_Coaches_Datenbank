@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { UserPlus } from "lucide-react";
 import { inviteUser, revokeInvitation, type getInvitations } from "@/lib/actions/admin-users";
 import { INVITE_DAYS } from "@/lib/admin-users";
-import { ROLE_LABELS } from "@/lib/roles";
+import { ROLE_LABELS } from "@/features/auth/roles";
 import { AccessFields } from "./AccessFields";
 import { FormDialog, OFFLINE } from "./FormDialog";
 import { FIELD, FOCUS, TOUCH } from "./styles";

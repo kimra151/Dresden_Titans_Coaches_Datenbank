@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { Camera, KeyRound, Loader2 } from "lucide-react";
-import { titansAppearance } from "@/components/auth/titansAppearance";
+import { titansAppearance } from "@/features/auth/components/titansAppearance";
 import { updateAvatar, updateProfile, type ProfileResult } from "@/features/profile/actions/profile";
 import { AVATAR_ACCEPT, avatarError, TEAMS } from "@/features/profile/profile";
 

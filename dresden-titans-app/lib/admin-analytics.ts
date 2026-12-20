@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { addDays, today } from "@/lib/training-plan";
 import type { DrillStats } from "@/lib/analytics";

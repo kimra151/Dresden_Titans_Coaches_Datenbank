@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useClerk } from "@clerk/nextjs";
 import { Ellipsis, LogOut, X } from "lucide-react";
-import { useRole } from "@/app/hooks/useRole";
+import { useRole } from "@/features/auth/useRole";
 import { MORE_ITEMS, TAB_ITEMS, activeTab } from "@/lib/navigation";
 
 const FOCUS_RING =

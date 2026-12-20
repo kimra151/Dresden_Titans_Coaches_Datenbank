@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { after } from "next/server";
-import { actionError, requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import {
   CONTENT_PER_PAGE,

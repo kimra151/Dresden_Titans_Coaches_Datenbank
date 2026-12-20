@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { clerkClient } from "@clerk/nextjs/server";
-import { actionError, requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { avatarError, NOTIFICATIONS, parseTeam, profileSchema, type NotificationKey } from "@/features/profile/profile";
 

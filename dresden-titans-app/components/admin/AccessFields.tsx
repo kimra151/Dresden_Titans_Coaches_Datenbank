@@ -1,5 +1,5 @@
 import { TEAMS } from "@/features/profile/profile";
-import { ROLES, ROLE_LABELS, type Role } from "@/lib/roles";
+import { ROLES, ROLE_LABELS, type Role } from "@/features/auth/roles";
 import { FIELD } from "./styles";
 
 /** Auswahl von Rolle und Team, beim Einladen und beim Bearbeiten */

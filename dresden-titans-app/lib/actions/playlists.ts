@@ -1,6 +1,6 @@
 "use server";
 
-import { actionError, requireUser } from "@/lib/auth";
+import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath, updateTag, unstable_cache } from "next/cache";
 import { cache as reactCache } from "react";

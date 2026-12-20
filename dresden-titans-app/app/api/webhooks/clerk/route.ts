@@ -3,7 +3,7 @@ import type { WebhookEvent } from '@clerk/nextjs/server';
 import type { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseTeam } from '@/features/profile/profile';
-import { parseRole } from '@/lib/roles';
+import { parseRole } from '@/features/auth/roles';
 
 export const runtime = 'nodejs'; // Prisma läuft nicht im Edge-Runtime
 

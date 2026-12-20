@@ -1,6 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
-import AuthHero from "@/components/auth/AuthHero";
-import { titansAppearance } from "@/components/auth/titansAppearance";
+import AuthHero from "@/features/auth/components/AuthHero";
+import { titansAppearance } from "@/features/auth/components/titansAppearance";
 
 export default function SignInPage() {
   return (

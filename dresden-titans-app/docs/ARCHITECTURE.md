@@ -27,7 +27,7 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 | Admin: Auswertung | `app/admin/analytics` (CSV: `export/route.ts`) | `AnalyticsPdfButton`, `AnalyticsPdf` | – | `admin-analytics`, `analytics` |
 | Admin: Einstellungen | `app/admin/settings` | `AdminSystemSettings` | `admin-settings.ts` | `system-settings`, `validations/settings` |
 
-Server Actions liegen in `lib/actions/`. Übergreifend: `lib/auth.ts` (`getCurrentUser`, `requireUser`, `actionError`), `lib/system-settings.ts` (Wartung, Ankündigung, Upload-Limit, Kategorien; im Client über `components/AppSettingsContext.tsx`), `components/useUnsavedWarning.ts` (Nachfrage bei offenen Änderungen), `lib/roles.ts` (Rollen und Rechte), `lib/prisma.ts`, `lib/utils/labels.ts` (deutsche Bezeichnungen).
+Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` (`getCurrentUser`, `requireUser`, `actionError`), `lib/system-settings.ts` (Wartung, Ankündigung, Upload-Limit, Kategorien; im Client über `components/AppSettingsContext.tsx`), `components/useUnsavedWarning.ts` (Nachfrage bei offenen Änderungen), `features/auth/roles.ts` (Rollen und Rechte), `lib/prisma.ts`, `lib/utils/labels.ts` (deutsche Bezeichnungen).
 
 ## Datenfluss
 1. `proxy.ts` lässt nur angemeldete User durch.

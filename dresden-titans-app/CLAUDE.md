@@ -4,7 +4,7 @@
 
 ## Befehle
 - Nur `pnpm`, nie `npm` oder `yarn`.
-- Einzelner Test: `pnpm exec tsx --test lib/roles.test.ts`. Alle: `pnpm test`.
+- Einzelner Test: `pnpm exec tsx --test features/auth/roles.test.ts`. Alle: `pnpm test`.
 - Typen, Lint, Tests, Karte und Dateigrößen zusammen: `bash .claude/scripts/check.sh --force`
 - `pnpm lint` meldet alte Warnungen und schlägt deshalb immer fehl. Maßgeblich ist `check.sh`.
 - Domäne einer Datei: `pnpm map:wo <datei>`. Dateien, Nachbarn, Prisma-Modelle und Tests einer Domäne: `pnpm map <domäne>` (drills, playlists, practice-plans, resources, profile, admin, auth, shell, shared).

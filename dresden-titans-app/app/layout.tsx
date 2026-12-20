@@ -4,10 +4,10 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { deDE } from '@clerk/localizations';
 import { Inter, Montserrat } from 'next/font/google';
 import { unstable_rethrow } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser } from '@/features/auth/auth';
 import { getSystemSettings } from '@/lib/system-settings';
 import { MAX_VIDEO_MB } from '@/lib/validations/drill';
-import { parseRole } from '@/lib/roles';
+import { parseRole } from '@/features/auth/roles';
 import AppShell from '../components/AppShell'; // Import der neuen Shell
 import "./globals.css";
 

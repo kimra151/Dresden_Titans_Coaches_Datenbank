@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { UserStatus } from "@prisma/client"; // type-only → nichts im Bundle
 import { TEAMS } from "@/features/profile/profile";
-import { ROLES } from "@/lib/roles";
+import { ROLES } from "@/features/auth/roles";
 
 // Regeln der Seite /admin/users, gemeinsam für Oberfläche und Server
 

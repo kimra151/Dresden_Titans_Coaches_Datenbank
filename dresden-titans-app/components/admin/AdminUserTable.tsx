@@ -15,7 +15,7 @@ import {
   usersUrlSchema,
   type UserFilters,
 } from "@/lib/admin-users";
-import { ROLE_LABELS } from "@/lib/roles";
+import { ROLE_LABELS } from "@/features/auth/roles";
 import { AccessFields } from "./AccessFields";
 import { FormDialog, OFFLINE } from "./FormDialog";
 import { FOCUS, ICON_BUTTON, TOUCH } from "./styles";

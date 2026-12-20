@@ -19,11 +19,11 @@
       "app/sign-in/",
       "app/sign-up/",
       "app/api/webhooks/clerk/",
-      "app/hooks/useRole.ts",
-      "components/auth/",
-      "lib/auth.ts",
-      "lib/roles.ts",
-      "lib/roles.test.ts",
+      "features/auth/useRole.ts",
+      "features/auth/components/",
+      "features/auth/auth.ts",
+      "features/auth/roles.ts",
+      "features/auth/roles.test.ts",
       "proxy.ts"
     ],
     "admin": [

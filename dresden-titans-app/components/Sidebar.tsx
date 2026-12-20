@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
-import { useRole } from "@/app/hooks/useRole";
-import { ROLE_LABELS } from "@/lib/roles";
+import { useRole } from "@/features/auth/useRole";
+import { ROLE_LABELS } from "@/features/auth/roles";
 import { NAV_ITEMS, isActive, type NavItem } from "@/lib/navigation";
 import { PlusCircle, Settings, ChevronDown, LogOut, Trophy, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 

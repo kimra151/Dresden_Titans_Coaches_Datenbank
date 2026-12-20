@@ -5,7 +5,7 @@ import { Ban, Check, CheckCircle2, Film, Heart, Share2, Target } from "lucide-re
 import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bundle
 import { incrementDrillView, setFavorite } from "@/lib/actions/drills";
 import type { Drill } from "@/lib/types/drill";
-import { parseRole, ROLE_LABELS } from "@/lib/roles";
+import { parseRole, ROLE_LABELS } from "@/features/auth/roles";
 import { shareCurrentPage } from "@/lib/share";
 import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
 import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";

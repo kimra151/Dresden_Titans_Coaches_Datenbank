@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/validations/drill";
 import { AdminSystemSettings } from "@/components/admin/AdminSystemSettings";

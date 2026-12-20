@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { clerkClient } from "@clerk/nextjs/server";
 import type { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { parseTeam } from "@/features/profile/profile";
-import { parseRole } from "@/lib/roles";
+import { parseRole } from "@/features/auth/roles";
 import {
   INVITE_DAYS,
   inviteSchema,

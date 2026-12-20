@@ -3,8 +3,8 @@
 import { refresh, revalidatePath, updateTag, unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { cache as reactCache } from "react";
-import { actionError, authErrorMessage, requireUser } from "@/lib/auth";
-import { parseRole, roleHas } from "@/lib/roles";
+import { actionError, authErrorMessage, requireUser } from "@/features/auth/auth";
+import { parseRole, roleHas } from "@/features/auth/roles";
 import { prisma } from "@/lib/prisma";
 import { getSystemSettings } from "@/lib/system-settings";
 import { isOwnUpload } from "@/lib/r2";
