@@ -6,8 +6,8 @@ import type { DrillStatus } from "@prisma/client"; // type-only → nichts im Bu
 import { incrementDrillView, setFavorite } from "@/features/drills/actions/drills";
 import type { Drill } from "@/features/drills/types";
 import { parseRole, ROLE_LABELS } from "@/features/auth/roles";
-import { shareCurrentPage } from "@/lib/share";
-import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
+import { shareCurrentPage } from "@/shared/lib/share";
+import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/features/drills/labels";
 import { CustomVideoPlayer } from "@/features/drills/components/video/CustomVideoPlayer";
 import { PlaylistSelector } from "@/features/playlists/components/PlaylistSelector";
 import { LevelBadge } from "./DrillCardParts";

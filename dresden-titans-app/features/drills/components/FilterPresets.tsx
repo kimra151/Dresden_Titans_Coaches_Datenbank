@@ -15,7 +15,7 @@ import {
   type FilterPreset,
 } from "@/features/drills/filter-presets";
 import type { DrillFilters } from "@/features/drills/validation";
-import { ALL_SUBCATEGORIES, CATEGORY_LABELS, LEVEL_LABELS, SORT_LABELS } from "@/lib/utils/labels";
+import { ALL_SUBCATEGORIES, CATEGORY_LABELS, LEVEL_LABELS, SORT_LABELS } from "@/features/drills/labels";
 import { FIELD, OFFLINE, PRIMARY, SECONDARY } from "@/features/practice-plans/components/styles";
 
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";

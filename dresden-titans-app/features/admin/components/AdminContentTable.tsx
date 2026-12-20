@@ -14,7 +14,7 @@ import {
 } from "@/features/admin/actions/admin";
 import { contentHref, contentUrlSchema, DRILL_STATUSES, sortHref, type ContentFilters, type ContentSort } from "@/features/admin/admin-content";
 import { needsComment, REVIEW_TEXT_MAX } from "@/features/admin/review";
-import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS, LEVEL_LABELS } from "@/features/drills/labels";
 import { DRILL_LIMITS } from "@/features/drills/validation";
 import { STATUS_BADGE } from "@/features/drills/components/DrillStatusBadge";
 import { FormDialog, OFFLINE } from "./FormDialog";

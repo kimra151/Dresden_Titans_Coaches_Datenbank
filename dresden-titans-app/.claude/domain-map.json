@@ -265,6 +265,7 @@
     "app/drills/layout.tsx",
     "features/drills/actions/drills.ts",
     "features/drills/actions/filter-presets.ts",
+    "features/drills/actions/uploadFileToR2.ts",
     "features/drills/components/DrillCard.tsx",
     "features/drills/components/DrillCardParts.tsx",
     "features/drills/components/DrillDetailModal.tsx",
@@ -287,21 +288,14 @@
     "features/drills/filters.ts",
     "features/drills/form.ts",
     "features/drills/highlight.ts",
+    "features/drills/labels.ts",
     "features/drills/recent-searches.ts",
     "features/drills/search.ts",
     "features/drills/types.ts",
     "features/drills/validation.ts",
-    "features/drills/video-poster.ts",
-    "lib/actions/uploadFileToR2.ts"
+    "features/drills/video-poster.ts"
    ],
-   "exporte": {
-    "lib/actions/uploadFileToR2.ts": [
-     "getPdfUploadTarget",
-     "getUploadTargets",
-     "type PdfUploadTargetResult",
-     "type UploadTargetsResult"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "admin",
     "auth",
@@ -338,11 +332,12 @@
   },
   "shell": {
    "dateien": [
-    "components/AppSettingsContext.tsx",
-    "components/AppShell.tsx",
-    "components/BottomNav.tsx",
-    "components/Header.tsx",
-    "components/Sidebar.tsx"
+    "features/shell/components/AppSettingsContext.tsx",
+    "features/shell/components/AppShell.tsx",
+    "features/shell/components/BottomNav.tsx",
+    "features/shell/components/Header.tsx",
+    "features/shell/components/Sidebar.tsx",
+    "features/shell/navigation.ts"
    ],
    "exporte": {},
    "nutzt": [
@@ -355,8 +350,10 @@
     "shared"
    ],
    "prismaModelle": [],
-   "tests": [],
-   "testBefehl": null
+   "tests": [
+    "features/shell/navigation.test.ts"
+   ],
+   "testBefehl": "pnpm exec tsx --test features/shell/navigation.test.ts"
   },
   "shared": {
    "dateien": [
@@ -365,57 +362,16 @@
     "app/manifest.ts",
     "app/not-found.tsx",
     "app/page.tsx",
-    "components/pdf.ts",
-    "components/useUnsavedWarning.ts",
-    "lib/breadcrumbs.ts",
-    "lib/mail.ts",
-    "lib/navigation.ts",
-    "lib/prisma.ts",
-    "lib/r2.ts",
-    "lib/share.ts",
-    "lib/upload.ts",
-    "lib/utils/labels.ts"
+    "shared/hooks/useUnsavedWarning.ts",
+    "shared/lib/breadcrumbs.ts",
+    "shared/lib/mail.ts",
+    "shared/lib/pdf.ts",
+    "shared/lib/prisma.ts",
+    "shared/lib/r2.ts",
+    "shared/lib/share.ts",
+    "shared/lib/upload.ts"
    ],
-   "exporte": {
-    "lib/breadcrumbs.ts": [
-     "breadcrumbs",
-     "topBar"
-    ],
-    "lib/mail.ts": [
-     "sendMails",
-     "type Mail"
-    ],
-    "lib/navigation.ts": [
-     "MORE_ITEMS",
-     "NAV_ITEMS",
-     "PROFILE_ITEM",
-     "TAB_ITEMS",
-     "activeTab",
-     "isActive",
-     "type NavItem"
-    ],
-    "lib/prisma.ts": [
-     "prisma"
-    ],
-    "lib/r2.ts": [
-     "createUploadTarget",
-     "isOwnUpload",
-     "type UploadTarget"
-    ],
-    "lib/share.ts": [
-     "shareCurrentPage"
-    ],
-    "lib/upload.ts": [
-     "uploadFile"
-    ],
-    "lib/utils/labels.ts": [
-     "ALL_CATEGORIES",
-     "ALL_SUBCATEGORIES",
-     "CATEGORY_LABELS",
-     "LEVEL_LABELS",
-     "SORT_LABELS"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "admin",
     "auth",
@@ -426,13 +382,12 @@
    "genutztVon": [],
    "prismaModelle": [],
    "tests": [
-    "lib/breadcrumbs.test.ts",
-    "lib/mail.test.ts",
-    "lib/manifest.test.ts",
-    "lib/navigation.test.ts",
-    "lib/r2.test.ts"
+    "shared/lib/breadcrumbs.test.ts",
+    "shared/lib/mail.test.ts",
+    "shared/lib/manifest.test.ts",
+    "shared/lib/r2.test.ts"
    ],
-   "testBefehl": "pnpm exec tsx --test lib/breadcrumbs.test.ts lib/mail.test.ts lib/manifest.test.ts lib/navigation.test.ts lib/r2.test.ts"
+   "testBefehl": "pnpm exec tsx --test shared/lib/breadcrumbs.test.ts shared/lib/mail.test.ts shared/lib/manifest.test.ts shared/lib/r2.test.ts"
   }
  },
  "ohneDomaene": [],

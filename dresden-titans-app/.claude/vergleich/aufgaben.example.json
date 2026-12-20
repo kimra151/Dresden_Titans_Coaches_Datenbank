@@ -12,13 +12,13 @@
     {
       "id": "A2",
       "art": "lokal (Server-Action)",
-      "prompt": "Ziel: <...>. Ort: lib/actions/<...>.ts. Regeln: <...>. Fertig, wenn: <...>; pnpm type-check und pnpm test grün.",
+      "prompt": "Ziel: <...>. Ort: shared/actions/<...>.ts. Regeln: <...>. Fertig, wenn: <...>; pnpm type-check und pnpm test grün.",
       "abnahmeDatei": ".claude/vergleich/abnahme/A2.test.ts"
     },
     {
       "id": "A3",
       "art": "Querschnitt (mehrere Domänen)",
-      "prompt": "Ziel: <z. B. ein Label in lib/utils/labels.ts ändern, das in drills, playlists und trainingsplaene angezeigt wird>. Fertig, wenn: <...>; pnpm type-check und pnpm test grün.",
+      "prompt": "Ziel: <z. B. ein Label in features/drills/labels.ts ändern, das in drills, playlists und trainingsplaene angezeigt wird>. Fertig, wenn: <...>; pnpm type-check und pnpm test grün.",
       "pruefung": "pnpm type-check && pnpm test"
     }
   ]

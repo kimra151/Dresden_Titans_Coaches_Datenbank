@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { clerkClient } from "@clerk/nextjs/server";
 import { actionError, requireUser } from "@/features/auth/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import { avatarError, NOTIFICATIONS, parseTeam, profileSchema, type NotificationKey } from "@/features/profile/profile";
 
 // Alle Actions ändern nur den angemeldeten User, nie eine übergebene ID.

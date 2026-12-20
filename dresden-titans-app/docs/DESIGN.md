@@ -2,7 +2,7 @@
 
 Quelle der Werte ist `app/globals.css` (`@theme`, Tailwind v4). Hier steht nur, wie sie zu benutzen sind. Farben nie als Hex-Wert in Komponenten schreiben, sondern als Klasse (`bg-navy`, `shadow-navy/10`) oder `var(--color-navy)`.
 
-Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `components/pdf.ts`, `features/practice-plans/components/PlanPdf.tsx`, `features/admin/components/AnalyticsPdf.tsx` (PDF kennt kein CSS), `features/auth/components/titansAppearance.ts` (Login), `features/admin/components/ViewsChart.tsx` (Diagramm) sowie `app/manifest.ts` und `viewport` in `app/layout.tsx` (Farben der installierten App). Ändert sich `navy`, auch `public/icon-*.png` und `app/favicon.ico` neu erzeugen: Pokal von lucide in Weiß auf Navy.
+Ausnahmen mit festen Werten, bei einer neuen Farbe mitändern: `shared/lib/pdf.ts`, `features/practice-plans/components/PlanPdf.tsx`, `features/admin/components/AnalyticsPdf.tsx` (PDF kennt kein CSS), `features/auth/components/titansAppearance.ts` (Login), `features/admin/components/ViewsChart.tsx` (Diagramm) sowie `app/manifest.ts` und `viewport` in `app/layout.tsx` (Farben der installierten App). Ändert sich `navy`, auch `public/icon-*.png` und `app/favicon.ico` neu erzeugen: Pokal von lucide in Weiß auf Navy.
 
 ## Farben
 
@@ -40,7 +40,7 @@ Alles Tailwind-Standard, keine eigenen Werte.
 - Kleine Dialoge: Klasse `sheet` auf dem `<dialog>`. Unter 768 px Blatt von unten, darüber zentriert, Breite mit `md:max-w-*`. Der Inhalt braucht unten `pb-[max(1.25rem,env(safe-area-inset-bottom))]`. Vorbild: `features/drills/components/FilterBar.tsx`.
 - Große Dialoge: Klasse `dialog-full`. Unter 768 px ganzer Bildschirm, darüber zentriert mit `md:`-Klassen für Breite und Höhe. Kopf und Fuß setzen die Safe Area selbst. Vorbild: `features/drills/components/DrillDialog.tsx`.
 - Fehlerseiten (`app/error.tsx`, `app/not-found.tsx`): eine Überschrift, ein Satz, eine Aktion, keine technische Meldung.
-- Navigation: unter 768 px Top-Bar und Bottom Navigation, der Rest steht unter „Mehr“. Ab 768 px (`md`) Leiste links mit 80 px und Kurznamen, ab 1024 px (`lg`) das ganze Menü, einklappbar und bei Touch anfangs eingeklappt. Alle lesen `lib/navigation.ts`, neue Bereiche nur dort eintragen.
+- Navigation: unter 768 px Top-Bar und Bottom Navigation, der Rest steht unter „Mehr“. Ab 768 px (`md`) Leiste links mit 80 px und Kurznamen, ab 1024 px (`lg`) das ganze Menü, einklappbar und bei Touch anfangs eingeklappt. Alle lesen `features/shell/navigation.ts`, neue Bereiche nur dort eintragen.
 
 ## Bedienbarkeit
 - Fokusring: `outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40`.

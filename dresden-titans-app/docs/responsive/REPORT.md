@@ -2,7 +2,7 @@
 Stand 2026-12-17, Branch `epic-7-mobile`, nicht gepusht.
 
 ## Änderungen
-- **Mobile (unter 768 px):** Bottom Navigation mit „Mehr“-Sheet (`components/BottomNav.tsx`), gemeinsame Menüliste in `lib/navigation.ts`, Touch-Ziele mindestens 44 px, PWA mit Manifest und PNG-Icons, Fenster scrollt, Scrollposition je Tab in `sessionStorage`.
+- **Mobile (unter 768 px):** Bottom Navigation mit „Mehr“-Sheet (`features/shell/components/BottomNav.tsx`), gemeinsame Menüliste in `features/shell/navigation.ts`, Touch-Ziele mindestens 44 px, PWA mit Manifest und PNG-Icons, Fenster scrollt, Scrollposition je Tab in `sessionStorage`.
 - **Tablet (768 bis 1023 px):** Leiste links mit 80 px, Drills und Playlists zweispaltig.
 - **Desktop (ab 1024 px):** Sidebar wie zuvor. Ab 1536 px ist `page-container` 1800 px breit und Listen haben vier Spalten (`2xl:grid-cols-4`). Grund: auf 2560 px blieb bisher mehr als ein Drittel der Breite leer.
 - **Review (Phase 6):** drei kleine Korrekturen: `min-h-11` auf den Lockout-Knöpfen (`AppShell.tsx`), Mehr-Sheet schließt beim Verbreitern des Fensters (`BottomNav.tsx`), Playlist-Sheet schließt nicht mehr beim Herausziehen einer Textauswahl (`PlaylistDetailView.tsx`).

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { getPdfUploadTarget } from "@/lib/actions/uploadFileToR2";
+import { getPdfUploadTarget } from "@/features/drills/actions/uploadFileToR2";
 import { saveResource, type ResourceItem } from "@/features/resources/actions/resources";
 import { CATEGORIES, CATEGORY_LABELS, KIND_LABELS, KINDS, PDF_MAX_BYTES, pdfFileError, RESOURCE_KINDS, RESOURCE_LIMITS, type Scope } from "@/features/resources/resources";
-import { uploadFile } from "@/lib/upload";
+import { uploadFile } from "@/shared/lib/upload";
 import { FormDialog } from "@/features/admin/components/FormDialog";
 import { useReload } from "./fresh";
 import { FIELD } from "@/features/admin/components/styles";

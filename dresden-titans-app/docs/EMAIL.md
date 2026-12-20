@@ -1,6 +1,6 @@
 # E-Mails zum Review einrichten (Resend)
 
-Nach „Freigeben“, „Änderungen anfordern“ und „Ablehnen“ bekommt der Coach eine E-Mail (`notifyAuthors`). Reicht ein Coach einen Drill ein oder erneut ein, bekommen alle aktiven Admins eine (`notifyAdmins`), außer sie haben ihn selbst eingereicht. Beides steht in `features/admin/review-mails.ts`, der Versand in `lib/mail.ts`. Ohne Zugangsdaten läuft alles weiter, nur die Mail entfällt. Das steht dann im Server-Log.
+Nach „Freigeben“, „Änderungen anfordern“ und „Ablehnen“ bekommt der Coach eine E-Mail (`notifyAuthors`). Reicht ein Coach einen Drill ein oder erneut ein, bekommen alle aktiven Admins eine (`notifyAdmins`), außer sie haben ihn selbst eingereicht. Beides steht in `features/admin/review-mails.ts`, der Versand in `shared/lib/mail.ts`. Ohne Zugangsdaten läuft alles weiter, nur die Mail entfällt. Das steht dann im Server-Log.
 
 1. Konto bei [Resend](https://resend.com) anlegen und unter „Domains“ die Domain des Vereins bestätigen (DNS-Einträge). Ohne bestätigte Domain gehen Mails nur an die eigene Adresse.
 2. API-Key anlegen, Recht „Sending access“.

@@ -5,7 +5,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import type { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { requireUser } from "@/features/auth/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import { parseTeam } from "@/features/profile/profile";
 import { parseRole } from "@/features/auth/roles";
 import {

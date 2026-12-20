@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ALL_CATEGORIES } from "@/lib/utils/labels";
+import { ALL_CATEGORIES } from "@/features/drills/labels";
 import { GRID_CLASS, LIST_CLASS } from "./DrillCardParts";
 
 // Platzhalter mit den Maßen der echten Komponenten, damit beim Austausch nichts springt.

@@ -3,7 +3,7 @@ import { ArrowLeft, Ban, Clock, Film, Swords, Target, Users } from "lucide-react
 import { getReviewHistory } from "@/features/admin/actions/admin";
 import { getDrillById } from "@/features/drills/actions/drills";
 import { reviewColumnOf } from "@/features/admin/review";
-import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/lib/utils/labels";
+import { ALL_SUBCATEGORIES, CATEGORY_LABELS } from "@/features/drills/labels";
 import { ReviewPanel } from "@/features/admin/components/ReviewPanel";
 import { DrillAuthorLine, LevelBadge } from "@/features/drills/components/DrillCardParts";
 import { DrillTabs, InfoBox, MetaBadge } from "@/features/drills/components/DrillDetailModal";

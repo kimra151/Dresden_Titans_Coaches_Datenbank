@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import manifest from '../app/manifest';
+import manifest from '../../app/manifest';
 
 const { icons = [], ...data } = manifest();
 const APPLE = { src: '/icon-apple-180.png', sizes: '180x180' };

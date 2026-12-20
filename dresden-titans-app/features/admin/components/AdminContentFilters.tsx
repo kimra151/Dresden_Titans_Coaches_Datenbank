@@ -1,7 +1,7 @@
 "use client";
 
 import { contentHref, contentUrlSchema, DRILL_STATUSES, type ContentFilters } from "@/features/admin/admin-content";
-import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS, LEVEL_LABELS } from "@/features/drills/labels";
 import { STATUS_BADGE } from "@/features/drills/components/DrillStatusBadge";
 import { AdminFilters } from "./AdminFilters";
 

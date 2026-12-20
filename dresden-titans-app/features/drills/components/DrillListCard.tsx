@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS } from "@/features/drills/labels";
 import {
   CARD_CLASS,
   cardDelay,

@@ -5,9 +5,9 @@ import { after } from "next/server";
 import { cache as reactCache } from "react";
 import { actionError, authErrorMessage, requireUser } from "@/features/auth/auth";
 import { parseRole, roleHas } from "@/features/auth/roles";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import { getSystemSettings } from "@/features/admin/system-settings";
-import { isOwnUpload } from "@/lib/r2";
+import { isOwnUpload } from "@/shared/lib/r2";
 import { notifyAdmins } from "@/features/admin/review-mails";
 import type { Prisma, DrillStatus } from "@prisma/client";
 import {

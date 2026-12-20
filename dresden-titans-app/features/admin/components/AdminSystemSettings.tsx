@@ -2,10 +2,10 @@
 
 import { useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { Loader2, Save } from "lucide-react";
-import { useUnsavedWarning } from "@/components/useUnsavedWarning";
+import { useUnsavedWarning } from "@/shared/hooks/useUnsavedWarning";
 import { updateSystemSettings } from "@/features/admin/actions/admin-settings";
 import { CATEGORIES } from "@/features/drills/validation";
-import { CATEGORY_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS } from "@/features/drills/labels";
 import { MAX_ANNOUNCEMENT, MAX_TEMPLATE, MAX_UPLOAD_MB, MIN_UPLOAD_MB, TEMPLATE_PLACEHOLDERS, type SystemSettingsInput } from "@/features/admin/validation";
 import { FIELD, FOCUS } from "./styles";
 

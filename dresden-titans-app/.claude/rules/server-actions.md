@@ -1,6 +1,6 @@
 ---
 paths:
-  - "lib/actions/**/*.ts"
+  - "shared/actions/**/*.ts"
   - "features/**/actions/**/*.ts"
   - "shared/actions/**/*.ts"
 ---

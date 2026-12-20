@@ -1,7 +1,7 @@
 "use server";
 
 import { actionError, requireUser } from "@/features/auth/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import { revalidatePath, updateTag, unstable_cache } from "next/cache";
 import { cache as reactCache } from "react";
 import type { Prisma, Visibility } from "@prisma/client";

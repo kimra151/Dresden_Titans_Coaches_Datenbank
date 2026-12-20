@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSettings } from "@/components/AppSettingsContext";
+import { useAppSettings } from "@/features/shell/components/AppSettingsContext";
 import {
   Suspense,
   use,
@@ -34,7 +34,7 @@ import {
   CATEGORY_LABELS,
   LEVEL_LABELS,
   SORT_LABELS,
-} from "@/lib/utils/labels";
+} from "@/features/drills/labels";
 
 import { addRecentSearch } from "@/features/drills/recent-searches";
 import { presetFilters } from "@/features/drills/filter-presets";

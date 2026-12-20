@@ -1,5 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { BOLD, downloadPdf, NAVY, PRIMARY, SLATE } from "@/components/pdf";
+import { BOLD, downloadPdf, NAVY, PRIMARY, SLATE } from "@/shared/lib/pdf";
 import { formatDay, formatMinutes } from "@/features/practice-plans/training-plan";
 
 const styles = StyleSheet.create({

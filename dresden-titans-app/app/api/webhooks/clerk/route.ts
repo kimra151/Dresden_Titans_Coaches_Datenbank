@@ -1,7 +1,7 @@
 import { verifyWebhook } from '@clerk/nextjs/webhooks';
 import type { WebhookEvent } from '@clerk/nextjs/server';
 import type { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/shared/lib/prisma';
 import { parseTeam } from '@/features/profile/profile';
 import { parseRole } from '@/features/auth/roles';
 

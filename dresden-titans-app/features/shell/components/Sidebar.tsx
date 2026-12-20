@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useRole } from "@/features/auth/useRole";
 import { ROLE_LABELS } from "@/features/auth/roles";
-import { NAV_ITEMS, isActive, type NavItem } from "@/lib/navigation";
+import { NAV_ITEMS, isActive, type NavItem } from "@/features/shell/navigation";
 import { PlusCircle, Settings, ChevronDown, LogOut, Trophy, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";

@@ -35,7 +35,7 @@ flowchart LR
 | 1 | **Die R2-Zugangsschlüssel stehen im Klartext im Code und sind in `origin/main` auf GitHub.** Schlüssel in Cloudflare sperren und neu erzeugen. Datei löschen reicht nicht, die Schlüssel bleiben in der Git-Historie. | `test-r2.mjs` |
 | 2 | Der Routenschutz liegt unter `app/middleware.ts`. Next.js lädt ihn nur aus dem Projekt-Hauptordner (heute `proxy.ts`). Er schützt also nichts, und Clerks `auth()` funktioniert ohne ihn nicht. | `app/middleware.ts` |
 | 3 | Selbst am richtigen Ort fehlen `/playlists` und `/practice-plans` in der Schutzliste. | `app/middleware.ts` |
-| 4 | Upload-Links gibt es ohne Anmeldung (Test-User fest eingetragen). | `lib/actions/uploadFileToR2.ts` |
+| 4 | Upload-Links gibt es ohne Anmeldung (Test-User fest eingetragen). | `shared/actions/uploadFileToR2.ts` |
 | 5 | Playlists und Trainingspläne nutzen einen festen Test-User statt der echten Anmeldung. Alle teilen sich dieselben Daten. In einer neuen Datenbank gibt es diesen User nicht, dann laden beide gar nicht. | `features/playlists/actions/playlists.ts`, `practice-plans.ts` |
 | 6 | Beim Speichern eines Plans werden die Einträge gelöscht, ohne zu prüfen, wem der Plan gehört. | `updatePracticePlan` |
 
@@ -144,21 +144,21 @@ Automatisch erzeugt und nicht einzeln aufgeführt: `node_modules/` (Pakete), `.n
 | `app/layout.tsx` | Rahmen, Schriften (Inter, Sora), Seitentitel | `RootLayout` |
 | `app/globals.css` | Titans-Farben und Animationen | – |
 | `app/favicon.ico` | Browser-Icon | – |
-| `components/AppShell.tsx` | Merkt sich Menü offen/eingeklappt | `AppShell` |
-| `components/Sidebar.tsx` | Menü links, öffnet den Upload. Name „Steve Lang“ ist fest eingetragen | `Sidebar`, `NavItem`, `Section`, `toggleSection` |
-| `components/Header.tsx` | Pfadanzeige oben; Suche und Glocke sind nur Optik | `Header`, `formatBreadcrumbSegment` |
+| `features/shell/components/AppShell.tsx` | Merkt sich Menü offen/eingeklappt | `AppShell` |
+| `features/shell/components/Sidebar.tsx` | Menü links, öffnet den Upload. Name „Steve Lang“ ist fest eingetragen | `Sidebar`, `NavItem`, `Section`, `toggleSection` |
+| `features/shell/components/Header.tsx` | Pfadanzeige oben; Suche und Glocke sind nur Optik | `Header`, `formatBreadcrumbSegment` |
 
 ### B. Datenbank und gemeinsame Grundlagen
 
 | Datei | Aufgabe | Inhalt |
 |---|---|---|
 | `prisma/schema.prisma` | Datenbankstruktur | siehe unten |
-| `lib/prisma.ts` | Eine gemeinsame DB-Verbindung | `prisma` |
-| `lib/r2.ts` | Verbindung zum Videospeicher | `s3Client` |
+| `shared/lib/prisma.ts` | Eine gemeinsame DB-Verbindung | `prisma` |
+| `shared/lib/r2.ts` | Verbindung zum Videospeicher | `s3Client` |
 | `lib/utils.ts` | leer | – |
 | `features/drills/types.ts` | TypeScript-Typen | `Drill`, `DrillAuthor`, `DrillListItem`, `PaginatedDrills` |
 | `features/drills/validation.ts` | Eingabeprüfung (Zod) | `CATEGORIES`, `LEVELS`, `SUBCATEGORIES`, `createDrillSchema`, `getDrillsSchema` |
-| `lib/utils/labels.ts` | Anzeigenamen | `CATEGORY_LABELS`, `LEVEL_LABELS`, `ALL_CATEGORIES`, `ALL_LEVELS`, `ALL_SUBCATEGORIES` |
+| `shared/lib/labels.ts` | Anzeigenamen | `CATEGORY_LABELS`, `LEVEL_LABELS`, `ALL_CATEGORIES`, `ALL_LEVELS`, `ALL_SUBCATEGORIES` |
 
 **Tabellen**
 
@@ -230,7 +230,7 @@ Ablauf: Formular → `getPresignedUrl` (befristeter Link, 60 s) → Browser läd
 |---|---|---|
 | `features/drills/components/SubmitContentModal.tsx` | Formular in zwei Schritten, max. 500 MB | `handleDrag`, `handleDrop`, `handleChange`, `validateFile`, `toggleSubCategory`, `handleAddPoint`, `handleRemovePoint`, `updateKeyPoint`, `handleUpload`, `resetForm`, `getFieldError` |
 | `app/submit/page.tsx` | Zeigt das Formular als eigene Seite | `SubmitPage` |
-| `lib/actions/uploadFileToR2.ts` | Upload-Link erzeugen | `getPresignedUrl`, `checkRateLimit` (5 pro Minute), `sanitizeFileName` |
+| `shared/actions/uploadFileToR2.ts` | Upload-Link erzeugen | `getPresignedUrl`, `checkRateLimit` (5 pro Minute), `sanitizeFileName` |
 
 Der Reiter „Meine Uploads“ ist noch leer.
 
@@ -303,7 +303,7 @@ Ablauf: neuen Plan anlegen → Drills wählen oder freie Übungen eintragen → 
 | `components/TestDrillSection.tsx` | Detail-Entwurf (nicht importiert) |
 | `components/TestMasterclass.tsx` | Fortbildungs-Entwurf (nicht importiert) |
 | `components/TestResources.tsx` | Ressourcen-Entwurf (nicht importiert) |
-| `lib/actions/route.ts` | `GET` für Drills ohne Freigabeprüfung. Liegt außerhalb von `app/`, wird also nicht bedient |
+| `shared/actions/route.ts` | `GET` für Drills ohne Freigabeprüfung. Liegt außerhalb von `app/`, wird also nicht bedient |
 
 ### K. Konfiguration und Betrieb
 

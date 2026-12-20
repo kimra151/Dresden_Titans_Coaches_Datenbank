@@ -1,5 +1,5 @@
-// Ersetzt lib/mail.ts in der Testumgebung: Mails stehen nur im Server-Log.
-import type { Mail } from "../../lib/mail";
+// Ersetzt shared/lib/mail.ts in der Testumgebung: Mails stehen nur im Server-Log.
+import type { Mail } from "../../shared/lib/mail";
 
 export type { Mail };
 

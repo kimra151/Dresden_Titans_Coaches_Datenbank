@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Download } from "lucide-react";
 import { ANALYTICS_RANGES, analyticsUrlSchema, summarize, type Summary } from "@/features/admin/analytics";
 import { getAnalytics } from "@/features/admin/admin-analytics";
-import { CATEGORY_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS } from "@/features/drills/labels";
 import { formatDay } from "@/features/practice-plans/training-plan";
 import { AnalyticsPdfButton } from "@/features/admin/components/AnalyticsPdfButton";
 import { FOCUS } from "@/features/admin/components/styles";

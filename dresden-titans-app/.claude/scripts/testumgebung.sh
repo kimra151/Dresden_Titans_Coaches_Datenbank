@@ -44,7 +44,7 @@ node -e '
   Object.assign(config.compilerOptions.paths, {
     "@clerk/nextjs": ["./testumgebung/stub/client.tsx"],
     "@clerk/nextjs/server": ["./testumgebung/stub/server.ts"],
-    "@/lib/mail": ["./testumgebung/stub/mail.ts"],
+    "@/shared/lib/mail": ["./testumgebung/stub/mail.ts"],
   });
   const text = JSON.stringify(config, null, 2) + "\n";
   if (!fs.existsSync(target) || fs.readFileSync(target, "utf8") !== text) fs.writeFileSync(target, text);

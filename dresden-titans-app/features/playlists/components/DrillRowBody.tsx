@@ -1,6 +1,6 @@
 import type { Category, Level } from "@prisma/client";
 import { CourtPlaceholder, LevelBadge } from "@/features/drills/components/DrillCardParts";
-import { CATEGORY_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS } from "@/features/drills/labels";
 
 interface DrillRowBodyProps {
   drill: { title: string; category: Category; duration: number; posterImage: string | null; level?: Level };

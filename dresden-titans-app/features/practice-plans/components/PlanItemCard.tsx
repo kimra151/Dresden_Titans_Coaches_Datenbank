@@ -5,7 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Trash2 } from "lucide-react";
 import type { PlanDetail } from "@/features/practice-plans/actions/practice-plans";
 import { planItemText } from "@/features/practice-plans/training-plan";
-import { CATEGORY_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS } from "@/features/drills/labels";
 import { FIELD, FOCUS_RING, ICON_BUTTON } from "./styles";
 
 export type PlanItem = PlanDetail["items"][number];

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/utils/labels";
+import { CATEGORY_LABELS, LEVEL_LABELS } from "@/features/drills/labels";
 import type { Category, Level } from "@prisma/client";
 
 export const ANALYTICS_RANGES = ["30", "90", "365"] as const;

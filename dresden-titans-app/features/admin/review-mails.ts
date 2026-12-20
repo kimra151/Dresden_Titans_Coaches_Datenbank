@@ -1,8 +1,8 @@
 import "server-only";
 import { clerkClient } from "@clerk/nextjs/server";
 import type { DrillStatus } from "@prisma/client";
-import { sendMails } from "@/lib/mail";
-import { prisma } from "@/lib/prisma";
+import { sendMails } from "@/shared/lib/mail";
+import { prisma } from "@/shared/lib/prisma";
 import { parseNotifications, type NotificationKey } from "@/features/profile/profile";
 import { decisionMailText } from "@/features/admin/review";
 

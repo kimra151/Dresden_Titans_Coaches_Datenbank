@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useClerk } from "@clerk/nextjs";
 import { Ellipsis, LogOut, X } from "lucide-react";
 import { useRole } from "@/features/auth/useRole";
-import { MORE_ITEMS, TAB_ITEMS, activeTab } from "@/lib/navigation";
+import { MORE_ITEMS, TAB_ITEMS, activeTab } from "@/features/shell/navigation";
 
 const FOCUS_RING =
   "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";

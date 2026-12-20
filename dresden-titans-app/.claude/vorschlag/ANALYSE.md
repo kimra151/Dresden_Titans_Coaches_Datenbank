@@ -16,7 +16,7 @@ Grundlage: `projekt-ueberblick.txt` vom 20.12.2026. Inhalte von `.claude/rules`,
 
 1. **`.claude/rules/` ohne `paths:`** werden bei jedem Start geladen. → Phase 1b.
 2. **Große Dateien:** `SubmitContentModal.tsx` 843, `PlaylistDetailView.tsx` 662, `FilterBar.tsx` 613, `features/drills/actions/drills.ts` 509, `AdminContentTable.tsx` 464 Zeilen. → Phasen 2/3.
-3. **Code eines Bereichs auf drei Ordner verteilt:** `components/<bereich>/`, `lib/actions/<bereich>.ts`, `lib/<bereich>-*.ts` plus Sammelordner `features/drills/`, `features/drills/`. → Ordnerumbau (Abschnitt 3).
+3. **Code eines Bereichs auf drei Ordner verteilt:** `components/<bereich>/`, `shared/actions/<bereich>.ts`, `lib/<bereich>-*.ts` plus Sammelordner `features/drills/`, `features/drills/`. → Ordnerumbau (Abschnitt 3).
 4. **Prisma-Schema:** eine Datei mit 382 Zeilen, 0 `///`-Beschreibungen, einige veraltete oder widersprüchliche Kommentare. → Abschnitt 4.
 5. **`docs/STATUS.md`** wird sehr oft mitgeändert; Doku nach jeder Aufgabe kostet Output-Tokens. → Phase 0 prüft.
 6. **Next.js-Block** (Doku in node_modules vor dem Schreiben lesen): sinnvoll bei Next 16, kostet Lesevorgänge. Unverändert lassen.

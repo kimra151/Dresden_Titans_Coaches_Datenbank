@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { unstable_rethrow } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/shared/lib/prisma';
 import { CATEGORIES, MAX_VIDEO_MB } from '@/features/drills/validation';
 
 export interface SystemSettings {

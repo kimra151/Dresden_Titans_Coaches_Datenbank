@@ -8,7 +8,7 @@ import { getCurrentUser } from '@/features/auth/auth';
 import { getSystemSettings } from '@/features/admin/system-settings';
 import { MAX_VIDEO_MB } from '@/features/drills/validation';
 import { parseRole } from '@/features/auth/roles';
-import AppShell from '../components/AppShell'; // Import der neuen Shell
+import AppShell from '../features/shell/components/AppShell'; // Import der neuen Shell
 import "./globals.css";
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });

@@ -78,7 +78,7 @@ Vorschlagsliste aus Phase 0 in die Nachricht einfügen.
 Ziel: Was bei jedem Start geladen wird, auf das Nötige verkleinern, ohne Wissen zu verlieren.
 Ort: AGENTS.md (bzw. CLAUDE.md, je nachdem wo der Inhalt steht), .claude/rules/, .claude/agents/test-runner.md
 Regeln:
-- Regeln, die nur einen Teil des Codes betreffen, bekommen `paths:`-Frontmatter. Weil der Ordnerumbau folgt, ALTE und NEUE Pfade eintragen (z. B. prisma.md: prisma/**, lib/actions/**, features/**/actions/**). Inhalt nicht kürzen. Vorschläge: <Liste aus Phase 0>
+- Regeln, die nur einen Teil des Codes betreffen, bekommen `paths:`-Frontmatter. Weil der Ordnerumbau folgt, ALTE und NEUE Pfade eintragen (z. B. prisma.md: prisma/**, shared/actions/**, features/**/actions/**). Inhalt nicht kürzen. Vorschläge: <Liste aus Phase 0>
 - AGENTS.md: Abschnitt "Befehle" aus .claude/vorschlag/AGENTS.md übernehmen. Den Abschnitt "Struktur-Regeln" erst in U10 übernehmen. Der Next.js-Block zwischen BEGIN/END bleibt Zeichen für Zeichen gleich.
 - .claude/agents/test-runner.md: `model: haiku`; Antwort höchstens 15 Zeilen (Ergebnis, je Fehler Name + Datei:Zeile + erste Meldung); keine Dateien ändern.
 - Falls claude-workflow.md Doku-Updates nach JEDER Aufgabe verlangt: auf "am Ende eines größeren Arbeitspakets" ändern.
@@ -120,7 +120,7 @@ Ziel: Alles vorbereiten, damit die Domänen einzeln umziehen können, ohne Code 
 Ort: .claude/umzug-plan.json, package.json, eslint.config.mjs, .claude/domains.json
 Regeln:
 - `pnpm umzug --gruppe resources --dry` usw. für ALLE Gruppen in der Reihenfolge aus .claude/umzug-plan.json ausführen. Meldet eine Gruppe "fehlt" oder "nicht im Plan": Plan ergänzen (Ziel nach den Struktur-Regeln in .claude/vorschlag/AGENTS.md). Dateien direkt in lib/ oder components/, die in keiner Gruppe stehen, ebenfalls einer Gruppe zuordnen.
-- Prüfe jede Zieldatei im Plan auf fachliche Passung; bei Zweifeln (z. B. lib/actions/uploadFileToR2.ts nach shared/ oder drills?) `pnpm cochange <datei>` und die Importeure ansehen und mir die Entscheidung begründen.
+- Prüfe jede Zieldatei im Plan auf fachliche Passung; bei Zweifeln (z. B. shared/actions/uploadFileToR2.ts nach shared/ oder drills?) `pnpm cochange <datei>` und die Importeure ansehen und mir die Entscheidung begründen.
 - package.json: "test" auf den Wert von "test-waehrend-umbau" aus .claude/vorschlag/package-scripts.json setzen. `pnpm test` muss dieselbe Anzahl Tests finden wie vorher.
 - eslint.config.mjs: die Schichten-Regeln aus .claude/vorschlag/eslint.schichten.mjs ergänzen (Objekte ins defineConfig-Array kopieren).
 - `pnpm umzug:pruefen` muss "alle Importe auflösbar" melden.

@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { createUploadTarget, type UploadTarget } from "@/lib/r2";
+import { createUploadTarget, type UploadTarget } from "@/shared/lib/r2";
 import { actionError, getCurrentUser, isLockedOut, requireUser } from "@/features/auth/auth";
 import { pdfFileError } from "@/features/resources/resources";
 import { getSystemSettings } from "@/features/admin/system-settings";

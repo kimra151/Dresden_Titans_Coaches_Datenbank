@@ -1,7 +1,7 @@
 "use server";
 
 import { actionError, requireUser } from "@/features/auth/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/shared/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { toDay } from "@/features/practice-plans/training-plan";

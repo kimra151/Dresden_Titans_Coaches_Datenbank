@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { useRole } from "@/features/auth/useRole";
 import { addRecentSearch } from "@/features/drills/recent-searches";
-import { breadcrumbs, topBar } from "@/lib/breadcrumbs";
+import { breadcrumbs, topBar } from "@/shared/lib/breadcrumbs";
 import { Search, Command, ChevronRight, ChevronLeft, Plus, X, CircleUser } from "lucide-react";
 
 const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40";

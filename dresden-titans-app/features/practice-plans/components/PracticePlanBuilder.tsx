@@ -17,7 +17,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSo
 import { ArrowLeft, ChevronDown, FileDown, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { deletePracticePlan, getPlanDrills, updatePracticePlan, type PlanDetail } from "@/features/practice-plans/actions/practice-plans";
 import { addMinutes, formatDay, formatMinutes, planItemText, withTimes } from "@/features/practice-plans/training-plan";
-import { useUnsavedWarning } from "@/components/useUnsavedWarning";
+import { useUnsavedWarning } from "@/shared/hooks/useUnsavedWarning";
 import { DrillPickerModal } from "./DrillPickerModal";
 import { DuplicatePlanButton } from "./DuplicatePlanButton";
 import { PlanItemCard, type PlanItem } from "./PlanItemCard";

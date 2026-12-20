@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { after } from 'next/server';
 import { auth, clerkClient } from '@clerk/nextjs/server';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/shared/lib/prisma';
 import { roleHas, parseRole, type Permission } from '@/features/auth/roles';
 import { parseTeam } from '@/features/profile/profile';
 import { getSystemSettings } from '@/features/admin/system-settings';

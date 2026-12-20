@@ -4,7 +4,7 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 
 ## Einstiegspunkte
 - `proxy.ts` – schützt alle Seiten, öffentlich sind nur Login, Registrierung und Clerk-Webhook
-- `app/layout.tsx` + `components/AppShell.tsx` – Rahmen mit `Sidebar` (ab 768 px), `BottomNav` (Handy), `Header` und dem Formular zum Einreichen. Alle Menüpunkte stehen in `lib/navigation.ts`
+- `app/layout.tsx` + `features/shell/components/AppShell.tsx` – Rahmen mit `Sidebar` (ab 768 px), `BottomNav` (Handy), `Header` und dem Formular zum Einreichen. Alle Menüpunkte stehen in `features/shell/navigation.ts`
 - `app/error.tsx`, `app/not-found.tsx` – Fehlerseiten im Rahmen; `app/manifest.ts` + `public/icon-*.png` – installierbare App
 - `app/api/webhooks/clerk/route.ts` – gleicht User aus Clerk ab, Löschen dort löscht auch die Inhalte des Users
 - `prisma/schema.prisma` – Datenmodell, Änderungen nur über `pnpm db:migrate`
@@ -27,11 +27,11 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 | Admin: Auswertung | `app/admin/analytics` (CSV: `export/route.ts`) | `AnalyticsPdfButton`, `AnalyticsPdf` | – | `admin-analytics`, `analytics` |
 | Admin: Einstellungen | `app/admin/settings` | `AdminSystemSettings` | `admin-settings.ts` | `system-settings`, `validations/settings` |
 
-Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` (`getCurrentUser`, `requireUser`, `actionError`), `features/admin/system-settings.ts` (Wartung, Ankündigung, Upload-Limit, Kategorien; im Client über `components/AppSettingsContext.tsx`), `components/useUnsavedWarning.ts` (Nachfrage bei offenen Änderungen), `features/auth/roles.ts` (Rollen und Rechte), `lib/prisma.ts`, `lib/utils/labels.ts` (deutsche Bezeichnungen).
+Server Actions liegen in `shared/actions/`. Übergreifend: `features/auth/auth.ts` (`getCurrentUser`, `requireUser`, `actionError`), `features/admin/system-settings.ts` (Wartung, Ankündigung, Upload-Limit, Kategorien; im Client über `features/shell/components/AppSettingsContext.tsx`), `shared/hooks/useUnsavedWarning.ts` (Nachfrage bei offenen Änderungen), `features/auth/roles.ts` (Rollen und Rechte), `shared/lib/prisma.ts`, `features/drills/labels.ts` (deutsche Bezeichnungen).
 
 ## Datenfluss
 1. `proxy.ts` lässt nur angemeldete User durch.
-2. Die Seite (Server Component) prüft URL-Parameter mit zod und ruft Funktionen aus `lib/actions/` auf.
+2. Die Seite (Server Component) prüft URL-Parameter mit zod und ruft Funktionen aus `shared/actions/` auf.
 3. Jede Action prüft User und Recht selbst, weil `proxy.ts` Actions nicht ausreichend schützt, danach die Eingaben mit zod.
 4. Prisma liest oder schreibt, Änderungen lösen ein Neuladen der betroffenen Seiten aus.
 5. Videos und Vorschaubilder lädt der Browser direkt zu R2, der Server stellt nur die Upload-Links aus.
@@ -44,7 +44,7 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` 
 
 ## Wo was hinkommt
 - Neue Seite: `app/<bereich>/page.tsx`, ist automatisch geschützt
-- Neue Aktion: `lib/actions/<bereich>.ts`, beginnt mit `requireUser()`. Wer `getCurrentUser()` nutzt, muss den Wartungsmodus mit `isLockedOut()` selbst prüfen
+- Neue Aktion: `shared/actions/<bereich>.ts`, beginnt mit `requireUser()`. Wer `getCurrentUser()` nutzt, muss den Wartungsmodus mit `isLockedOut()` selbst prüfen
 - Prüfregeln: `features/drills/`; reine Logik: `lib/<thema>.ts` mit Test `lib/<thema>.test.ts` (nur dort sucht `pnpm test`)
 - Browser-Abläufe: `e2e/<thema>.e2e.ts`, Regeln in `.claude/rules/tests.md`
 - Farben, Schrift, Abstände, Seitenbreite, Fokusring: `docs/DESIGN.md`
@@ -62,4 +62,4 @@ Server Actions liegen in `lib/actions/`. Übergreifend: `features/auth/auth.ts` 
 
 ## Nicht als Vorlage nehmen
 - Entwürfe mit Beispieldaten: `app/toolbox/plans`
-- PDF-Dateien entstehen im Browser. Schriften, Farben und Download stehen in `components/pdf.ts`, genutzt von `PlanPdf` und `AnalyticsPdf`.
+- PDF-Dateien entstehen im Browser. Schriften, Farben und Download stehen in `shared/lib/pdf.ts`, genutzt von `PlanPdf` und `AnalyticsPdf`.
