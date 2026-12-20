@@ -12,7 +12,7 @@ import {
   resourceSchema,
   type ResourceInput,
 } from "@/features/resources/resources";
-import { idSchema } from "@/lib/validations/training";
+import { idSchema } from "@/features/practice-plans/validation";
 import type { ResourceCategory, ResourceKind } from "@prisma/client";
 
 export interface ResourceItem {

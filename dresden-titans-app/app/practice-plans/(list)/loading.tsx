@@ -1,6 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import { PageHeader } from "@/components/drills/PageHeader";
-import { PlanListSkeleton } from "@/components/practice-plans/PlanListSkeleton";
+import { PlanListSkeleton } from "@/features/practice-plans/components/PlanListSkeleton";
 
 // Liegt in der Gruppe (list), damit /practice-plans/[id] und /new es nicht erben.
 // Die Adresse ist hier nicht bekannt, deshalb immer die Woche, die Standardansicht.

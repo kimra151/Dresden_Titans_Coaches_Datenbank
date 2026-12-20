@@ -15,8 +15,8 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { ArrowLeft, ChevronDown, FileDown, Loader2, Plus, Save, Trash2 } from "lucide-react";
-import { deletePracticePlan, getPlanDrills, updatePracticePlan, type PlanDetail } from "@/lib/actions/practice-plans";
-import { addMinutes, formatDay, formatMinutes, planItemText, withTimes } from "@/lib/training-plan";
+import { deletePracticePlan, getPlanDrills, updatePracticePlan, type PlanDetail } from "@/features/practice-plans/actions/practice-plans";
+import { addMinutes, formatDay, formatMinutes, planItemText, withTimes } from "@/features/practice-plans/training-plan";
 import { useUnsavedWarning } from "@/components/useUnsavedWarning";
 import { DrillPickerModal } from "./DrillPickerModal";
 import { DuplicatePlanButton } from "./DuplicatePlanButton";

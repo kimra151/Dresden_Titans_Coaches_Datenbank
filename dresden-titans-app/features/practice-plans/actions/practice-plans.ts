@@ -4,7 +4,7 @@ import { actionError, requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
-import { toDay } from "@/lib/training-plan";
+import { toDay } from "@/features/practice-plans/training-plan";
 import { VISIBLE_DRILL, visiblePlaylistWhere } from "@/lib/playlist-access";
 import {
   createPracticePlanSchema,
@@ -15,7 +15,7 @@ import {
   updatePracticePlanSchema,
   type CreatePracticePlanInput,
   type UpdatePracticePlanInput,
-} from "@/lib/validations/training";
+} from "@/features/practice-plans/validation";
 
 // Was Editor und PDF von einem Drill brauchen
 const PLAN_DRILL_SELECT = {

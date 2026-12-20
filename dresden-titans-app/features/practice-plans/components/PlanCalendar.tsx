@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import type { PlanSummary } from "@/lib/actions/practice-plans";
-import { formatDay, formatMinutes, monthDays, startOfMonth, today, weekDays } from "@/lib/training-plan";
+import type { PlanSummary } from "@/features/practice-plans/actions/practice-plans";
+import { formatDay, formatMinutes, monthDays, startOfMonth, today, weekDays } from "@/features/practice-plans/training-plan";
 import { FOCUS_RING } from "./styles";
 
 interface PlanCalendarProps {

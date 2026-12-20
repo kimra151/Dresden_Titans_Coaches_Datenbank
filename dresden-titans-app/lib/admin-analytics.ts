@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { addDays, today } from "@/lib/training-plan";
+import { addDays, today } from "@/features/practice-plans/training-plan";
 import type { DrillStats } from "@/lib/analytics";
 
 /** Alle Zahlen der Auswertung. Die Rolle wird hier geprüft, auch Route Handler und Seiten laufen darüber. */

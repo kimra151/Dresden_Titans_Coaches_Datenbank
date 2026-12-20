@@ -1,4 +1,4 @@
-import { planItemText } from "@/lib/training-plan";
+import { planItemText } from "@/features/practice-plans/training-plan";
 import { PRIMARY } from "./styles";
 
 interface PlanReadViewProps {

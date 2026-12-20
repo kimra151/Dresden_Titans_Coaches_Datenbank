@@ -53,9 +53,9 @@ import {
   setPlaylistVisibility,
   updatePlaylist,
 } from "@/lib/actions/playlists";
-import { createPracticePlanFromPlaylist } from "@/lib/actions/practice-plans";
+import { createPracticePlanFromPlaylist } from "@/features/practice-plans/actions/practice-plans";
 import { shareCurrentPage } from "@/lib/share";
-import { formatMinutes } from "@/lib/training-plan";
+import { formatMinutes } from "@/features/practice-plans/training-plan";
 import { EmptyState } from "@/components/drills/EmptyState";
 import {
   DANGER,
@@ -65,7 +65,7 @@ import {
   OFFLINE,
   PRIMARY,
   SECONDARY,
-} from "@/components/practice-plans/styles";
+} from "@/features/practice-plans/components/styles";
 import { DrillRowBody } from "./DrillRowBody";
 
 const VISIBILITY = {

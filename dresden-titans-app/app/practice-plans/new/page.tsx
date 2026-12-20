@@ -4,9 +4,9 @@ import { use, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { createPracticePlan } from "@/lib/actions/practice-plans";
-import { FIELD, FOCUS_RING, OFFLINE, PRIMARY, SECONDARY } from "@/components/practice-plans/styles";
-import { parseDay } from "@/lib/training-plan";
+import { createPracticePlan } from "@/features/practice-plans/actions/practice-plans";
+import { FIELD, FOCUS_RING, OFFLINE, PRIMARY, SECONDARY } from "@/features/practice-plans/components/styles";
+import { parseDay } from "@/features/practice-plans/training-plan";
 
 const LABEL = "block text-sm font-semibold text-slate";
 

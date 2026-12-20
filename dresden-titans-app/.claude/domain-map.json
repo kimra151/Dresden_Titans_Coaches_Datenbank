@@ -266,66 +266,21 @@
     "app/practice-plans/[id]/page.tsx",
     "app/practice-plans/new/page.tsx",
     "app/toolbox/plans/page.tsx",
-    "components/practice-plans/DrillPickerModal.tsx",
-    "components/practice-plans/DuplicatePlanButton.tsx",
-    "components/practice-plans/PlanCalendar.tsx",
-    "components/practice-plans/PlanItemCard.tsx",
-    "components/practice-plans/PlanListSkeleton.tsx",
-    "components/practice-plans/PlanPdf.tsx",
-    "components/practice-plans/PlanReadView.tsx",
-    "components/practice-plans/PracticePlanBuilder.tsx",
-    "components/practice-plans/PracticePlanList.tsx",
-    "components/practice-plans/styles.ts",
-    "lib/actions/practice-plans.ts",
-    "lib/training-plan.ts",
-    "lib/validations/training.ts"
+    "features/practice-plans/actions/practice-plans.ts",
+    "features/practice-plans/components/DrillPickerModal.tsx",
+    "features/practice-plans/components/DuplicatePlanButton.tsx",
+    "features/practice-plans/components/PlanCalendar.tsx",
+    "features/practice-plans/components/PlanItemCard.tsx",
+    "features/practice-plans/components/PlanListSkeleton.tsx",
+    "features/practice-plans/components/PlanPdf.tsx",
+    "features/practice-plans/components/PlanReadView.tsx",
+    "features/practice-plans/components/PracticePlanBuilder.tsx",
+    "features/practice-plans/components/PracticePlanList.tsx",
+    "features/practice-plans/components/styles.ts",
+    "features/practice-plans/training-plan.ts",
+    "features/practice-plans/validation.ts"
    ],
-   "exporte": {
-    "lib/actions/practice-plans.ts": [
-     "createPracticePlan",
-     "createPracticePlanFromPlaylist",
-     "deletePracticePlan",
-     "duplicatePracticePlan",
-     "getPlanDrills",
-     "getPracticePlan",
-     "getPracticePlans",
-     "type PlanDetail",
-     "type PlanDrill",
-     "type PlanSummary",
-     "updatePracticePlan"
-    ],
-    "lib/training-plan.ts": [
-     "addDays",
-     "addMinutes",
-     "calendarWeek",
-     "formatDay",
-     "formatMinutes",
-     "monthDays",
-     "parseDay",
-     "planItemText",
-     "startOfMonth",
-     "toDay",
-     "today",
-     "upcomingPlans",
-     "weekDays",
-     "withTimes"
-    ],
-    "lib/validations/training.ts": [
-     "MAX_PLAN_ITEMS",
-     "createPlaylistSchema",
-     "createPracticePlanSchema",
-     "drillOrderSchema",
-     "idSchema",
-     "planDateSchema",
-     "planDrillIdsSchema",
-     "type CreatePracticePlanInput",
-     "type UpdatePlaylistInput",
-     "type UpdatePracticePlanInput",
-     "updatePlaylistSchema",
-     "updatePracticePlanSchema",
-     "visibilitySchema"
-    ]
-   },
+   "exporte": {},
    "nutzt": [
     "auth",
     "drills",
@@ -346,10 +301,10 @@
     "PracticePlanItem"
    ],
    "tests": [
-    "lib/training-plan.test.ts",
-    "lib/training.test.ts"
+    "features/practice-plans/training-plan.test.ts",
+    "features/practice-plans/training.test.ts"
    ],
-   "testBefehl": "pnpm exec tsx --test lib/training-plan.test.ts lib/training.test.ts"
+   "testBefehl": "pnpm exec tsx --test features/practice-plans/training-plan.test.ts features/practice-plans/training.test.ts"
   },
   "resources": {
    "dateien": [

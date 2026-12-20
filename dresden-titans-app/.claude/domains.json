@@ -53,12 +53,12 @@
       "features/practice-plans/",
       "app/practice-plans/",
       "app/toolbox/",
-      "components/practice-plans/",
-      "lib/actions/practice-plans.ts",
-      "lib/training-plan.ts",
-      "lib/training-plan.test.ts",
-      "lib/training.test.ts",
-      "lib/validations/training.ts"
+      "features/practice-plans/components/",
+      "features/practice-plans/actions/practice-plans.ts",
+      "features/practice-plans/training-plan.ts",
+      "features/practice-plans/training-plan.test.ts",
+      "features/practice-plans/training.test.ts",
+      "features/practice-plans/validation.ts"
     ],
     "resources": [
       "features/resources/",

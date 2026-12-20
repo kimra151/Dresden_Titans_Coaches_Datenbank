@@ -3,7 +3,7 @@ import { ArrowLeft, Download } from "lucide-react";
 import { ANALYTICS_RANGES, analyticsUrlSchema, summarize, type Summary } from "@/lib/analytics";
 import { getAnalytics } from "@/lib/admin-analytics";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
-import { formatDay } from "@/lib/training-plan";
+import { formatDay } from "@/features/practice-plans/training-plan";
 import { AnalyticsPdfButton } from "@/components/admin/AnalyticsPdfButton";
 import { FOCUS } from "@/components/admin/styles";
 import { ErrorState } from "@/components/drills/ErrorState";

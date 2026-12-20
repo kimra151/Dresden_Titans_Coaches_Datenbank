@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/auth";
 import { prisma } from "@/lib/prisma";
-import { addDays, today } from "@/lib/training-plan";
+import { addDays, today } from "@/features/practice-plans/training-plan";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
 import type { Category, DrillStatus } from "@prisma/client";
 

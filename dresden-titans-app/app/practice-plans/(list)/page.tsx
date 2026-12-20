@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { PageHeader } from "@/components/drills/PageHeader";
-import { getPracticePlans } from "@/lib/actions/practice-plans";
-import { PlanCalendar } from "@/components/practice-plans/PlanCalendar";
-import { PlanListSkeleton } from "@/components/practice-plans/PlanListSkeleton";
-import { PracticePlanList } from "@/components/practice-plans/PracticePlanList";
-import { FOCUS_RING, PRIMARY, SECONDARY } from "@/components/practice-plans/styles";
-import { addDays, calendarWeek, formatDay, parseDay, startOfMonth, today, weekDays } from "@/lib/training-plan";
+import { getPracticePlans } from "@/features/practice-plans/actions/practice-plans";
+import { PlanCalendar } from "@/features/practice-plans/components/PlanCalendar";
+import { PlanListSkeleton } from "@/features/practice-plans/components/PlanListSkeleton";
+import { PracticePlanList } from "@/features/practice-plans/components/PracticePlanList";
+import { FOCUS_RING, PRIMARY, SECONDARY } from "@/features/practice-plans/components/styles";
+import { addDays, calendarWeek, formatDay, parseDay, startOfMonth, today, weekDays } from "@/features/practice-plans/training-plan";
 
 const VIEWS = { week: "Woche", month: "Monat", list: "Liste" };
 type View = keyof typeof VIEWS;

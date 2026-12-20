@@ -3,8 +3,8 @@
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Loader2 } from "lucide-react";
-import { duplicatePracticePlan } from "@/lib/actions/practice-plans";
-import { addDays } from "@/lib/training-plan";
+import { duplicatePracticePlan } from "@/features/practice-plans/actions/practice-plans";
+import { addDays } from "@/features/practice-plans/training-plan";
 import { FIELD, ICON_BUTTON, OFFLINE, PRIMARY, SECONDARY } from "./styles";
 
 interface DuplicatePlanButtonProps {

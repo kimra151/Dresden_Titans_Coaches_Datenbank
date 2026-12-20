@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { getPracticePlan } from "@/lib/actions/practice-plans";
-import { PracticePlanBuilder } from "@/components/practice-plans/PracticePlanBuilder";
+import { getPracticePlan } from "@/features/practice-plans/actions/practice-plans";
+import { PracticePlanBuilder } from "@/features/practice-plans/components/PracticePlanBuilder";
 
 interface PracticePlanDetailPageProps {
   params: Promise<{ id: string }>;

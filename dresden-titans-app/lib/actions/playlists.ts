@@ -14,7 +14,7 @@ import {
   updatePlaylistSchema,
   visibilitySchema,
   type UpdatePlaylistInput,
-} from "@/lib/validations/training";
+} from "@/features/practice-plans/validation";
 
 const TEAM_MISSING = "Wähle zuerst im Profil dein Team, dann kannst du Playlists mit ihm teilen.";
 

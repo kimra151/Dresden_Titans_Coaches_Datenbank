@@ -5,7 +5,7 @@ import { getSharedPlaylists, getUserPlaylists } from "@/lib/actions/playlists";
 import { PageHeader } from "@/components/drills/PageHeader";
 import { PlaylistGrid } from "@/components/playlists/PlaylistGrid";
 import { PlaylistSkeleton } from "@/components/playlists/PlaylistSkeleton";
-import { PRIMARY } from "@/components/practice-plans/styles";
+import { PRIMARY } from "@/features/practice-plans/components/styles";
 
 export default function PlaylistsPage() {
   const playlistsPromise = getUserPlaylists();

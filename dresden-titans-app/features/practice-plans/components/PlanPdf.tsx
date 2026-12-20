@@ -1,6 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { BOLD, downloadPdf, NAVY, PRIMARY, SLATE } from "@/components/pdf";
-import { formatDay, formatMinutes } from "@/lib/training-plan";
+import { formatDay, formatMinutes } from "@/features/practice-plans/training-plan";
 
 const styles = StyleSheet.create({
   page: { padding: 36, paddingBottom: 52, fontFamily: ["Helvetica", "Geist"], fontSize: 9, lineHeight: 1.4, color: NAVY },

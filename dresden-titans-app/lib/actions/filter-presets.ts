@@ -4,7 +4,7 @@ import { actionError, requireUser } from "@/features/auth/auth";
 import { filterPresetSchema, MAX_PRESETS, type FilterPreset } from "@/lib/filter-presets";
 import { prisma } from "@/lib/prisma";
 import { parseRole, roleHas } from "@/features/auth/roles";
-import { idSchema } from "@/lib/validations/training";
+import { idSchema } from "@/features/practice-plans/validation";
 
 export interface SharedPresets {
   shared: (FilterPreset & { id: string })[];

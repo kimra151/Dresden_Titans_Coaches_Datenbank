@@ -18,7 +18,7 @@ Coaches Vault: interne Video-Datenbank und Trainingsplaner der Dresden Titans. N
 | Drill einreichen | Formular in `AppShell` | `components/SubmitContentModal` | `drills.ts`, `uploadFileToR2.ts` | `drill-form`, `validations/drill`, `r2`, `video-poster` |
 | Resources, Fortbildungen | `app/resources`, `app/masterclasses` (je mit `(list)` und `[id]`) | `features/resources/components/` (`ResourcePage`, `ResourceBrowser`, `ResourceCard`, `ResourceForm`, `fresh.ts` zum Nachladen) | `resources.ts`, `uploadFileToR2.ts` (`getPdfUploadTarget`) | `resources`, `upload` (Browser) |
 | Playlists | `app/playlists` | `components/playlists/` | `playlists.ts` | `playlist-access`, `playlist-order`, `share` |
-| Trainingspläne | `app/practice-plans` | `components/practice-plans/` | `practice-plans.ts` | `training-plan`, `validations/training` |
+| Trainingspläne | `app/practice-plans` | `features/practice-plans/components/` | `practice-plans.ts` | `training-plan`, `validations/training` |
 | Profil | `app/profile` | `features/profile/components/` | `profile.ts` | `profile` |
 | Admin: Übersicht | `app/admin` | `components/admin/ViewsChart` | – | `admin-dashboard` |
 | Admin: Inhalte | `app/admin/content` | `AdminContentTable`, `AdminContentFilters` | `admin.ts` | `admin-content` |

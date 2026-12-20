@@ -259,12 +259,12 @@ Ablauf: neuen Plan anlegen → Drills wählen oder freie Übungen eintragen → 
 | `app/practice-plans/page.tsx` | Alle Pläne | `PracticePlansPage` |
 | `app/practice-plans/new/page.tsx` | Neuer Plan | `NewPracticePlanPage`, `handleSubmit` |
 | `app/practice-plans/[id]/page.tsx` | Plan bearbeiten | `PracticePlanDetailPage` |
-| `components/practice-plans/PracticePlanList.tsx` | Kartenliste | `PracticePlanList`, `handleDelete` |
-| `components/practice-plans/PracticePlanBuilder.tsx` | Editor mit Zeitachse ab 18:00 | `calculateTimes`, `handleDragEnd`, `addDrill`, `addCustomItem`, `removeItem`, `updateItemDuration`, `updateItemField`, `handleSave`, `SortablePlanItem`, `MetaField` |
-| `components/practice-plans/DrillPickerModal.tsx` | Drill auswählen (max. 50) | `DrillPickerModal`, `loadDrills` |
-| `components/practice-plans/PlanPrintView.tsx` | Druckansicht | `PlanPrintView`, `handlePrint` |
-| `components/practice-plans/PlanListSkeleton.tsx` | Ladeplatzhalter | `PlanListSkeleton` |
-| `lib/actions/practice-plans.ts` | Datenzugriff | `getPracticePlans`, `getPracticePlan`, `createPracticePlan`, `updatePracticePlan`, `deletePracticePlan`, `getPlaylistsForBuilder` (ungenutzt) |
+| `features/practice-plans/components/PracticePlanList.tsx` | Kartenliste | `PracticePlanList`, `handleDelete` |
+| `features/practice-plans/components/PracticePlanBuilder.tsx` | Editor mit Zeitachse ab 18:00 | `calculateTimes`, `handleDragEnd`, `addDrill`, `addCustomItem`, `removeItem`, `updateItemDuration`, `updateItemField`, `handleSave`, `SortablePlanItem`, `MetaField` |
+| `features/practice-plans/components/DrillPickerModal.tsx` | Drill auswählen (max. 50) | `DrillPickerModal`, `loadDrills` |
+| `features/practice-plans/components/PlanPrintView.tsx` | Druckansicht | `PlanPrintView`, `handlePrint` |
+| `features/practice-plans/components/PlanListSkeleton.tsx` | Ladeplatzhalter | `PlanListSkeleton` |
+| `features/practice-plans/actions/practice-plans.ts` | Datenzugriff | `getPracticePlans`, `getPracticePlan`, `createPracticePlan`, `updatePracticePlan`, `deletePracticePlan`, `getPlaylistsForBuilder` (ungenutzt) |
 
 ### H. Admin-Bereich
 

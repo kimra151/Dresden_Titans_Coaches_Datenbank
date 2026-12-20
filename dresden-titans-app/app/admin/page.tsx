@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChartColumn, ClipboardCheck, FolderOpen, Settings, UserPlus, Users, Video } from "lucide-react";
 import { DASHBOARD_RANGES, dashboardUrlSchema, getAdminDashboard, type Activity } from "@/lib/admin-dashboard";
-import { formatDay } from "@/lib/training-plan";
+import { formatDay } from "@/features/practice-plans/training-plan";
 import { ViewsChart } from "@/components/admin/ViewsChart";
 import { DrillStatusBadge } from "@/components/drills/DrillStatusBadge";
 import { ErrorState } from "@/components/drills/ErrorState";

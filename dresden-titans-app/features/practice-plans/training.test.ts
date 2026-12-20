@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { visiblePlaylistWhere } from "./playlist-access";
-import { mergeOrder } from "./playlist-order";
-import { parseTeam } from "../features/profile/profile";
-import { createPlaylistSchema, createPracticePlanSchema, idSchema, updatePlaylistSchema, updatePracticePlanSchema } from "./validations/training";
+import { visiblePlaylistWhere } from "../../lib/playlist-access";
+import { mergeOrder } from "../../lib/playlist-order";
+import { parseTeam } from "../profile/profile";
+import { createPlaylistSchema, createPracticePlanSchema, idSchema, updatePlaylistSchema, updatePracticePlanSchema } from "./validation";
 
 test("IDs: keine Prisma-Filter, nichts Leeres", () => {
   assert.equal(idSchema.safeParse({ not: "" }).success, false);

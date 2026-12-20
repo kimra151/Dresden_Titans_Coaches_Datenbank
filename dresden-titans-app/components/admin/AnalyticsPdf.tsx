@@ -1,7 +1,7 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { BOLD, downloadPdf, NAVY, PRIMARY, SLATE } from "@/components/pdf";
 import type { Summary } from "@/lib/analytics";
-import { formatDay, today } from "@/lib/training-plan";
+import { formatDay, today } from "@/features/practice-plans/training-plan";
 import { CATEGORY_LABELS } from "@/lib/utils/labels";
 
 export type AnalyticsReport = {
