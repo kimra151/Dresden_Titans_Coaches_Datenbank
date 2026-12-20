@@ -2,8 +2,6 @@
   "//": "Zuordnung Datei -> Domäne. Reihenfolge zählt: die erste passende Domäne gewinnt. Einträge: Ordner mit / am Ende, exakte Datei, oder re:<RegExp> auf den Pfad.",
   "pruefen": [
     "app",
-    "components",
-    "lib",
     "features",
     "shared",
     "proxy.ts"
@@ -30,8 +28,6 @@
       "features/admin/",
       "app/admin/",
       "features/admin/components/",
-      "re:^shared/actions/admin[\\w-]*\\.ts$",
-      "re:^lib/admin-[\\w-]+(\\.test)?\\.ts$",
       "features/admin/analytics.ts",
       "features/admin/analytics.test.ts",
       "features/admin/review.ts",
@@ -86,8 +82,6 @@
       "features/drills/actions/drills.ts",
       "features/drills/actions/filter-presets.ts",
       "features/drills/actions/uploadFileToR2.ts",
-      "re:^lib/drill-[\\w-]+(\\.test)?\\.ts$",
-      "re:^lib/filter-presets(\\.test)?\\.ts$",
       "features/drills/types.ts",
       "features/drills/validation.ts",
       "features/drills/highlight.ts",

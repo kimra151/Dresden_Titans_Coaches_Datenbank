@@ -1,15 +1,13 @@
-## Stand (2026-12-17)
+## Stand (2026-12-20)
 
 Alle Karten bis auf Epic 7 sind umgesetzt und auf `main`. Epic 7 (mobil) liegt auf `epic-7-mobile`, nicht gepusht: Phasen 2, 3a bis 3c und 4 sind committet. Geprüft wurde nur mit Testdaten und nachgestelltem Login, nie mit echter Datenbank, echtem Clerk, Safari oder echtem Handy. Einzelheiten, Messungen und Prüfliste: `docs/KARTEN.md`.
 
 ## In Arbeit
 
-- **Umbau: U0 bis U8 fertig, U7 `drills` ist committet (ea04fdf). U8 `shell` (5 Dateien nach `features/shell/components/`, check.sh grün) noch nicht committet.** U0 `bb37c31`; U1 resources 54b16b2, U2 profile 3339361, U3 auth 47c46c9, U4 practice-plans b75f67f, U5 playlists bb8553b, U6 admin e9a3b60. Im Browser (Testumgebung) geprüft nur `/practice-plans` und `/practice-plans/new`; für U1 bis U3, U5 bis U8 noch nicht. `package.json` `test` steht noch auf `test-waehrend-umbau`. Nächster Schritt: U8 committen, danach shared (U9), dann U10 (Prompts: `.claude/vorschlag/PROMPTS.md`).
-- **Vor U-shared beachten**: `.claude/scripts/testumgebung.sh:47` mappt `@/lib/mail` auf den Stub, nach dem Umzug `@/shared/lib/mail`. `.claude/testumgebung/stub/mail.ts` importiert `../../lib/mail` (schon jetzt falscher Pfad).
+- **Umbau: U0 bis U10 fertig, check.sh grün (103 Tests), alles committet bis U9; U10 (domains.json, Regeln, AGENTS.md, ARCHITECTURE.md, `umzug-plan.json` gelöscht, `package.json` test) ist NOCH NICHT committet.** Testumgebung mit `bash .claude/scripts/testumgebung.sh` neu synchronisiert (war veraltet, hatte noch `lib/`). Alle Seiten laden per HTTP ohne Fehler (/, /drills, /resources, /masterclasses, /playlists, /practice-plans(/new), /profile, /admin(/analytics,/settings,/users), /toolbox/plans). Nächster Schritt: Klick-Test im Browser (Einreichen-Dialog mit Upload, Navigation, Filter), dann U10 committen. Danach Phase 2/3 in `.claude/vorschlag/PROMPTS.md`.
 
 - Claude-Setup sparsam eingestellt (außerhalb von Git): Sonnet Standard, Fenster 160.000, 20 Skills aus in `.claude/settings.local.json` und `~/.claude/settings.json`. Die App hat solche Werte einmal zurückgesetzt: nach `/clear` mit `claude -p "/context"` prüfen. Opus-Regel in `.claude/rules/claude-workflow.md` ist noch nicht committet.
-- **Epic 7, Phase 4 (Tablet) und Phase 5 (Desktop) sind fertig und committet** (227ad0c, 8e4e2cc). Phase 5: `page-container` ab 1536 px 1800 px breit, vier Spalten bei Drills, Playlists, Resources, Plänen (`2xl:grid-cols-4`). E2E 16/16 grün, 2560×1440 angesehen, 1536 bis 1900 px mit eingeklappter Sidebar nicht.
-- **Epic 7 Phase 6 fertig** (Review, E2E 41/41 und check.sh gegen `test-prod` grün, REPORT.md, ADR 0009, ADR-0008-Nachtrag, `entwuerfe/` gelöscht). Lighthouse nur nachher gemessen (`/drills` 90, `/drills/d1` 86), Vorher von `main` fehlt. Epic 7 ist nicht gepusht.
+- Epic 7 Phase 2 bis 6 fertig und committet (Details: `docs/responsive/REPORT.md`). Lighthouse nur nachher gemessen, Vorher von `main` fehlt. Nicht gepusht.
 - Der Nutzer wollte nach 3b am echten Handy testen, das steht noch aus.
 - Nur die Testumgebung nutzen (Server `test`, Port 3100), nie `.env`.
 

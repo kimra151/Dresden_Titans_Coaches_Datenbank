@@ -1,7 +1,6 @@
 ---
 paths:
   - "prisma/**/*"
-  - "shared/actions/**"
   - "features/**/actions/**"
 ---
 
